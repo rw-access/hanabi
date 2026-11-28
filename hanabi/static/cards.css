@@ -129,6 +129,21 @@
   font: bold 15px/1 Georgia, serif;
 }
 .clue-ribbon .suit-mark { width: 14px; height: 14px; }
+.card-last-copy::before {
+  content: "";
+  position: absolute;
+  top: 21px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #624527;
+  border-radius: 2px;
+  background: #ffd47f;
+  box-shadow: 0 0 0 1px #17252290;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.card-unusable .card-art { filter: saturate(.25) brightness(.56); }
 .slot {
   display: block;
   margin: 4px auto 0;

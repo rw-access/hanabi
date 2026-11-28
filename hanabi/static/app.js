@@ -17,6 +17,7 @@ if (recordingEnabled) {
 }
 const colors = ["red", "yellow", "green", "blue", "white"];
 const ranks = [1, 2, 3, 4, 5];
+const copiesByRank = [3, 2, 2, 2, 1];
 const cap = (value) => value[0].toUpperCase() + value.slice(1);
 const cardName = ({ color, rank }) => `${cap(color)} ${rank}`;
 // Each suit has its own printing mark so the deck also reads without color.
@@ -116,6 +117,22 @@ function printFace(face, color, rank) {
 
 const suitOf = (id) => colors[Math.floor(id / ranks.length)];
 const rankOf = (id) => id % ranks.length + 1;
+const cardId = ({ color, rank }) => colors.indexOf(color) * ranks.length + rank - 1;
+
+function cardStatuses() {
+  const discarded = Array(colors.length * ranks.length).fill(0);
+  for (const card of game.discard) discarded[cardId(card)]++;
+  return colors.flatMap((color, colorIndex) => {
+    let blocked = false;
+    return ranks.map((rank, rankIndex) => {
+      if (rank <= game.fireworks[color]) return "unusable";
+      const remaining = copiesByRank[rankIndex] - discarded[colorIndex * ranks.length + rankIndex];
+      blocked ||= remaining === 0;
+      if (blocked) return "unusable";
+      return remaining === 1 ? "last-copy" : null;
+    });
+  });
+}
 
 function cardOptions(possible) {
   return {
@@ -186,26 +203,33 @@ function selectCard(index, button) {
   button.focus();
 }
 
-function renderHand(partner, incoming = null) {
+function renderHand(partner, statuses, incoming = null) {
   const cards = partner ? game.partner : game.hand;
   const container = $(partner ? "partner" : "hand");
   const items = cards.map((entry, index) => {
     const slot = index + 1;
-    const knowledge = partner ? entry.knowledge : cardOptions(game.beliefs[index].possible);
+    const possible = partner ? [cardId(entry)] : game.beliefs[index].possible;
+    const knowledge = partner ? entry.knowledge : cardOptions(possible);
     const face = el(partner ? "div" : "button", "", `card${partner ? "" : " hidden-card"}`);
     const full = accessibleKnowledge(knowledge);
+    const status = statuses[possible[0]];
+    let statusNote = "";
+    if (status && possible.every((id) => statuses[id] === status)) {
+      face.classList.add(`card-${status}`);
+      statusNote = status === "last-copy" ? " Last useful copy." : " Can no longer be played.";
+    }
     const item = el("li");
     if (partner) {
       face.setAttribute("role", "img");
-      face.setAttribute("aria-label", `${teammateName} card ${slot}: ${cardName(entry)}. Its clues: ${full}.`);
+      face.setAttribute("aria-label", `${teammateName} card ${slot}: ${cardName(entry)}. Its clues: ${full}.${statusNote}`);
       printFace(face, entry.color, entry.rank);
-      face.title = `${teammateName}'s clues: ${full}`;
+      face.title = `${teammateName}'s clues: ${full}.${statusNote}`;
     } else {
       face.type = "button";
       face.dataset.index = index;
-      face.setAttribute("aria-label", `Your card ${slot}: ${full}`);
+      face.setAttribute("aria-label", `Your card ${slot}: ${full}.${statusNote}`);
       face.setAttribute("aria-controls", "card-odds");
-      face.title = `Possible: ${full}`;
+      face.title = `Possible: ${full}.${statusNote}`;
       face.append(el("span", "", "card-art card-back"), possibilitySlip(knowledge));
       if (incoming?.matched.includes(index)) {
         const ribbon = el("span", "", "clue-ribbon");
@@ -394,8 +418,9 @@ function render() {
   const message = $("incoming-clue");
   message.hidden = !incoming;
   message.textContent = incoming ? eventsText(incoming) : "";
-  renderHand(true);
-  renderHand(false, incoming);
+  const statuses = cardStatuses();
+  renderHand(true, statuses);
+  renderHand(false, statuses, incoming);
   renderClues();
 
   $("history").replaceChildren(...game.history.slice().reverse().map((event) => {

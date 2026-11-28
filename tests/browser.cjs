@@ -104,6 +104,48 @@ async function checkIncomingClue(page) {
   assert.equal(await page.locator("#incoming-clue").isHidden(), true);
 }
 
+async function checkCardMarkers(page) {
+  const { game } = await (await page.request.get(new URL("api/game", page.url()).href)).json();
+  const fireworks = { ...game.fireworks, green: 1 };
+  const discard = [
+    { color: "red", rank: 2 }, { color: "yellow", rank: 3 },
+    ...Array.from({ length: 3 }, () => ({ color: "white", rank: 1 })),
+  ];
+  const partner = [
+    { color: "red", rank: 2 }, { color: "green", rank: 1 }, { color: "white", rank: 5 },
+    { color: "blue", rank: 2 }, { color: "yellow", rank: 5 },
+  ].map((card) => ({ ...card, knowledge: game.hand[0] }));
+  const beliefs = [
+    [7, 14], // Yellow 3 or green 5, both last useful copies.
+    [10, 22], // An already-played rank or a color blocked by discards.
+    [3, 19], // An ordinary card or a last copy.
+    [3, 22], // An ordinary card or an unusable card.
+    [5],
+  ].map((possible) => ({ possible, probabilities: possible.map(() => 1 / possible.length) }));
+  const url = "**/api/game";
+  await page.route(url, (route) => route.fulfill({ json: { game: { ...game, fireworks, discard, partner, beliefs } } }));
+  try {
+    await page.reload();
+    await page.locator("#hand .card").first().waitFor();
+    const statuses = (hand) => page.locator(`${hand} .card`).evaluateAll((cards) => cards.map((card) => {
+      if (card.classList.contains("card-last-copy")) return "last";
+      if (card.classList.contains("card-unusable")) return "unusable";
+      return "ordinary";
+    }));
+    assert.deepEqual(await statuses("#partner"), ["last", "unusable", "unusable", "ordinary", "last"]);
+    assert.deepEqual(await statuses("#hand"), ["last", "unusable", "ordinary", "ordinary", "ordinary"]);
+    const lastCopy = page.getByRole("button", { name: /^Your card 1:.*Last useful copy\.$/ });
+    assert.equal(await lastCopy.evaluate((card) => getComputedStyle(card, "::before").backgroundColor), "rgb(255, 212, 127)");
+    const unusable = page.getByRole("button", { name: /^Your card 2:.*Can no longer be played\.$/ });
+    assert.match(await unusable.locator(".card-art").evaluate((art) => getComputedStyle(art).filter), /brightness\(0\.56\)/);
+    await unusable.click();
+    assert.equal(await unusable.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#card-odds").isVisible(), true);
+  } finally {
+    await page.unroute(url);
+  }
+}
+
 async function resumeWithoutWelcome(page) {
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
@@ -196,6 +238,7 @@ async function desktop(page) {
   assert.equal(await content(page, "#remaining"), "40");
   assert.equal(await content(page, "#clues"), "8");
   await checkIncomingClue(page);
+  await checkCardMarkers(page);
 }
 
 async function mobile(page) {
