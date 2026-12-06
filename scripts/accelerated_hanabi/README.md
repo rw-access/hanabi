@@ -25,3 +25,22 @@ python "$scripts/replay.py" "$out/validation.npz" "$out/validation-replay"
 python "$scripts/clone.py" "$out/training-replay" "$out/validation-replay" "$out/clone" --epochs 3
 python "$scripts/optimize.py" "$out/selfplay" --start "$out/clone/best.npz" --decks "$out/validation.npz" --iterations 100 --interval 10
 ```
+
+## Three- and four-player training
+
+Pass `--players 3` or `--players 4` to `optimize.py`. These table sizes use a GRU with one memory per seat, directly on JaxMARL’s public observation. The optimizer uses all 30 three-player and 38 four-player action slots. `settings.json` records the table size and the network dimensions. Use checkpoints from the same player count and width together.
+
+Use separate seeds for training and separate roots for validation and test deals. The evaluator reuses the same test deals in every matchup. In mixed teams it measures each candidate seat and can replace that seat with a baseline checkpoint for a paired comparison.
+
+```sh
+out=reports/multiplayer
+scripts=scripts/accelerated_hanabi
+python "$scripts/optimize.py" "$out/3p-a" --players 3 --seed 13103 --validation-seed 8612061 --iterations 512 --interval 16 --envs 512
+python "$scripts/optimize.py" "$out/3p-b" --players 3 --seed 27703 --validation-seed 8612061 --iterations 512 --interval 16 --envs 512
+python "$scripts/evaluate_multiplayer.py" --players 3 --candidate "$out/3p-a/best.npz" --partner independent="$out/3p-b/best.npz" \
+  --split test --seed 8612062 --deals 512 --per-deal --output "$out/3p-scores.json"
+```
+
+For a demonstration warm start, `clone_multiplayer.py` labels each state with the literal heuristic. After the warmup, it also visits states reached by sampling some student moves. It saves a checkpoint in the same format as `optimize.py`.
+
+`optimize.py --public-prior .35` starts the network at the literal policy and lets it adjust the rankings through self-play. This preset filters plays that public information leaves uncertain. Replay the trained policy with `evaluate_multiplayer.py --public-prior .35` and compare its score with the literal policy in the same report.

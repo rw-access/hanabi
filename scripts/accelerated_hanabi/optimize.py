@@ -1,4 +1,4 @@
-"""Recurrent clipped policy optimization in two-seat, touch-required Hanabi self-play."""
+"""Recurrent clipped policy optimization in touch-required Hanabi self-play."""
 import argparse
 import hashlib
 import json
@@ -11,6 +11,7 @@ import numpy as np
 import optax
 from jaxmarl.environments.hanabi.hanabi import HanabiEnv
 
+import multiplayer
 from network import Policy, apply_actor, masked, load, save
 from replay import actor, advance
 
@@ -18,6 +19,24 @@ from replay import actor, advance
 def legal_bits(env, state):
     mask = actor(jax.vmap(env.get_legal_moves)(state), state)
     return (mask[:, :20].astype(int) * (1 << jnp.arange(20))).sum(-1)
+
+
+def current_observation(env, rows, state):
+    return actor(rows, state) if env.num_agents == 2 else multiplayer.actor(env, rows, state)
+
+
+def action_mask(env, state):
+    return legal_bits(env, state) if env.num_agents == 2 else multiplayer.legal_mask(env, state)
+
+
+def mask_logits(env, logits, mask):
+    return masked(logits, mask) if env.num_agents == 2 else multiplayer.masked_logits(logits, mask)
+
+
+def turn_actions(env, state, seat, move):
+    if env.num_agents == 2:
+        return {"agent_0": jnp.where(seat == 0, move, 20), "agent_1": jnp.where(seat == 1, move, 20)}
+    return multiplayer.actions(env, state, move)
 
 
 def remaining_attainable_points(state):
@@ -30,17 +49,19 @@ def remaining_attainable_points(state):
 
 def evaluate(env, net, params, decks):
     obs, state = jax.vmap(env.reset_from_deck_of_pairs)(decks)
+    step = advance if env.num_agents == 2 else multiplayer.advance
     n = len(decks)
     def turn(carry):
         obs, state, hidden, finished, score, end, length = carry
         seat = state.cur_player_idx.argmax(1)
-        hidden, logits, _ = apply_actor(net, params, actor(obs, state), hidden, seat)
-        move = masked(logits, legal_bits(env, state)).argmax(1)
-        obs, state, _, done, _ = advance(env, state, move)
+        view = current_observation(env, obs, state)
+        hidden, logits, _ = apply_actor(net, params, view, hidden, seat)
+        move = mask_logits(env, logits, action_mask(env, state)).argmax(1)
+        obs, state, _, done, _ = step(env, state, move)
         close = ~finished & done["__all__"]
         return (obs, state, hidden, finished | close, jnp.where(close, state.score, score),
                 jnp.where(close, state.out_of_lives.astype(int), end), length + (~finished))
-    initial = (obs, state, jnp.zeros((n, 2, net.width)), jnp.zeros(n, bool),
+    initial = (obs, state, jnp.zeros((n, env.num_agents, net.width)), jnp.zeros(n, bool),
                jnp.zeros(n, int), jnp.zeros(n, int), jnp.zeros(n, int))
     _, _, _, finished, scores, fuses, lengths = jax.lax.while_loop(
         lambda c: (~c[3]).any() & (c[6].max() < 128), turn, initial)
@@ -55,13 +76,13 @@ def optimize(env, net, optimizer, cfg, deck_pool=None):
             key, obs, state, hidden = carry
             key, sampling, reset = jax.random.split(key, 3)
             seat = state.cur_player_idx.argmax(1)
-            features = actor(obs, state)
-            bits = legal_bits(env, state)
+            features = current_observation(env, obs, state)
+            mask = action_mask(env, state)
             hidden, logits, value = apply_actor(net, params, features, hidden, seat)
-            log_probs = jax.nn.log_softmax(masked(logits, bits))
+            log_probs = jax.nn.log_softmax(mask_logits(env, logits, mask))
             move = jax.random.categorical(sampling, log_probs).astype(int)
             prob = jnp.take_along_axis(log_probs, move[:, None], axis=1)[:, 0]
-            actions = {"agent_0":jnp.where(seat == 0, move, 20), "agent_1":jnp.where(seat == 1, move, 20)}
+            actions = turn_actions(env, state, seat, move)
             if deck_pool is None:
                 obs2, state2, rewards, end, _ = step_all(jax.random.split(reset, n), state, actions)
             else:
@@ -84,7 +105,7 @@ def optimize(env, net, optimizer, cfg, deck_pool=None):
                 next_value = jnp.where(done, 0, remaining_attainable_points(state2))
                 reward = reward + cfg.ceiling_shaping * (cfg.gamma * next_value - now)
             next_hidden = jnp.where(done[:, None, None], 0, hidden)
-            transition = (features.astype(jnp.float16), bits, seat, move, prob, value, reward, done, score)
+            transition = (features.astype(jnp.float16), mask, seat, move, prob, value, reward, done, score)
             if cfg.belief_loss:
                 # The simulator supplies labels only after the actor has chosen its move.
                 cards = state.player_hands[jnp.arange(n), seat].reshape(n, 5, 25)
@@ -94,7 +115,8 @@ def optimize(env, net, optimizer, cfg, deck_pool=None):
         initial_hidden = carry[-1]
         carry, batch = jax.lax.scan(act, carry, None, length=horizon)
         _, obs, state, hidden = carry
-        _, _, bootstrap = apply_actor(net, params, actor(obs, state), hidden, state.cur_player_idx.argmax(1))
+        view = current_observation(env, obs, state)
+        _, _, bootstrap = apply_actor(net, params, view, hidden, state.cur_player_idx.argmax(1))
         def estimate(acc, transition):
             advantage, successor = acc
             reward, value, finished = transition
@@ -108,9 +130,9 @@ def optimize(env, net, optimizer, cfg, deck_pool=None):
 
     def loss(params, h0, batch, advantage, target):
         def step(hidden, transition):
-            obs, bits, seat, move, done = transition[:5]
+            obs, mask, seat, move, done = transition[:5]
             hidden, logits, value = apply_actor(net, params, obs, hidden, seat)
-            log_probs = jax.nn.log_softmax(masked(logits, bits))
+            log_probs = jax.nn.log_softmax(mask_logits(env, logits, mask))
             chosen = jnp.take_along_axis(log_probs, move[:, None], 1)[:, 0]
             entropy = -(jnp.exp(log_probs) * log_probs).sum(-1)
             predictions = (chosen, value, entropy)
@@ -161,7 +183,11 @@ def optimize(env, net, optimizer, cfg, deck_pool=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("output", type=Path); p.add_argument("--decks", type=Path, required=True)
+    p.add_argument("output", type=Path); p.add_argument("--decks", type=Path)
+    p.add_argument("--players", type=int, choices=(2, 3, 4), default=2)
+    p.add_argument("--validation-deals", type=int, default=256, help="Generated validation decks when --decks is omitted")
+    p.add_argument("--validation-seed", type=int, default=7319)
+    p.add_argument("--public-prior", type=float, default=0., help="Use a literal prior and protect uncertain plays")
     p.add_argument("--seed", type=int, default=131); p.add_argument("--start", type=Path)
     p.add_argument("--iterations", type=int, default=1000); p.add_argument("--interval", type=int, default=10)
     p.add_argument("--envs", type=int, default=256); p.add_argument("--steps", type=int, default=32)
@@ -182,23 +208,49 @@ def main():
         p.error("ceiling-shaping must be in [0, 1]")
     if not np.isfinite(args.belief_loss) or args.belief_loss < 0:
         p.error("belief-loss must be finite and nonnegative")
+    if args.players == 2 and args.decks is None:
+        p.error("two-seat training requires --decks")
+    if args.players != 2 and args.belief_loss:
+        p.error("belief-loss is supported for two seats")
+    if not 0 <= args.public_prior <= 1 or (args.public_prior and args.players == 2):
+        p.error("Choose a public prior scale in [0, 1] for three or four players")
+    if args.decks is None and args.validation_deals < 1:
+        p.error("validation-deals must be positive")
     if args.envs % args.minibatches or args.iterations % args.interval:
         p.error("envs must divide evenly into minibatches and iterations into intervals")
-    env, net = HanabiEnv(), Policy(args.width)
+    env = HanabiEnv(num_agents=args.players, shuffle_player_order=False)
+    net = Policy(args.width) if args.players == 2 else multiplayer.MultiplayerPolicy(args.width, env.num_moves - 1)
+    if args.public_prior:
+        from evaluate_multiplayer import guided_policy
+
+        net = guided_policy(env, args.width, args.public_prior)
     key, init, reset, rollout = jax.random.split(jax.random.PRNGKey(args.seed), 4)
-    params = load(args.start) if args.start else net.init(init, jnp.zeros((1, env.obs_size)), jnp.zeros((1, args.width)))["params"]
+    initial_params = None
+    if not args.start or args.players != 2:
+        initial_params = net.init(init, jnp.zeros((1, env.obs_size)), jnp.zeros((1, args.width)))["params"]
+    params = load(args.start) if args.start else initial_params
+    if args.start and args.players != 2:
+        compatible = jax.tree.structure(params) == jax.tree.structure(initial_params)
+        if not compatible or any(a.shape != b.shape for a, b in zip(jax.tree.leaves(params), jax.tree.leaves(initial_params))):
+            p.error("checkpoint shapes do not match the requested player count and width")
     if args.start and args.ceiling_shaping:
         # A strong incumbent's predicted remaining score is near its attainable
         # remainder. Change only the value head's initial scale for the shifted target.
-        params["Dense_6"] = jax.tree.map(lambda x: (1 - args.ceiling_shaping) * x, params["Dense_6"])
+        value_head = "Dense_6" if args.players == 2 else "Dense_3"
+        params[value_head] = jax.tree.map(lambda x: (1 - args.ceiling_shaping) * x, params[value_head])
     if args.belief_loss:
         if "auxiliary_belief" not in params:
             params["auxiliary_belief"] = {
                 "kernel": jnp.zeros((args.width, 125)),
                 "bias": jnp.zeros(125),
             }
-    with np.load(args.decks, allow_pickle=False) as data:
-        decks = data["decks"]
+    if args.decks is None:
+        decks = multiplayer.seeded_decks(args.players, args.validation_deals, args.validation_seed)
+    else:
+        with np.load(args.decks, allow_pickle=False) as data:
+            decks = data["decks"]
+    if args.players != 2:
+        decks = multiplayer.checked_decks(decks)
     evalnet = jax.jit(lambda params, ds: evaluate(env, net, params, ds))
     args.output.mkdir(exist_ok=True, parents=True)
     def assess(params, iteration):
@@ -215,7 +267,16 @@ def main():
         return
     metadata = {k:v for k,v in vars(args).items() if not isinstance(v, Path)}
     metadata["initial_weights_sha256"] = hashlib.sha256(args.start.read_bytes()).hexdigest() if args.start else None
-    metadata["evaluation_decks_sha256"] = hashlib.sha256(args.decks.read_bytes()).hexdigest()
+    metadata["evaluation_decks_sha256"] = hashlib.sha256(
+        args.decks.read_bytes() if args.decks else decks.tobytes()
+    ).hexdigest()
+    metadata.update(
+        architecture="slot-recurrent-v1" if args.players == 2 else "multiplayer-gru-v1",
+        observation_size=int(env.obs_size),
+        hand_size=env.hand_size,
+        policy_actions=int(env.num_moves - 1),
+        no_op=int(env.num_moves - 1),
+    )
     if args.training_pool:
         metadata["training_pool_sha256"] = hashlib.sha256(args.training_pool.read_bytes()).hexdigest()
     metadata["updates_per_iteration"] = args.epochs * args.minibatches
@@ -224,12 +285,13 @@ def main():
     save(args.output / "best.npz", params)
     opt = optax.chain(optax.clip_by_global_norm(.5), optax.adam(args.rate, eps=1e-5))
     obs, state = jax.vmap(env.reset)(jax.random.split(reset, args.envs))
-    carry = (rollout, obs, state, jnp.zeros((args.envs, 2, args.width)))
+    carry = (rollout, obs, state, jnp.zeros((args.envs, env.num_agents, args.width)))
     train = (params, opt.init(params), carry, key)
     deck_pool = None
     if args.training_pool:
         with np.load(args.training_pool, allow_pickle=False) as data:
-            deck_pool = jnp.asarray(data["decks"])
+            pool = data["decks"]
+        deck_pool = jnp.asarray(pool if args.players == 2 else multiplayer.checked_decks(pool))
     fitted = optimize(env, net, opt, args, deck_pool)
     for iteration in range(args.interval, args.iterations + 1, args.interval):
         start = time.monotonic()
