@@ -1,0 +1,720 @@
+{
+  "format": "hanabi-multiplayer-scorecard-v1",
+  "source_commit": "e878eb71f82050811a2cc04fab97a7022d4f0250",
+  "validation_root": 8612061,
+  "test_root": 8612062,
+  "external_commit": "daef9de823119cf930237dfadc1ac4f98234361f",
+  "tables": {
+    "3": {
+      "format": "hanabi-multiplayer-crossplay-v1",
+      "players": 3,
+      "seed": 8612062,
+      "split": "test",
+      "deals": 512,
+      "deck_sha256": "94e2f0e50f9b6c93dcb24dbbf130d8d5e913fd5bb934c6ebeaa355503b27be10",
+      "touch_required": true,
+      "fuse_score": 0,
+      "checkpoint_sha256": {
+        "candidate": "fd684edb93f109efe08ea38b1bf43f6c061b5851a07ed786d135d36e2f1731c1",
+        "baseline": "679cde00d2394a1a931b9f04a16273d049b29d243948854b62f04f60e07cca3c",
+        "independent": "9c979fde8f41ee3ef22a78e887df2915aedc10a7887b660721e86f62c050b7fa"
+      },
+      "width": 128,
+      "observation_size": 956,
+      "action_size": 30,
+      "candidate_public_prior": 0.35,
+      "self_play": {
+        "candidate": {
+          "mean": 17.078125,
+          "games": 512,
+          "perfect": 0,
+          "fuse_outs": 0,
+          "lift_over_literal": {
+            "mean": 0.064453125,
+            "ci95": [
+              -0.13671875,
+              0.279296875
+            ]
+          },
+          "lift_over_baseline": {
+            "mean": 12.548828125,
+            "ci95": [
+              12.267578125,
+              12.839892578125
+            ]
+          }
+        },
+        "baseline": {
+          "mean": 4.529296875,
+          "games": 512,
+          "perfect": 0,
+          "fuse_outs": 117
+        },
+        "independent": {
+          "mean": 4.701171875,
+          "games": 512,
+          "perfect": 0,
+          "fuse_outs": 77
+        },
+        "literal": {
+          "mean": 17.013671875,
+          "games": 512,
+          "perfect": 0,
+          "fuse_outs": 0
+        },
+        "priority": {
+          "mean": 19.658203125,
+          "games": 512,
+          "perfect": 0,
+          "fuse_outs": 0
+        }
+      },
+      "one_candidate": {
+        "independent": {
+          "mean": 5.895833333333333,
+          "games": 1536,
+          "perfect": 0,
+          "fuse_outs": 142,
+          "by_candidate_seat": [
+            {
+              "mean": 5.8984375,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 46
+            },
+            {
+              "mean": 5.91015625,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 47
+            },
+            {
+              "mean": 5.87890625,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 49
+            }
+          ],
+          "lift_over_homogeneous_partner": {
+            "mean": 1.1946614583333333,
+            "ci95": [
+              0.9322753906250001,
+              1.4368977864583332
+            ]
+          },
+          "one_baseline": {
+            "mean": 4.682291666666667,
+            "games": 1536,
+            "perfect": 0,
+            "fuse_outs": 254
+          },
+          "lift_over_baseline_in_same_lineup": {
+            "mean": 1.2135416666666665,
+            "ci95": [
+              1.01953125,
+              1.4049804687499996
+            ]
+          },
+          "one_literal": {
+            "mean": 6.032552083333333,
+            "games": 1536,
+            "perfect": 0,
+            "fuse_outs": 126
+          },
+          "lift_over_literal_in_same_lineup": {
+            "mean": -0.13671875000000003,
+            "ci95": [
+              -0.30730794270833334,
+              0.03779296874999986
+            ]
+          }
+        },
+        "literal": {
+          "mean": 17.140625,
+          "games": 1536,
+          "perfect": 0,
+          "fuse_outs": 0,
+          "by_candidate_seat": [
+            {
+              "mean": 17.142578125,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            },
+            {
+              "mean": 17.12890625,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            },
+            {
+              "mean": 17.150390625,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            }
+          ],
+          "lift_over_homogeneous_partner": {
+            "mean": 0.12695312499999994,
+            "ci95": [
+              -0.04949544270833339,
+              0.29755859374999977
+            ]
+          },
+          "one_baseline": {
+            "mean": 12.01953125,
+            "games": 1536,
+            "perfect": 0,
+            "fuse_outs": 20
+          },
+          "lift_over_baseline_in_same_lineup": {
+            "mean": 5.12109375,
+            "ci95": [
+              4.962223307291667,
+              5.283203125
+            ]
+          },
+          "one_literal": {
+            "mean": 17.013671875,
+            "games": 1536,
+            "perfect": 0,
+            "fuse_outs": 0
+          },
+          "lift_over_literal_in_same_lineup": {
+            "mean": 0.126953125,
+            "ci95": [
+              -0.04949544270833334,
+              0.29755859374999977
+            ]
+          }
+        },
+        "priority": {
+          "mean": 18.6171875,
+          "games": 1536,
+          "perfect": 0,
+          "fuse_outs": 0,
+          "by_candidate_seat": [
+            {
+              "mean": 18.55078125,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            },
+            {
+              "mean": 18.69921875,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            },
+            {
+              "mean": 18.6015625,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            }
+          ],
+          "lift_over_homogeneous_partner": {
+            "mean": -1.041015625,
+            "ci95": [
+              -1.1640950520833333,
+              -0.9179524739583335
+            ]
+          },
+          "one_baseline": {
+            "mean": 12.746744791666666,
+            "games": 1536,
+            "perfect": 0,
+            "fuse_outs": 62
+          },
+          "lift_over_baseline_in_same_lineup": {
+            "mean": 5.870442708333333,
+            "ci95": [
+              5.688802083333334,
+              6.058610026041666
+            ]
+          },
+          "one_literal": {
+            "mean": 18.936848958333332,
+            "games": 1536,
+            "perfect": 0,
+            "fuse_outs": 0
+          },
+          "lift_over_literal_in_same_lineup": {
+            "mean": -0.3196614583333333,
+            "ci95": [
+              -0.4186360677083333,
+              -0.21027018229166677
+            ]
+          }
+        }
+      },
+      "external_self_play": {
+        "SmartBot": {
+          "mean": 22.916015625,
+          "perfect": 105,
+          "fuse_outs": 7
+        },
+        "HolmesBot": {
+          "mean": 18.302734375,
+          "perfect": 1,
+          "fuse_outs": 63
+        },
+        "InfoBot": {
+          "mean": 24.314453125,
+          "perfect": 275,
+          "fuse_outs": 0
+        }
+      },
+      "validation": {
+        "candidate_validation": {
+          "iteration": 480,
+          "actions": 5898240,
+          "deals": 256,
+          "mean_score": 17.16015625,
+          "perfect": 0,
+          "fuses": 0,
+          "mean_turns": 64.90625
+        },
+        "guided_pilots": [
+          {
+            "public_prior": 0.35,
+            "checkpoint": "guided-3p-78903/best.npz",
+            "validation": {
+              "iteration": 480,
+              "actions": 5898240,
+              "deals": 256,
+              "mean_score": 17.16015625,
+              "perfect": 0,
+              "fuses": 0,
+              "mean_turns": 64.90625
+            }
+          }
+        ],
+        "prior_only_validation": {
+          "iteration": 0,
+          "actions": 0,
+          "deals": 256,
+          "mean_score": 16.83984375,
+          "perfect": 0,
+          "fuses": 0,
+          "mean_turns": 64.26953125
+        },
+        "baseline_validation": {
+          "iteration": 512,
+          "actions": 8388608,
+          "deals": 256,
+          "mean_score": 5.02734375,
+          "perfect": 0,
+          "fuses": 47,
+          "mean_turns": 65.55859375
+        },
+        "independent_validation": {
+          "iteration": 448,
+          "actions": 7340032,
+          "deals": 256,
+          "mean_score": 4.89453125,
+          "perfect": 0,
+          "fuses": 35,
+          "mean_turns": 68.88671875
+        },
+        "clone_validation": {
+          "iteration": 624,
+          "actions": 5111808,
+          "loss": 1.4786632061004639,
+          "seconds": 1.52,
+          "mean_score": 0.390625,
+          "fuse_outs": 248,
+          "perfect": 0
+        }
+      },
+      "artifacts": {
+        "candidate": {
+          "file": "models/hanabi-3p.npz",
+          "sha256": "fd684edb93f109efe08ea38b1bf43f6c061b5851a07ed786d135d36e2f1731c1",
+          "bytes": 962841
+        },
+        "baseline": {
+          "file": "models/baseline-3p.npz",
+          "sha256": "679cde00d2394a1a931b9f04a16273d049b29d243948854b62f04f60e07cca3c",
+          "bytes": 962435
+        },
+        "independent": {
+          "file": "models/independent-3p.npz",
+          "sha256": "9c979fde8f41ee3ef22a78e887df2915aedc10a7887b660721e86f62c050b7fa",
+          "bytes": 962448
+        }
+      }
+    },
+    "4": {
+      "format": "hanabi-multiplayer-crossplay-v1",
+      "players": 4,
+      "seed": 8612062,
+      "split": "test",
+      "deals": 512,
+      "deck_sha256": "f6c92e209975990117780d2d34fe08de3e79deb21240767c8303815dcd54418d",
+      "touch_required": true,
+      "fuse_score": 0,
+      "checkpoint_sha256": {
+        "candidate": "b8a12a42d821c03acb0103322249a4e5675dcf5ddf812d034b972564fe904c78",
+        "baseline": "5b55e9efdbe7068de3204517734a6d8160c9e630cc747570ced8d38747052b13",
+        "independent": "ef3d6abb73586534d5998147abff869873fcee93045ee81171783759dfe154c6"
+      },
+      "width": 128,
+      "observation_size": 1041,
+      "action_size": 38,
+      "candidate_public_prior": 0.8,
+      "self_play": {
+        "candidate": {
+          "mean": 16.4765625,
+          "games": 512,
+          "perfect": 0,
+          "fuse_outs": 0,
+          "lift_over_literal": {
+            "mean": -0.283203125,
+            "ci95": [
+              -0.478515625,
+              -0.091796875
+            ]
+          },
+          "lift_over_baseline": {
+            "mean": 11.7265625,
+            "ci95": [
+              11.480419921875,
+              11.982470703125
+            ]
+          }
+        },
+        "baseline": {
+          "mean": 4.75,
+          "games": 512,
+          "perfect": 0,
+          "fuse_outs": 92
+        },
+        "independent": {
+          "mean": 4.859375,
+          "games": 512,
+          "perfect": 0,
+          "fuse_outs": 40
+        },
+        "literal": {
+          "mean": 16.759765625,
+          "games": 512,
+          "perfect": 0,
+          "fuse_outs": 0
+        },
+        "priority": {
+          "mean": 18.6171875,
+          "games": 512,
+          "perfect": 0,
+          "fuse_outs": 0
+        }
+      },
+      "one_candidate": {
+        "independent": {
+          "mean": 5.634765625,
+          "games": 2048,
+          "perfect": 0,
+          "fuse_outs": 110,
+          "by_candidate_seat": [
+            {
+              "mean": 5.650390625,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 24
+            },
+            {
+              "mean": 5.60546875,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 27
+            },
+            {
+              "mean": 5.701171875,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 30
+            },
+            {
+              "mean": 5.58203125,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 29
+            }
+          ],
+          "lift_over_homogeneous_partner": {
+            "mean": 0.775390625,
+            "ci95": [
+              0.57564697265625,
+              0.9765869140624999
+            ]
+          },
+          "one_baseline": {
+            "mean": 4.87451171875,
+            "games": 2048,
+            "perfect": 0,
+            "fuse_outs": 186
+          },
+          "lift_over_baseline_in_same_lineup": {
+            "mean": 0.76025390625,
+            "ci95": [
+              0.6386474609375,
+              0.884765625
+            ]
+          },
+          "one_literal": {
+            "mean": 5.64013671875,
+            "games": 2048,
+            "perfect": 0,
+            "fuse_outs": 116
+          },
+          "lift_over_literal_in_same_lineup": {
+            "mean": -0.00537109375,
+            "ci95": [
+              -0.12794189453125,
+              0.12309570312499973
+            ]
+          }
+        },
+        "literal": {
+          "mean": 16.619140625,
+          "games": 2048,
+          "perfect": 0,
+          "fuse_outs": 0,
+          "by_candidate_seat": [
+            {
+              "mean": 16.564453125,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            },
+            {
+              "mean": 16.5859375,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            },
+            {
+              "mean": 16.634765625,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            },
+            {
+              "mean": 16.69140625,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            }
+          ],
+          "lift_over_homogeneous_partner": {
+            "mean": -0.140625,
+            "ci95": [
+              -0.29249267578125,
+              0.00537109375
+            ]
+          },
+          "one_baseline": {
+            "mean": 12.59375,
+            "games": 2048,
+            "perfect": 0,
+            "fuse_outs": 2
+          },
+          "lift_over_baseline_in_same_lineup": {
+            "mean": 4.025390625,
+            "ci95": [
+              3.91112060546875,
+              4.1460205078125
+            ]
+          },
+          "one_literal": {
+            "mean": 16.759765625,
+            "games": 2048,
+            "perfect": 0,
+            "fuse_outs": 0
+          },
+          "lift_over_literal_in_same_lineup": {
+            "mean": -0.140625,
+            "ci95": [
+              -0.29249267578125,
+              0.00537109375
+            ]
+          }
+        },
+        "priority": {
+          "mean": 17.9541015625,
+          "games": 2048,
+          "perfect": 0,
+          "fuse_outs": 0,
+          "by_candidate_seat": [
+            {
+              "mean": 18.001953125,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            },
+            {
+              "mean": 17.900390625,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            },
+            {
+              "mean": 18.04296875,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            },
+            {
+              "mean": 17.87109375,
+              "games": 512,
+              "perfect": 0,
+              "fuse_outs": 0
+            }
+          ],
+          "lift_over_homogeneous_partner": {
+            "mean": -0.6630859375,
+            "ci95": [
+              -0.77392578125,
+              -0.54296875
+            ]
+          },
+          "one_baseline": {
+            "mean": 13.935546875,
+            "games": 2048,
+            "perfect": 0,
+            "fuse_outs": 21
+          },
+          "lift_over_baseline_in_same_lineup": {
+            "mean": 4.0185546875,
+            "ci95": [
+              3.904296875,
+              4.1294189453125
+            ]
+          },
+          "one_literal": {
+            "mean": 18.27490234375,
+            "games": 2048,
+            "perfect": 0,
+            "fuse_outs": 0
+          },
+          "lift_over_literal_in_same_lineup": {
+            "mean": -0.32080078125,
+            "ci95": [
+              -0.3984375,
+              -0.24608154296875007
+            ]
+          }
+        }
+      },
+      "external_self_play": {
+        "SmartBot": {
+          "mean": 21.48046875,
+          "perfect": 20,
+          "fuse_outs": 21
+        },
+        "HolmesBot": {
+          "mean": 15.087890625,
+          "perfect": 0,
+          "fuse_outs": 140
+        },
+        "InfoBot": {
+          "mean": 24.88671875,
+          "perfect": 467,
+          "fuse_outs": 0
+        }
+      },
+      "validation": {
+        "candidate_validation": {
+          "iteration": 256,
+          "actions": 3145728,
+          "deals": 256,
+          "mean_score": 16.53515625,
+          "perfect": 0,
+          "fuses": 0,
+          "mean_turns": 64.8125
+        },
+        "guided_pilots": [
+          {
+            "public_prior": 0.35,
+            "checkpoint": "guided-4p-78904/iteration-384.npz",
+            "validation": {
+              "iteration": 384,
+              "actions": 4718592,
+              "deals": 256,
+              "mean_score": 16.3046875,
+              "perfect": 0,
+              "fuses": 0,
+              "mean_turns": 64.77734375
+            }
+          },
+          {
+            "public_prior": 0.8,
+            "checkpoint": "strong-4p-79104/iteration-256.npz",
+            "validation": {
+              "iteration": 256,
+              "actions": 3145728,
+              "deals": 256,
+              "mean_score": 16.53515625,
+              "perfect": 0,
+              "fuses": 0,
+              "mean_turns": 64.8125
+            }
+          }
+        ],
+        "prior_only_validation": {
+          "iteration": 0,
+          "actions": 0,
+          "deals": 256,
+          "mean_score": 16.91796875,
+          "perfect": 0,
+          "fuses": 0,
+          "mean_turns": 64.05859375
+        },
+        "baseline_validation": {
+          "iteration": 352,
+          "actions": 5767168,
+          "deals": 256,
+          "mean_score": 5.1796875,
+          "perfect": 0,
+          "fuses": 30,
+          "mean_turns": 69.92578125
+        },
+        "independent_validation": {
+          "iteration": 368,
+          "actions": 6029312,
+          "deals": 256,
+          "mean_score": 5.0859375,
+          "perfect": 0,
+          "fuses": 17,
+          "mean_turns": 69.1875
+        },
+        "clone_validation": {
+          "iteration": 640,
+          "actions": 5242880,
+          "loss": 1.4487714767456055,
+          "seconds": 1.61,
+          "mean_score": 0.58203125,
+          "fuse_outs": 244,
+          "perfect": 0
+        }
+      },
+      "artifacts": {
+        "candidate": {
+          "file": "models/hanabi-4p.npz",
+          "sha256": "b8a12a42d821c03acb0103322249a4e5675dcf5ddf812d034b972564fe904c78",
+          "bytes": 1006779
+        },
+        "baseline": {
+          "file": "models/baseline-4p.npz",
+          "sha256": "5b55e9efdbe7068de3204517734a6d8160c9e630cc747570ced8d38747052b13",
+          "bytes": 1006961
+        },
+        "independent": {
+          "file": "models/independent-4p.npz",
+          "sha256": "ef3d6abb73586534d5998147abff869873fcee93045ee81171783759dfe154c6",
+          "bytes": 1006869
+        }
+      }
+    }
+  }
+}
