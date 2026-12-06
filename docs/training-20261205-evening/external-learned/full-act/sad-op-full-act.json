@@ -1,0 +1,17 @@
+{
+  "agent": "sad-op",
+  "panel": "core",
+  "start": 0,
+  "deals": 256,
+  "batch": 24,
+  "report_sha256": "c3c34f328708638b661e256b187b33d35235f9da6c0e36111eb06bc803738d78",
+  "original_act_games": 1280,
+  "original_act_actions": 88165,
+  "parity": {
+    "feature_vectors": 105456,
+    "largest_knowledge_difference": 0.0
+  },
+  "differences": [],
+  "torch_version": "2.14.1+cu130",
+  "numpy_version": "2.5.4"
+}

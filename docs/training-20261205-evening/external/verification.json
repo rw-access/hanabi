@@ -1,0 +1,75 @@
+{
+  "original_api": "HanabiEnv.reset, SimpleAgent.act, HanabiEnv.step",
+  "selfplay_games_verified": 512,
+  "selfplay_turns_verified": 6766,
+  "checked": [
+    "official score",
+    "terminal fireworks",
+    "terminal reason",
+    "game length",
+    "inactive seat returns no action",
+    "reward equals per-step change in official score",
+    "sum of rewards equals terminal official score"
+  ],
+  "first_selfplay_misplay_after_multi_card_clue": {
+    "deal_index": 0,
+    "hint_turn_zero_based": 11,
+    "cluer": 1,
+    "color": "G",
+    "stack_before_play": 0,
+    "touched_slots_zero_based": [
+      0,
+      1,
+      2
+    ],
+    "ranks_on_those_slots_one_based": [
+      3,
+      1,
+      4
+    ],
+    "played_slot_zero_based": 0,
+    "played_rank_one_based": 3
+  },
+  "mean_selfplay_episode_return": 0.0,
+  "mean_selfplay_last_action_reward": -3.59765625,
+  "mean_selfplay_terminal_fireworks": 3.59765625,
+  "upstream_source_sha256": {
+    "pyhanabi.py": "e7c3bab6e8912d299751586a3f4cb2d0f5e4bdf24d33f86d04a8e9a3976d9f0c",
+    "rl_env.py": "1de093f95dd0fc2c813afa2a9603788cb655a490ca9100786d637eb1d95e457b",
+    "agents/simple_agent.py": "edf905b335d0346b9f478fa6d5e3e81e578c2dadaa2cf83fe809f848e31b6a35",
+    "pyhanabi.cc": "81cb984fc0356589b3fd9ba8e656274a277018b1b0c989f77065bfd4ad1ee141",
+    "hanabi_lib/canonical_encoders.cc": "6abda4d690bd7a589237227d61cc297100820a4a644abe1b3e5f96c50a7a8bdb",
+    "hanabi_lib/hanabi_card.cc": "bb79fec1bce34451b839bced0dce81f7f3be83f6c5777a7807955412efedad1f",
+    "hanabi_lib/hanabi_game.cc": "93c46303ccf4aa090a43254777669c89877dfb2551544f9922ac0d2d5c0b8279",
+    "hanabi_lib/hanabi_hand.cc": "1c6f57cc065f0dc59c4c9eeda1ab620a852e091fd21b76020e5211a4711d4366",
+    "hanabi_lib/hanabi_history_item.cc": "990f73b4175ceeeac43122f94e11ec1a79125b0396c6bcf79a2a8b2f7ac68cb4",
+    "hanabi_lib/hanabi_move.cc": "f5ba0e918048bf2118cd95ee92baa5476b056c010a551de6148712358f6c2d9b",
+    "hanabi_lib/hanabi_observation.cc": "8d54f40a8ff9d551414eb4289d5907ffb2931560e0fc294d792db391ab6a4a53",
+    "hanabi_lib/hanabi_state.cc": "f8ca7eb21a117d05086c8a826bb9314a0015cbb36945bf3943c1cb13a71f2639",
+    "hanabi_lib/util.cc": "7d00c5b586178be339b11b80328a4a34efb47d54890d67145c9f8ca1013ac0c0"
+  },
+  "checker_sha256": "b15f947bf27b479a33db111c708d3ad3a05ded8e501800a3e28fa38292fd5cb2",
+  "paired_crossplay_differences": {
+    "simple+curriculum minus simple+lantern": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "simple+curriculum minus simple+recurrent": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "simple+recurrent minus simple+lantern": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

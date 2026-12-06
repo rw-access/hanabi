@@ -1,0 +1,17 @@
+{
+  "agent": "sad",
+  "panel": "recurrent",
+  "start": 0,
+  "deals": 256,
+  "batch": 24,
+  "report_sha256": "6ecb16d3cbdd9e98339c103025b09a2f082225d84a57c30ccf9a0f5331de1daa",
+  "original_act_games": 768,
+  "original_act_actions": 45249,
+  "parity": {
+    "feature_vectors": 62649,
+    "largest_knowledge_difference": 0.0
+  },
+  "differences": [],
+  "torch_version": "2.14.1+cu130",
+  "numpy_version": "2.5.4"
+}

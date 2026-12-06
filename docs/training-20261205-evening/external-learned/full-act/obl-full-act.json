@@ -1,0 +1,17 @@
+{
+  "agent": "obl",
+  "panel": "core",
+  "start": 0,
+  "deals": 256,
+  "batch": 24,
+  "report_sha256": "002f5ccd0667d00eaf04bca3a5fe78e061677010af4097297f0a7a5d5195804e",
+  "original_act_games": 1280,
+  "original_act_actions": 88017,
+  "parity": {
+    "feature_vectors": 105329,
+    "largest_knowledge_difference": 0.0
+  },
+  "differences": [],
+  "torch_version": "2.14.1+cu130",
+  "numpy_version": "2.5.4"
+}

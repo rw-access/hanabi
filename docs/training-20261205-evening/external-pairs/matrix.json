@@ -1,0 +1,124 @@
+{
+  "format": "hanabi-external-cooperation-matrix-v1",
+  "physical_decks": 256,
+  "deck_stream": "hanabi-external-learned-20261205-v1",
+  "strict_clues": true,
+  "third_misplay_score": 0,
+  "checkpoint_combinations": {
+    "obl/obl": {
+      "games": 256,
+      "mean_score": 24.125,
+      "ci95": [
+        23.87109375,
+        24.3203125
+      ],
+      "perfect": 145,
+      "fuse_outs": 1,
+      "fuse_rate": 0.00390625,
+      "seat0_means": {
+        "obl/obl": 24.125
+      }
+    },
+    "sad/sad": {
+      "games": 256,
+      "mean_score": 24.27734375,
+      "ci95": [
+        24.125,
+        24.41796875
+      ],
+      "perfect": 159,
+      "fuse_outs": 0,
+      "fuse_rate": 0.0,
+      "seat0_means": {
+        "sad/sad": 24.27734375
+      }
+    },
+    "sad-op/sad-op": {
+      "games": 256,
+      "mean_score": 24.3125,
+      "ci95": [
+        24.15625,
+        24.4609375
+      ],
+      "perfect": 164,
+      "fuse_outs": 0,
+      "fuse_rate": 0.0,
+      "seat0_means": {
+        "sad-op/sad-op": 24.3125
+      }
+    },
+    "obl/sad": {
+      "games": 512,
+      "mean_score": 7.59375,
+      "ci95": [
+        6.771484375,
+        8.443115234375
+      ],
+      "perfect": 3,
+      "fuse_outs": 294,
+      "fuse_rate": 0.57421875,
+      "seat0_means": {
+        "obl/sad": 7.58203125,
+        "sad/obl": 7.60546875
+      }
+    },
+    "obl/sad-op": {
+      "games": 512,
+      "mean_score": 12.5078125,
+      "ci95": [
+        11.576171875,
+        13.473876953125
+      ],
+      "perfect": 30,
+      "fuse_outs": 204,
+      "fuse_rate": 0.3984375,
+      "seat0_means": {
+        "obl/sad-op": 12.56640625,
+        "sad-op/obl": 12.44921875
+      }
+    },
+    "sad/sad-op": {
+      "games": 512,
+      "mean_score": 18.779296875,
+      "ci95": [
+        18.142578125,
+        19.375
+      ],
+      "perfect": 8,
+      "fuse_outs": 55,
+      "fuse_rate": 0.107421875,
+      "seat0_means": {
+        "sad/sad-op": 18.5234375,
+        "sad-op/sad": 19.03515625
+      }
+    }
+  },
+  "mixed_pair_verification": {
+    "games": 1536,
+    "actions": 92519,
+    "seat_views": 185038
+  },
+  "obl_partner_difference_sad_op_minus_sad": {
+    "mean": 4.9140625,
+    "paired_ci95": [
+      3.818603515625,
+      6.036376953125
+    ]
+  },
+  "bootstrap": {
+    "method": "resample whole physical decks, averaging seat orders within deck",
+    "samples": 4096,
+    "seed": 14917
+  },
+  "input_sha256": {
+    "../external-learned/obl-256.json.gz": "002f5ccd0667d00eaf04bca3a5fe78e061677010af4097297f0a7a5d5195804e",
+    "../external-learned/sad-256.json.gz": "9d03b666f59d2701e7b974af5ba15bd7c99811002a4d63847265c918067d4967",
+    "../external-learned/sad-op-256.json.gz": "c3c34f328708638b661e256b187b33d35235f9da6c0e36111eb06bc803738d78",
+    "obl-sad.json.gz": "ac6061c5f7a283d7f2a0a0ef062f635e58bf9078c03ca382688252f332353bd7",
+    "obl-sad-verification.json": "1bd8e47a94bc6e3e6c236ba1e0e9f406b800c8b8f114cd9f4401868f61a0be80",
+    "obl-sadop.json.gz": "654da4969462d9b8490dc590b5d7a4842753908118a986e9a9a13ca0efa9ca26",
+    "obl-sadop-verification.json": "32ca0b6eeee7dc66279f19ea8fc48458d6de293473e8d1514e526da92cf0ac44",
+    "sad-sadop.json.gz": "5c9f8305e8d09df75fb48e4fcbf45d91940f0ff4af99ad68d79507ee50a72fc5",
+    "sad-sadop-verification.json": "1224378799826f4308ee3de4725e6f1dd48ab67a3201ad8dc1dec07d049f9da2"
+  }
+}

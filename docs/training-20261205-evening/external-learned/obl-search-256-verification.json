@@ -1,0 +1,16 @@
+{
+  "agent": "obl",
+  "deals": 256,
+  "native_and_upstream_games_replayed": 1024,
+  "actions_replayed": 69443,
+  "full_actor_deals": 4,
+  "full_actor_team_games": 12,
+  "full_actor_game_actions_reproduced": 821,
+  "full_actor_parity": {
+    "feature_vectors": 1095,
+    "largest_knowledge_difference": 0.0
+  },
+  "report_sha256": "de9a4dbd1cc78ba10576cbeb199fdd4beff61872cdae71a2098e636bb8eff450",
+  "torch_version": "2.14.1+cu130",
+  "numpy_version": "2.5.4"
+}

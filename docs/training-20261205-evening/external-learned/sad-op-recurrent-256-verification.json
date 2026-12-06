@@ -1,0 +1,16 @@
+{
+  "agent": "sad-op",
+  "deals": 256,
+  "native_and_upstream_games_replayed": 1024,
+  "actions_replayed": 62460,
+  "full_actor_deals": 4,
+  "full_actor_team_games": 12,
+  "full_actor_game_actions_reproduced": 765,
+  "full_actor_parity": {
+    "feature_vectors": 1033,
+    "largest_knowledge_difference": 0.0
+  },
+  "report_sha256": "b3589109a5d011240cf288cc91527b8ae2adce67ab0fe4bd08fda9d817128d01",
+  "torch_version": "2.14.1+cu130",
+  "numpy_version": "2.5.4"
+}

@@ -1,0 +1,172 @@
+{
+  "deals": 256,
+  "distinct_ordered_teams": 27,
+  "unique_games": 6912,
+  "unique_recorded_actions": 460959,
+  "bootstrap_resamples": 4096,
+  "bootstrap_seed": 61827,
+  "effects": [
+    {
+      "treatment": "obl/recurrent",
+      "reference": "obl/curriculum",
+      "mean": 5.021484375,
+      "ci95": [
+        4.338623046875,
+        5.726318359375
+      ]
+    },
+    {
+      "treatment": "obl/curriculum",
+      "reference": "obl/lantern",
+      "mean": 1.142578125,
+      "ci95": [
+        0.385498046875,
+        1.884033203125
+      ]
+    },
+    {
+      "treatment": "obl/recurrent",
+      "reference": "obl/lantern",
+      "mean": 6.1640625,
+      "ci95": [
+        5.640625,
+        6.71484375
+      ]
+    },
+    {
+      "treatment": "recurrent/self",
+      "reference": "obl/self",
+      "mean": -0.14453125,
+      "ci95": [
+        -0.3828125,
+        0.140625
+      ]
+    },
+    {
+      "treatment": "sad/recurrent",
+      "reference": "sad/curriculum",
+      "mean": -4.6953125,
+      "ci95": [
+        -5.600830078125,
+        -3.806640625
+      ]
+    },
+    {
+      "treatment": "sad/curriculum",
+      "reference": "sad/lantern",
+      "mean": -0.4375,
+      "ci95": [
+        -1.221923828125,
+        0.3515625
+      ]
+    },
+    {
+      "treatment": "sad/recurrent",
+      "reference": "sad/lantern",
+      "mean": -5.1328125,
+      "ci95": [
+        -5.919189453125,
+        -4.3515625
+      ]
+    },
+    {
+      "treatment": "recurrent/self",
+      "reference": "sad/self",
+      "mean": -0.296875,
+      "ci95": [
+        -0.4921875,
+        -0.109375
+      ]
+    },
+    {
+      "treatment": "sad-op/recurrent",
+      "reference": "sad-op/curriculum",
+      "mean": -6.025390625,
+      "ci95": [
+        -6.991455078125,
+        -5.031494140625
+      ]
+    },
+    {
+      "treatment": "sad-op/curriculum",
+      "reference": "sad-op/lantern",
+      "mean": -0.4375,
+      "ci95": [
+        -1.244140625,
+        0.3984375
+      ]
+    },
+    {
+      "treatment": "sad-op/recurrent",
+      "reference": "sad-op/lantern",
+      "mean": -6.462890625,
+      "ci95": [
+        -7.309814453125,
+        -5.58154296875
+      ]
+    },
+    {
+      "treatment": "recurrent/self",
+      "reference": "sad-op/self",
+      "mean": -0.33203125,
+      "ci95": [
+        -0.53125,
+        -0.1484375
+      ]
+    },
+    {
+      "treatment": "search/self",
+      "reference": "obl/self",
+      "mean": 0.0,
+      "ci95": [
+        -0.2265625,
+        0.27734375
+      ]
+    },
+    {
+      "treatment": "search/self",
+      "reference": "sad/self",
+      "mean": -0.15234375,
+      "ci95": [
+        -0.33056640625,
+        0.0234375
+      ]
+    },
+    {
+      "treatment": "search/self",
+      "reference": "sad-op/self",
+      "mean": -0.1875,
+      "ci95": [
+        -0.3515625,
+        -0.01953125
+      ]
+    },
+    {
+      "treatment": "obl/search",
+      "reference": "obl/recurrent",
+      "mean": -0.15625,
+      "ci95": [
+        -0.61328125,
+        0.29296875
+      ]
+    },
+    {
+      "treatment": "search/self",
+      "reference": "recurrent/self",
+      "mean": 0.14453125,
+      "ci95": [
+        -0.01806640625,
+        0.31640625
+      ]
+    },
+    {
+      "treatment": "obl/search",
+      "reference": "obl/curriculum",
+      "mean": 4.865234375,
+      "ci95": [
+        4.182373046875,
+        5.571533203125
+      ]
+    }
+  ]
+}

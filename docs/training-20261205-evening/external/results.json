@@ -1,0 +1,199 @@
+{
+  "upstream_commit": "54e79594f4b6fb40ebb3004289c6db0e34a8b5fb",
+  "simple_agent_sha256": "edf905b335d0346b9f478fa6d5e3e81e578c2dadaa2cf83fe809f848e31b6a35",
+  "evaluation_source_sha256": "25bde04206f8a93f48b11849f392b6c35eee47b6f321c687278d57099d59e4fd",
+  "model_sha256": {
+    "curriculum": "2ed2bbc36c1b091f0853b80295c255ef58595eacecacc499bebc8030feb8be01",
+    "recurrent": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31"
+  },
+  "seed_domain": "hanabi-independent-hle-simple-20261205-v1",
+  "physical_deals": 512,
+  "rules": "standard two-seat touch-required; zero on fuse-out",
+  "games": 5120,
+  "turns_checked": 156501,
+  "raw_games_sha256": "0ddd8795104387c2b1339859ca55bdb201066b6e2340951e1e2ceb319adc7c2f",
+  "bootstrap": {
+    "seed": 902117,
+    "whole_deal_resamples": 4096
+  },
+  "panels": {
+    "simple self": {
+      "games": 512,
+      "diagnostics": {
+        "marked_plays": 3040,
+        "touched_by_last_clue_plays": 1679,
+        "touched_by_multi_card_last_clue_plays": 1088,
+        "marked_misplays": 1271,
+        "marked_before_last_turn_plays": 1361,
+        "marked_before_last_turn_misplays": 588,
+        "touched_by_last_clue_misplays": 683,
+        "touched_by_multi_card_last_clue_misplays": 683,
+        "third_misplay_by_simple": 512,
+        "unmarked_full_tokens_plays": 338,
+        "unmarked_full_tokens_misplays": 265
+      },
+      "mean_terminal_fireworks": 3.59765625,
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "perfect": 0,
+      "fuse_out": 512,
+      "seat_means": {
+        "simple/simple": 0.0
+      }
+    },
+    "lantern self": {
+      "games": 512,
+      "diagnostics": {},
+      "mean_terminal_fireworks": 15.87109375,
+      "mean": 15.87109375,
+      "ci95": [
+        15.619873046875,
+        16.115234375
+      ],
+      "perfect": 0,
+      "fuse_out": 0,
+      "seat_means": {
+        "lantern/lantern": 15.87109375
+      }
+    },
+    "curriculum self": {
+      "games": 512,
+      "diagnostics": {},
+      "mean_terminal_fireworks": 22.13671875,
+      "mean": 22.13671875,
+      "ci95": [
+        21.94921875,
+        22.330078125
+      ],
+      "perfect": 82,
+      "fuse_out": 0,
+      "seat_means": {
+        "curriculum/curriculum": 22.13671875
+      }
+    },
+    "recurrent self": {
+      "games": 512,
+      "diagnostics": {},
+      "mean_terminal_fireworks": 23.98046875,
+      "mean": 23.98046875,
+      "ci95": [
+        23.873046875,
+        24.083984375
+      ],
+      "perfect": 226,
+      "fuse_out": 0,
+      "seat_means": {
+        "recurrent/recurrent": 23.98046875
+      }
+    },
+    "simple + lantern": {
+      "games": 1024,
+      "diagnostics": {
+        "marked_plays": 5389,
+        "touched_by_last_clue_plays": 3746,
+        "marked_misplays": 2867,
+        "touched_by_last_clue_misplays": 1710,
+        "unmarked_full_tokens_plays": 231,
+        "unmarked_full_tokens_misplays": 205,
+        "touched_by_multi_card_last_clue_plays": 2501,
+        "touched_by_multi_card_last_clue_misplays": 1452,
+        "third_misplay_by_simple": 1024,
+        "marked_before_last_turn_plays": 1643,
+        "marked_before_last_turn_misplays": 1157
+      },
+      "mean_terminal_fireworks": 2.48828125,
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "perfect": 0,
+      "fuse_out": 1024,
+      "seat_means": {
+        "simple/lantern": 0.0,
+        "lantern/simple": 0.0
+      },
+      "paired_gain_over_simple_self": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "simple + curriculum": {
+      "games": 1024,
+      "diagnostics": {
+        "marked_plays": 4683,
+        "touched_by_last_clue_plays": 3224,
+        "unmarked_full_tokens_plays": 731,
+        "unmarked_full_tokens_misplays": 674,
+        "marked_misplays": 2122,
+        "touched_by_last_clue_misplays": 1357,
+        "touched_by_multi_card_last_clue_plays": 2022,
+        "touched_by_multi_card_last_clue_misplays": 1172,
+        "third_misplay_by_simple": 1024,
+        "marked_before_last_turn_plays": 1459,
+        "marked_before_last_turn_misplays": 765
+      },
+      "mean_terminal_fireworks": 3.3857421875,
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "perfect": 0,
+      "fuse_out": 1024,
+      "seat_means": {
+        "simple/curriculum": 0.0,
+        "curriculum/simple": 0.0
+      },
+      "paired_gain_over_simple_self": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "simple + recurrent": {
+      "games": 1024,
+      "diagnostics": {
+        "marked_plays": 5143,
+        "touched_by_last_clue_plays": 3768,
+        "marked_misplays": 2715,
+        "touched_by_last_clue_misplays": 1769,
+        "touched_by_multi_card_last_clue_plays": 2472,
+        "touched_by_multi_card_last_clue_misplays": 1504,
+        "marked_before_last_turn_plays": 1375,
+        "marked_before_last_turn_misplays": 946,
+        "third_misplay_by_simple": 992,
+        "unmarked_full_tokens_plays": 117,
+        "unmarked_full_tokens_misplays": 93,
+        "third_misplay_by_recurrent": 32
+      },
+      "mean_terminal_fireworks": 3.34765625,
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "perfect": 0,
+      "fuse_out": 1024,
+      "seat_means": {
+        "simple/recurrent": 0.0,
+        "recurrent/simple": 0.0
+      },
+      "paired_gain_over_simple_self": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "agents": [
+    "obl",
+    "sad"
+  ],
+  "tape_sha256": "ac6061c5f7a283d7f2a0a0ef062f635e58bf9078c03ca382688252f332353bd7",
+  "physical_decks": 256,
+  "full_published_actor_games_matched": 512,
+  "full_published_actor_actions_matched": 27883,
+  "both_engine_boards_and_legal_masks_checked": 27883,
+  "public_views_checked": 55766,
+  "maximum_knowledge_encoding_error": 0.0,
+  "self_control_games_matched": 16,
+  "self_control_actions_matched": 1089,
+  "self_control_prefix_deals": 8,
+  "self_control_checkpoint_reports": {
+    "obl": "002f5ccd0667d00eaf04bca3a5fe78e061677010af4097297f0a7a5d5195804e",
+    "sad": "9d03b666f59d2701e7b974af5ba15bd7c99811002a4d63847265c918067d4967"
+  },
+  "torch_version": "2.14.1+cu130",
+  "numpy_version": "2.5.4"
+}

@@ -1,0 +1,227 @@
+{
+  "deals": 64,
+  "scope": "first 64 physical decks of each core panel",
+  "canonical": {
+    "torch": "2.14.1+cu130",
+    "numpy": "2.5.4",
+    "batch": 24,
+    "core_reports": {
+      "obl": {
+        "report_sha256": "002f5ccd0667d00eaf04bca3a5fe78e061677010af4097297f0a7a5d5195804e",
+        "games_replayed": 1792
+      },
+      "sad": {
+        "report_sha256": "9d03b666f59d2701e7b974af5ba15bd7c99811002a4d63847265c918067d4967",
+        "games_replayed": 1792
+      },
+      "sad-op": {
+        "report_sha256": "c3c34f328708638b661e256b187b33d35235f9da6c0e36111eb06bc803738d78",
+        "games_replayed": 1792
+      }
+    }
+  },
+  "alternate": {
+    "batch": 16,
+    "torch": "2.9.1+cpu",
+    "numpy": "2.3.5",
+    "core_reports": {
+      "obl": {
+        "report_sha256": "0a7b606e76d848a186bc57c41c337911b4575259b549f701befca3713316132c",
+        "games_replayed": 448
+      },
+      "sad": {
+        "report_sha256": "b09330ff0c37f9bc73591e4760a9530274ec109d5f53e027ec71adf93c3bd353",
+        "games_replayed": 448
+      },
+      "sad-op": {
+        "report_sha256": "879024b3940e1bbc769b3ca5b4aa4ed71773b77b276973dfad2c31b2791c5a32",
+        "games_replayed": 448
+      }
+    }
+  },
+  "agents": {
+    "obl": {
+      "obl/obl": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "obl/curriculum": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "curriculum/obl": {
+        "different_transcripts": 1,
+        "different_scores": 1,
+        "canonical_minus_alternate_score_sum": -1
+      },
+      "obl/lantern": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "lantern/obl": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "curriculum/curriculum": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "lantern/lantern": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      }
+    },
+    "sad": {
+      "sad/sad": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "sad/curriculum": {
+        "different_transcripts": 1,
+        "different_scores": 1,
+        "canonical_minus_alternate_score_sum": -1
+      },
+      "curriculum/sad": {
+        "different_transcripts": 2,
+        "different_scores": 1,
+        "canonical_minus_alternate_score_sum": 8
+      },
+      "sad/lantern": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "lantern/sad": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "curriculum/curriculum": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "lantern/lantern": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      }
+    },
+    "sad-op": {
+      "sad-op/sad-op": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "sad-op/curriculum": {
+        "different_transcripts": 2,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "curriculum/sad-op": {
+        "different_transcripts": 1,
+        "different_scores": 1,
+        "canonical_minus_alternate_score_sum": -1
+      },
+      "sad-op/lantern": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "lantern/sad-op": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "curriculum/curriculum": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      },
+      "lantern/lantern": {
+        "different_transcripts": 0,
+        "different_scores": 0,
+        "canonical_minus_alternate_score_sum": 0
+      }
+    }
+  },
+  "differences": [
+    {
+      "index": 20,
+      "ordered_team": "curriculum/obl",
+      "first_different_turn": 20,
+      "acting_policy": "curriculum",
+      "canonical_move_id": 0,
+      "alternate_move_id": 1,
+      "canonical_score": 22,
+      "alternate_score": 23
+    },
+    {
+      "index": 2,
+      "ordered_team": "curriculum/sad",
+      "first_different_turn": 78,
+      "acting_policy": "curriculum",
+      "canonical_move_id": 0,
+      "alternate_move_id": 2,
+      "canonical_score": 8,
+      "alternate_score": 8
+    },
+    {
+      "index": 39,
+      "ordered_team": "sad/curriculum",
+      "first_different_turn": 51,
+      "acting_policy": "curriculum",
+      "canonical_move_id": 0,
+      "alternate_move_id": 9,
+      "canonical_score": 11,
+      "alternate_score": 12
+    },
+    {
+      "index": 51,
+      "ordered_team": "curriculum/sad",
+      "first_different_turn": 10,
+      "acting_policy": "curriculum",
+      "canonical_move_id": 0,
+      "alternate_move_id": 1,
+      "canonical_score": 8,
+      "alternate_score": 0
+    },
+    {
+      "index": 15,
+      "ordered_team": "curriculum/sad-op",
+      "first_different_turn": 8,
+      "acting_policy": "curriculum",
+      "canonical_move_id": 0,
+      "alternate_move_id": 2,
+      "canonical_score": 18,
+      "alternate_score": 19
+    },
+    {
+      "index": 26,
+      "ordered_team": "sad-op/curriculum",
+      "first_different_turn": 23,
+      "acting_policy": "curriculum",
+      "canonical_move_id": 18,
+      "alternate_move_id": 1,
+      "canonical_score": 19,
+      "alternate_score": 19
+    },
+    {
+      "index": 47,
+      "ordered_team": "sad-op/curriculum",
+      "first_different_turn": 23,
+      "acting_policy": "curriculum",
+      "canonical_move_id": 0,
+      "alternate_move_id": 1,
+      "canonical_score": 18,
+      "alternate_score": 18
+    }
+  ]
+}
