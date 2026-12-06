@@ -4,6 +4,8 @@ const BELIEF_COLORS = ["red", "yellow", "green", "blue", "white"];
 const COPIES = [3, 2, 2, 2, 1];
 const OFFSETS = [0, 3, 5, 7, 9];
 const WIDTH = 128;
+const MODEL_REVISION = "eebc8fbbd739393750bc473468ff4efd4f37bc8450ec3567efa6cbed73afb399";
+const LEGACY_REVISION = "35d7a340cfada50ec6efcb3827aa8dada80d6135d36d811116d532034b001661";
 const LAYERS = [
   ["projection", 1033, WIDTH, true],
   ["inputReset", WIDTH, WIDTH, true],
@@ -41,31 +43,54 @@ function decodeWeights(buffer) {
 }
 
 let loading;
+async function identifyWeights(buffer, revision) {
+  const digest = new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", buffer));
+  const actual = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  if (actual !== revision) throw new Error("Unexpected Hanabi model version.");
+  return { layers: decodeWeights(buffer), revision };
+}
+
 async function downloadWeights() {
   const url = new URL("./recurrent.weights", import.meta.url);
   let cache;
   try {
-    cache = await globalThis.caches?.open("hanabi-solo-model-v1");
+    cache = await globalThis.caches?.open(`hanabi-solo-model-${MODEL_REVISION}`);
     const stored = await cache?.match(url.href);
-    if (stored) return decodeWeights(await stored.arrayBuffer());
+    if (stored) return await identifyWeights(await stored.arrayBuffer(), MODEL_REVISION);
   } catch {
     // Retry the network if the cache is unavailable or its copy is invalid.
   }
-  const response = await fetch(url);
-  if (!response.ok) throw new Error("Could not download the Hanabi teammate.");
-  const buffer = await response.arrayBuffer();
-  const layers = decodeWeights(buffer);
   try {
-    await cache?.put(url.href, new Response(buffer));
-  } catch {
-    // Inference remains available for this page when storage is unavailable.
+    const response = await fetch(url, { cache: "reload" });
+    if (!response.ok) throw new Error("Could not download the Hanabi teammate.");
+    const buffer = await response.arrayBuffer();
+    const latest = await identifyWeights(buffer, MODEL_REVISION);
+    try {
+      await cache?.put(url.href, new Response(buffer));
+    } catch {
+      // Inference remains available for this page when storage is unavailable.
+    }
+    return latest;
+  } catch (error) {
+    try {
+      // A device that already cached the previous partner can still play offline.
+      const legacy = await globalThis.caches?.open("hanabi-solo-model-v1");
+      const saved = await legacy?.match(url.href);
+      if (saved) return await identifyWeights(await saved.arrayBuffer(), LEGACY_REVISION);
+    } catch {
+      // An invalid legacy copy does not replace the download error.
+    }
+    throw error;
   }
-  return layers;
 }
 
 async function getWeights() {
   if (!loading) {
-    loading = downloadWeights().catch((error) => {
+    loading = downloadWeights().then((model) => {
+      // Try the current release again when another deal starts.
+      if (model.revision !== MODEL_REVISION) loading = undefined;
+      return model;
+    }, (error) => {
       loading = undefined;
       throw error;
     });
@@ -321,5 +346,6 @@ function partnerWithLayers(layers, mode) {
 }
 
 export async function createPartner(mode = "casual") {
-  return partnerWithLayers(await getWeights(), mode);
+  const { layers, revision } = await getWeights();
+  return { ...partnerWithLayers(layers, mode), modelRevision: revision };
 }

@@ -8,6 +8,7 @@ from urllib.parse import urlsplit, urlunsplit
 from js import WebSocketPair
 from workers import DurableObject, Request, Response, WorkerEntrypoint
 
+from hanabi.hosted_partner import install_recurrent, recurrent_ready
 from hanabi.rooms import Room, RoomError
 
 
@@ -68,6 +69,15 @@ async def read_body(request):
     if not isinstance(body, dict):
         raise ValueError("Send a JSON object.")
     return body
+
+
+async def load_recurrent_asset(assets, url):
+    asset_url = url._replace(path=f"{BASE}/recurrent.weights", query="", fragment="")
+    response = await assets.fetch(Request(urlunsplit(asset_url)))
+    if response.status != 200:
+        raise ValueError("Could not load the hosted model asset.")
+    raw = getattr(response, "js_object", response)
+    install_recurrent((await raw.arrayBuffer()).to_bytes())
 
 
 class Default(WorkerEntrypoint):
@@ -149,7 +159,7 @@ class GameRoom(DurableObject):
                     return error("Room code in use.", 409)
                 token = secrets.token_urlsafe(32)
                 style = body.get("style", "casual") if body["mode"] == "solo" else None
-                room = Room.create(code, body["mode"], token, style)
+                room = Room.create(code, body["mode"], token, style, recurrent=style is not None)
                 snapshot = room.view(token)
                 changed = True
             else:
@@ -166,6 +176,19 @@ class GameRoom(DurableObject):
                 elif operation == "move":
                     if set(body) != {"id", "turn", "action"}:
                         return error("Invalid move request.", 400)
+                    if room.recurrent_partner and not recurrent_ready():
+                        room.view(token)
+                        try:
+                            await load_recurrent_asset(self.env.ASSETS, url)
+                        except Exception as exc:
+                            print(f"Couldn't load the hosted model asset: {exc}")
+                            return error("The computer partner is temporarily unavailable. Try this move again.", 503)
+                        # Loading the shared asset yielded. Recheck before changing the deal.
+                        if storage.kv.get("room") != saved:
+                            return error("This position has changed. Refresh the table.", 409)
+                        now = int(time.time() * 1000)
+                        if record["expires"] <= now:
+                            return error("Room not found or expired.", 404)
                     snapshot = room.act(token, body["id"], body["turn"], body["action"])
                     changed = True
                 elif operation == "replay":

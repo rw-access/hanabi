@@ -301,10 +301,10 @@ async function reviewNotes(positions, createPartner, mode) {
   return { notes };
 }
 
-function* localReviewPositions(game) {
+function* localReviewPositions(game, seat = 0) {
   const historical = createGame(recoverDrawOrder(game), { emptyClues: game.emptyClues });
   for (const event of game.history) {
-    if (historical.current === 0) yield [viewGame(historical, 0), event];
+    if (historical.current === seat) yield [viewGame(historical, seat), event];
     applyMove(historical, moveFromEvent(event));
   }
 }
@@ -393,8 +393,8 @@ function createSaveStore() {
 }
 
 const SAVE_VERSION = 1;
-function saveRecord({ id, mode, game, carry }) {
-  return { version: SAVE_VERSION, id, mode, game, carry };
+function saveRecord({ id, mode, game, carry, modelRevision }) {
+  return { version: SAVE_VERSION, id, mode, game, carry, modelRevision };
 }
 
 export function createSoloSession(createPartner, save = null) {
@@ -445,7 +445,7 @@ export function createSoloSession(createPartner, save = null) {
       const partner = await createPartner(mode);
       const next = {
         game: createGame(), partner, carry: partner.getState(), id: globalThis.crypto.randomUUID(),
-        mode, saved: false,
+        mode, saved: false, modelRevision: partner.modelRevision,
       };
       if (save) {
         try {
@@ -472,9 +472,15 @@ export function createSoloSession(createPartner, save = null) {
     try {
       if (!next.game.end) {
         next.partner ??= await createPartner(next.mode);
-        next.partner.restoreState(current.carry);
+        if (next.partner.modelRevision === current.modelRevision) {
+          next.partner.restoreState(current.carry);
+        } else {
+          // Rebuild memory using the acting seat's historical observations.
+          for (const [view] of localReviewPositions(current.game, 1)) await next.partner.choose(view);
+        }
         applyMove(next.game, await next.partner.choose(viewGame(next.game, 1)));
         next.carry = next.partner.getState();
+        next.modelRevision = next.partner.modelRevision;
       }
       return await commit(next);
     } catch (error) {

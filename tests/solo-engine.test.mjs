@@ -182,6 +182,41 @@ test("saved solo deals resume lazily and preserve carry through writes and failu
   assert.equal(record.carry, 3);
 });
 
+test("resuming with new weights rebuilds AI memory from the saved deal", async () => {
+  const game = createGame();
+  const clue = (table) => legalMoves(table).find((move) => move.type === "hint");
+  applyMove(game, clue(game));
+  applyMove(game, clue(game));
+  let stored = {
+    version: 1, id: "previous-model", mode: "casual", game, carry: [999], modelRevision: "old",
+  };
+  const seenTurns = [];
+  let carry = [];
+  const request = createSoloSession(async () => ({
+    modelRevision: "new",
+    restoreState() { assert.fail("Carrying memory from the old model changes the new model's decisions."); },
+    getState: () => carry.slice(),
+    choose(view) {
+      assert.equal(view.seat, 1);
+      seenTurns.push(view.turn);
+      carry.push(view.turn);
+      return view.legal.find((move) => move.type === "hint");
+    },
+  }), {
+    async read() { return structuredClone(stored); },
+    async write(next) { stored = structuredClone(next); return true; },
+  });
+  const resumed = await request("resume");
+  assert.equal(resumed.turn, 2);
+  assert.deepEqual(seenTurns, []);
+  const result = await request("move", { id: resumed.id, turn: resumed.turn, action: clue(game) });
+  assert.equal(result.turn, 4);
+  assert.deepEqual(stored.game.history.slice(0, 2), game.history);
+  assert.deepEqual(seenTurns, [1, 3]);
+  assert.deepEqual(stored.carry, [1, 3]);
+  assert.equal(stored.modelRevision, "new");
+});
+
 test("a blocked deal banks its score atomically and reviews the same final turn", async () => {
   const copies = [3, 2, 2, 2, 1];
   const colors = ["red", "yellow", "green", "blue", "white"];

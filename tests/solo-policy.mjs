@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { candidateMoves, createPartner } from "../hanabi/static/solo-policy.js";
@@ -39,5 +40,7 @@ test("the model loads on demand, retries failures, and shares downloaded weights
   await assert.rejects(createPartner(), /download/);
   const [first, second] = await Promise.all([createPartner(), createPartner()]);
   assert.equal(fetch.mock.callCount(), 2);
+  assert.equal(first.modelRevision, createHash("sha256").update(weights).digest("hex"));
+  assert.equal(second.modelRevision, first.modelRevision);
   assert.notEqual(first.choose, second.choose);
 });

@@ -7,6 +7,23 @@ COLORS = ("red", "yellow", "green", "white", "blue")
 COPIES = (3, 2, 2, 2, 1)
 OFFSETS = (0, 3, 5, 7, 9)
 
+BROWSER_MAGIC = b"HANABI01"
+# Flax kernels in the order used by the browser weight file.
+BROWSER_LAYERS = (
+    ("Dense_0", 1033, 128, True),
+    ("GRUCell_0/ir", 128, 128, True),
+    ("GRUCell_0/hr", 128, 128, False),
+    ("GRUCell_0/iz", 128, 128, True),
+    ("GRUCell_0/hz", 128, 128, False),
+    ("GRUCell_0/in", 128, 128, True),
+    ("GRUCell_0/hn", 128, 128, True),
+    ("Dense_1", 256, 128, True),
+    ("Dense_2", 128, 20, True),
+    ("Dense_3", 34, 48, True),
+    ("Dense_4", 128, 48, True),
+    ("Dense_5", 48, 1, True),
+)
+
 
 def card_features(obs, xp=np):
     """Summaries for five own slots and ten legal clue values, using only the actor's observation."""
@@ -147,6 +164,26 @@ class AcceleratedPolicy:
     def load(cls, path):
         with np.load(Path(path), allow_pickle=False) as checkpoint:
             return cls(dict(checkpoint))
+
+    @classmethod
+    def from_browser_export(cls, data):
+        count = sum(inputs * outputs + (outputs if bias else 0)
+                    for _, inputs, outputs, bias in BROWSER_LAYERS)
+        if not data.startswith(BROWSER_MAGIC) or len(data) != len(BROWSER_MAGIC) + 4 * count:
+            raise ValueError("Invalid Hanabi model weights.")
+        values = np.frombuffer(data, dtype="<f4", offset=len(BROWSER_MAGIC))
+        if not np.isfinite(values).all():
+            raise ValueError("Invalid Hanabi model weights.")
+        weights = {}
+        offset = 0
+        for layer, inputs, outputs, bias in BROWSER_LAYERS:
+            end = offset + inputs * outputs
+            weights[layer + "/kernel"] = values[offset:end].reshape(inputs, outputs)
+            offset = end
+            if bias:
+                weights[layer + "/bias"] = values[offset:offset + outputs]
+                offset += outputs
+        return cls(weights)
 
     def initial_state(self):
         return np.zeros(self.width, dtype=np.float32)

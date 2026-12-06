@@ -91,7 +91,7 @@ class Room:
         self._game = game
 
     @classmethod
-    def create(cls, code, mode, token, style=None):
+    def create(cls, code, mode, token, style=None, *, recurrent=False):
         if mode not in ("solo", "online"):
             raise RoomError(400, "Unknown table mode.")
         digest = _token_hash(token)
@@ -109,6 +109,8 @@ class Room:
             if mode != "solo" or style not in ("casual", "competitive"):
                 raise RoomError(400, "Choose a solo play style.")
             record["play_style"] = style
+            if recurrent:
+                record["recurrent_partner"] = True
         return cls(record, game)
 
     @classmethod
@@ -140,6 +142,10 @@ class Room:
     @property
     def _waiting(self):
         return self._record["mode"] == "online" and self._record["seats"][1] is None
+
+    @property
+    def recurrent_partner(self):
+        return self._record.get("recurrent_partner", False)
 
     def join(self, token):
         digest = _token_hash(token)
@@ -181,6 +187,23 @@ class Room:
                            seat, self._record["deal_id"], query)
         return {"game": game}
 
+    def _recurrent_reply(self, game, style):
+        from .hosted_partner import choose_recurrent, recurrent_revision
+
+        revision = recurrent_revision()
+        saved = self._record.get("partner_state", {})
+        carry = None
+        if saved.get("revision") == revision and saved.get("turn") == self._game.turn:
+            carry = saved.get("carry")
+        if carry is None and self._record["actions"]:
+            historical = Game.from_draw_order(self._record["draw_order"], empty_clues=game.empty_clues)
+            for move in self._record["actions"]:
+                if historical.current == 1:
+                    _, carry = choose_recurrent(historical.view(1), style, carry)
+                historical.apply(move)
+        reply, carry = choose_recurrent(game.view(1), style, carry)
+        return reply, {"revision": revision, "turn": game.turn + 1, "carry": carry}
+
     def act(self, token, deal_id, turn, action):
         seat = self._authenticated_seat(token)
         if not isinstance(deal_id, str) or type(turn) is not int:
@@ -200,10 +223,13 @@ class Room:
         except IllegalMove as error:
             raise RoomError(422, str(error)) from error
         actions = [dict(action)]
+        partner_state = None
         if solo and not game.over:
             style = self._record.get("play_style")
             if style is None:
                 reply = choose(game.view(1), "adaptive")
+            elif self.recurrent_partner:
+                reply, partner_state = self._recurrent_reply(game, style)
             else:
                 from .hosted_partner import choose_hosted
 
@@ -212,4 +238,6 @@ class Room:
             actions.append(reply)
         self._game = game
         self._record["actions"].extend(actions)
+        if partner_state is not None:
+            self._record["partner_state"] = partner_state
         return self._public(seat)

@@ -4,7 +4,8 @@ Play a two-seat game of Hanabi. You see your teammate’s cards, they see yours,
 
 [Open the browser game](https://rw-access.dev/play/hanabi/) to play solo on your device or invite a friend.
 
-- **On-device solo** loads a 1.10 MB recurrent model on the first deal and plays in a browser worker. The inference graph uses 274,565 parameters. The latest solo deal saves on the device after each turn. After the board and model have been cached, you can refresh or resume it offline.
+- **On-device solo** loads Balance, a 1.10 MB recurrent model with 274,565 inference parameters, on the first deal. The latest solo deal saves on the device after each turn. After the board and model have been cached, you can refresh or resume it offline. [Training and benchmarks](docs/training-20261206-2p-transfer/README.md)
+- **Hosted solo** uses Balance for new rooms. Your browser receives your seat’s view.
 - **Invite rooms** store the authoritative deal on the room server. Each browser receives its own seat’s view.
 
 Solo offers **Casual**, which protects the last fuse against uncertain plays, and **Competitive**, which uses the chosen model’s usual ranking. [Online game guide](worker/README.md)
@@ -37,7 +38,7 @@ Requires Python 3.10+ (tested with 3.13). From the checkout:
 python3 -m hanabi.server
 ```
 
-With NumPy installed, the standalone server can load the hosted partner using `--model curriculum=docs/training-20261205-evening/mixed/curriculum.npz`.
+With NumPy installed, the standalone server can load the earlier curriculum partner using `--model curriculum=docs/training-20261205-evening/mixed/curriculum.npz`.
 
 Open **http://127.0.0.1:8765/** in a browser on the same computer and choose **Deal me in**. The five firework stacks sit in the tray at the top. Lantern’s cards are face up below it, and your hand is face down nearest you. Under **Give a clue**, pick a color or number to preview it before sending. On a phone, tap **Give a clue** beside Lantern’s name to open the choices. To play or discard, select a card from your hand. **How to play** explains the rules. Use Ctrl-C to stop the server or `--port 8766` if the default port is occupied.
 

@@ -199,3 +199,45 @@ class RoomTests(unittest.TestCase):
             result = room.act(HOST, start["id"], 0, action)
         self.assertEqual(result["game"]["turn"], 2)
         self.assertEqual(result, Room.restore(room.dump()).view(HOST))
+
+    def test_hosted_recurrent_memory_is_private_and_can_be_rebuilt_after_a_release(self):
+        room = Room.create(CODE, "solo", HOST, "casual", recurrent=True)
+        start = room.view(HOST)["game"]
+        action = {"type": "hint", "kind": "rank", "value": 2}
+        steps = []
+
+        def reply(view, style, carry):
+            self.assertEqual(style, "casual")
+            self.assertEqual((view["seat"], view["current"]), (1, 1))
+            self.assertNotIn("draw_order", view)
+            self.assertTrue(all(set(slot) == {"colors", "ranks"} for slot in view["hand"]))
+            steps.append((view["turn"], carry))
+            return action, [*(carry or []), view["turn"]]
+
+        with (patch("hanabi.hosted_partner.recurrent_revision", return_value="original"),
+              patch("hanabi.hosted_partner.choose_recurrent", side_effect=reply)):
+            first = room.act(HOST, start["id"], 0, action)
+            resumed = Room.restore(json.loads(json.dumps(room.dump())))
+            second = resumed.act(HOST, start["id"], 2, action)
+        self.assertEqual(steps, [(1, None), (3, [1])])
+        self.assertEqual(first["game"]["turn"], 2)
+        self.assertEqual(second["game"]["turn"], 4)
+        self.assertNotIn("partner_state", second)
+        self.assertNotIn("partner_state", second["game"])
+        self.assertEqual(resumed.dump()["partner_state"], {"revision": "original", "turn": 4, "carry": [1, 3]})
+
+        steps.clear()
+        with (patch("hanabi.hosted_partner.recurrent_revision", return_value="updated"),
+              patch("hanabi.hosted_partner.choose_recurrent", side_effect=reply)):
+            resumed.act(HOST, start["id"], 4, action)
+        self.assertEqual(steps, [(1, None), (3, [1]), (5, [1, 3])])
+        self.assertEqual(resumed.dump()["partner_state"], {"revision": "updated", "turn": 6, "carry": [1, 3, 5]})
+
+        saved = resumed.dump()
+        saved["partner_state"] = {"revision": "updated", "turn": 4, "carry": [1, 3]}
+        restored = Room.restore(saved)
+        steps.clear()
+        with (patch("hanabi.hosted_partner.recurrent_revision", return_value="updated"),
+              patch("hanabi.hosted_partner.choose_recurrent", side_effect=reply)):
+            restored.act(HOST, start["id"], 6, action)
+        self.assertEqual(steps, [(1, None), (3, [1]), (5, [1, 3]), (7, [1, 3, 5])])

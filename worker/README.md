@@ -1,6 +1,6 @@
 # Hanabi online
 
-The public board offers solo on your device and invite-only games for two people. **Play solo** downloads the recurrent model when the first deal starts. The browser saves the latest solo deal and the model's memory after each turn. Once the board and model have been cached, **Resume solo** and refresh also work offline. Casual avoids uncertain plays with one fuse left, and Competitive uses the model's own move selection.
+The public board offers solo on your device and invite-only games for two people. **Play solo** downloads the Balance recurrent model when the first deal starts. The browser saves the latest solo deal and the model's memory after each turn. Once the board and model have been cached, **Resume solo** and refresh also work offline. Casual avoids uncertain plays with one fuse left, and Competitive uses the model's own move selection. New hosted solo rooms use Balance through the same two play styles. Existing hosted solo rooms keep their original partner.
 
 Create a room and send the link or eight-character code to a teammate. Opening the link previews the invite. **Join room** claims the second seat. Reloading in the same browser restores your seat. An idle room expires after 24 hours.
 
@@ -37,5 +37,7 @@ The runtime test creates disposable rooms. Pass `--pause-for-restart` to stop at
 `wrangler.jsonc` defines the Hanabi Worker, static assets, and one SQLite-backed Durable Object per room. The build stages the public files under `dist/assets/play/hanabi/` and selects the Python modules needed for gameplay. The room stores a private draw order and accepted actions. Browsers receive only their seat’s view. WebSockets notify connected players when to fetch it.
 
 Authenticate Wrangler for the target account, check the four configured routes, run `npm run check:worker`, then `npm run deploy:worker`. Verify the public board, `/play/hanabi/api/health`, an invite and a move from each seat before linking the game in the catalog.
+
+The build checks the Balance checkpoint and browser binary against the benchmark receipt. Saved solo deals track the revision of the computer's memory. If the on-device model changes, the browser rebuilds that memory by replaying its seat's past observations and preserves the saved table.
 
 To withdraw the first release, remove its catalog link and four Hanabi routes. Keep the room namespace so existing games remain recoverable through their idle window. For later releases, check stored room format compatibility before restoring the previous Worker version.
