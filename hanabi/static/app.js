@@ -51,6 +51,7 @@ let busy = false;
 let online = false;
 let selected = null;
 let clue = null;
+let mobileCluesOpen = false;
 let partnerClueHold = null;
 let replay = null;
 
@@ -310,6 +311,18 @@ function renderClues() {
 }
 
 const narrowTable = window.matchMedia("(max-width: 740px)");
+const mobileClueToggle = $("mobile-clue-toggle");
+function updateClueVisibility() {
+  const canClue = game && !game.over && game.seat === game.current;
+  const cluesHidden = !canClue || partnerClueHold !== null;
+  mobileClueToggle.hidden = !narrowTable.matches || !canClue;
+  mobileClueToggle.disabled = busy || cluesHidden;
+  mobileClueToggle.setAttribute("aria-expanded", String(mobileCluesOpen && !cluesHidden));
+  $("mobile-clue-panel").hidden = !narrowTable.matches || cluesHidden || !mobileCluesOpen;
+  $("desktop-clue-panel").hidden = narrowTable.matches || cluesHidden;
+  return cluesHidden;
+}
+
 function positionClues() {
   const panel = $("mobile-clue-panel");
   const desktop = $("desktop-clue-panel");
@@ -318,26 +331,25 @@ function positionClues() {
   const odds = $("card-odds");
   const active = document.activeElement;
   const focusedControl = controls.contains(active) || cardControls.contains(active);
-  const focusedSummary = panel.querySelector("summary") === active;
+  const focusedToggle = mobileClueToggle === active;
   const target = narrowTable.matches ? panel : desktop;
-  target.hidden = Boolean(game && (game.over || game.seat !== game.current || partnerClueHold !== null));
   $("mobile-actions").hidden = !narrowTable.matches;
   if (narrowTable.matches) {
     $("mobile-moves").append(cardControls);
     $("mobile-odds").append(odds);
-    if (controls.contains(active)) panel.open = true;
+    if (controls.contains(active)) mobileCluesOpen = true;
   } else {
     $("desktop-moves").append(cardControls, odds);
   }
   target.append(controls);
+  updateClueVisibility();
   if (focusedControl) active.focus({ preventScroll: true });
-  else if (focusedSummary && !narrowTable.matches) controls.querySelector("button:enabled")?.focus({ preventScroll: true });
-  (narrowTable.matches ? desktop : panel).hidden = true;
+  else if (focusedToggle && !narrowTable.matches) controls.querySelector("button:enabled")?.focus({ preventScroll: true });
 }
 narrowTable.addEventListener("change", positionClues);
-$("mobile-clue-panel").addEventListener("toggle", (event) => {
-  const panel = event.currentTarget;
-  panel.querySelector("summary").textContent = panel.open ? "Close clues" : "Give a clue";
+mobileClueToggle.addEventListener("click", () => {
+  mobileCluesOpen = !mobileCluesOpen;
+  updateClueVisibility();
 });
 positionClues();
 
@@ -355,6 +367,7 @@ function updateControls() {
     $("create-room").disabled = busy;
     $("join-seat").disabled = busy;
   }
+  const cluesHidden = updateClueVisibility();
   if (!game) return;
 
   const canMove = online && !busy && !game.over && game.current === game.seat;
@@ -362,10 +375,6 @@ function updateControls() {
   const discardReady = game.legal.some((action) => action.type === "discard" && action.index === selected);
   const playReady = game.legal.some((action) => action.type === "play" && action.index === selected);
   $("card-controls").hidden = game.over;
-  const cluesHidden = game.over || game.seat !== game.current || partnerClueHold !== null;
-  $("clue-controls").hidden = cluesHidden;
-  $("mobile-clue-panel").hidden = !narrowTable.matches || cluesHidden;
-  $("desktop-clue-panel").hidden = narrowTable.matches || cluesHidden;
   $("play").disabled = !canMove || !playReady;
   $("discard").disabled = !canMove || !discardReady;
   $("send-clue").disabled = !canMove || !clueReady || cluesHidden;
@@ -569,11 +578,8 @@ function notice(message = "") {
 }
 
 function applyGame(next) {
-  if (next?.turn !== game?.turn) $("mobile-clue-panel").open = false;
-  if (next?.id !== game?.id) {
-    $("mobile-clue-panel").open = false;
-    partnerClueHold = null;
-  }
+  if (next?.id !== game?.id || next?.turn !== game?.turn) mobileCluesOpen = false;
+  if (next?.id !== game?.id) partnerClueHold = null;
   game = next;
   clue = null;
   selected = null;
@@ -858,10 +864,10 @@ async function write(path, body) {
     if (!$("error").hidden) $("retry").focus();
     else if (game?.over) $("outcome-title").focus();
     else if (game && oldId !== game.id) $("table-title").focus({ preventScroll: true });
-    else if (game && narrowTable.matches && $("mobile-clue-panel").open && body.action?.type === "hint") {
+    else if (!$("mobile-clue-panel").hidden && body.action?.type === "hint") {
       const choice = Array.from($("clue-choices").querySelectorAll("button")).find((button) =>
         button.dataset.kind === body.action.kind && button.dataset.value === String(body.action.value));
-      (choice || $("mobile-clue-panel").querySelector("summary")).focus({ preventScroll: true });
+      (choice || mobileClueToggle).focus({ preventScroll: true });
     }
     else if (game) $("hand").querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
   }

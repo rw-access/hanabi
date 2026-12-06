@@ -83,7 +83,7 @@ async function main() {
     await host.locator("#send-clue").click();
     await waitTurn(guest, "Your turn");
     assert.match(await text(guest, "#incoming-clue"), /^Teammate clued /);
-    await guest.locator("#mobile-clue-panel > summary").click();
+    await button(guest, "Give a clue").click();
     await guest.locator('#clue-choices button:not(.empty-clue)').first().click();
     await guest.locator("#send-clue").click();
     await waitTurn(host, "Your turn");

@@ -296,37 +296,26 @@ dialog p { margin-bottom: 1rem; }
   }
   .hand { max-width: 27rem; }
   .hand .card { aspect-ratio: .89; }
-  #mobile-actions { position: relative; max-width: 40rem; margin: .55rem auto 0; }
+  #mobile-actions { max-width: 40rem; margin: .55rem auto 0; }
   #mobile-moves h2, #mobile-moves #selection { display: none; }
-  #mobile-moves .moves { gap: .35rem; margin-right: calc((100% + .7rem) / 3); }
-  #mobile-actions:has(#mobile-clue-panel[open]:not([hidden])) #mobile-moves { display: none; }
-  #mobile-actions:has(#mobile-clue-panel[hidden]) .moves { margin-right: 0; }
+  #mobile-moves .moves { gap: .35rem; }
+  .table:has(#mobile-clue-panel:not([hidden])) #mobile-moves { display: none; }
   #mobile-moves button { padding-inline: .25rem; }
   #mobile-odds #card-odds { margin-top: .65rem; }
-  #mobile-clue-panel > summary {
-    position: absolute; top: 0; right: 0; width: calc((100% - .7rem) / 3);
-    display: flex; align-items: center; justify-content: center;
-    min-height: 44px; padding: .4rem .3rem; gap: .35rem;
-    border-radius: 6px; border: 1px solid #c9b6857d; color: #f7d89c; background: #102f2561;
-    cursor: pointer; list-style: none; font-size: .78rem; font-weight: 650;
+  .partner-seat .seat-head { min-height: 44px; }
+  #mobile-clue-toggle {
+    flex: none; margin-left: auto; padding: .35rem .5rem; white-space: nowrap;
+    border-color: #c9b6857d; color: #f7d89c; background: #102f2561; font-size: .78rem;
   }
-  #mobile-clue-panel > summary::-webkit-details-marker { display: none; }
-  #mobile-clue-panel > summary::after {
+  #mobile-clue-toggle::after {
     content: ""; width: .5em; height: .5em; margin-top: -.18em;
     border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg);
   }
-  #mobile-clue-panel[open] > summary::after { margin-top: .2em; transform: rotate(225deg); }
-  #mobile-clue-panel[open] { position: relative; padding-bottom: 48px; }
-  #mobile-clue-panel[open] > summary { top: auto; bottom: 0; left: 0; width: calc(50% - .18rem); }
-  #mobile-clue-panel #clue-controls {
-    padding: 0;
-  }
+  #mobile-clue-toggle[aria-expanded="true"]::after { margin-top: .2em; transform: rotate(225deg); }
+  #mobile-clue-panel { margin-top: .3rem; padding: .36rem; border: 1px solid #9cae9a60; border-radius: 8px; background: #102f2561; }
   #mobile-clue-panel h2 { display: none; }
   #mobile-clue-panel #clue-desc { margin: 0 0 .35rem; color: #e0e8d9; font-size: .8rem; }
-  #mobile-clue-panel #send-clue {
-    position: absolute; bottom: 0; right: 0; width: calc(50% - .18rem); margin: 0;
-    padding: .35rem .42rem;
-  }
+  #mobile-clue-panel #send-clue { margin: .38rem 0 0; padding: .35rem .42rem; }
   .table { padding: clamp(17px, 3.5vw, 28px); }
   .welcome { padding: 3.2rem 2rem; }
   .cover-card { --card-width: 18vw; }
@@ -351,12 +340,12 @@ dialog p { margin-bottom: 1rem; }
   .hand .card { aspect-ratio: 1.02; }
   #table-activity { padding: .29rem .48rem; font-size: .77rem; }
   #table-activity dl { display: flex; flex-wrap: wrap; column-gap: .8rem; row-gap: .2rem; }
-  #table-activity dl > div { display: block; flex: 1 1 8rem; }
+  #table-activity dl > div { display: block; flex: 1 1 0; min-width: 0; }
   #table-activity small { margin-left: .3rem; }
   .tray-head { margin-bottom: .3rem; }
   .resources { gap: .25rem; margin-top: .38rem; }
   .resources .clue-tokens, .resources .fuse-tokens { display: none; }
-  .table:has(#mobile-clue-panel[open]:not([hidden])) #table-last-move { display: none; }
+  .table:has(#mobile-clue-panel:not([hidden])) #table-last-move { display: none; }
   .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
   .discard-pile { order: -1; }
   .welcome { grid-template-columns: minmax(0, 1fr); gap: .55rem; padding: 12px clamp(15px, 5vw, 25px) 18px; }
@@ -368,8 +357,9 @@ dialog p { margin-bottom: 1rem; }
   .intro { margin: .55rem 0 .65rem; }
   #recording-settings { margin-bottom: 1rem; }
 }
-@media (max-width: 540px) and (max-height: 760px) {
-  body:has(#mobile-clue-panel[open]:not([hidden])) .masthead { display: none; }
+@media (max-width: 540px) and (max-height: 740px) {
+  body:has(#mobile-clue-panel:not([hidden])) .masthead { display: none; }
+  .table:has(#mobile-clue-panel:not([hidden])) .hand .card { aspect-ratio: 1.18; }
 }
 @media (max-width: 365px) {
   .masthead { gap: .25rem; }

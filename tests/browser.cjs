@@ -294,17 +294,24 @@ async function mobile(page) {
   const play = await button(page, "Play card").boundingBox();
   assert.ok(ownHand.y + ownHand.height <= play.y && play.y + play.height <= page.viewportSize().height,
     "The hand and play controls should fit before scrolling");
-  await page.locator("#mobile-clue-panel > summary").tap();
+  const clueToggle = page.getByRole("button", { name: "Give a clue", exact: true });
+  const toggleBox = await clueToggle.boundingBox();
+  const partnerHand = page.locator("#partner");
+  assert.ok(toggleBox.y + toggleBox.height <= (await partnerHand.boundingBox()).y,
+    "The clue button should sit above the receiving hand");
+  await clueToggle.tap();
+  assert.equal(await clueToggle.getAttribute("aria-expanded"), "true");
   const emptyClues = page.locator("#clue-choices .empty-clue");
   const empty = await emptyClues.count() !== 0;
   const choice = empty ? emptyClues.first() : page.getByRole("group", { name: "Numbers" }).getByRole("button").first();
   const label = await choice.textContent();
   assert.equal(await page.locator("#clue-choices button").count(), 10);
   await choice.tap();
-  const cards = await page.locator("#partner").boundingBox();
+  const cards = await partnerHand.boundingBox();
   const send = await page.locator("#send-clue").boundingBox();
   const handWithClue = await page.locator("#hand").boundingBox();
-  assert.ok(cards.y >= 0 && handWithClue.y + handWithClue.height <= send.y && send.y + send.height <= page.viewportSize().height,
+  assert.ok(cards.y >= 0 && cards.y + cards.height <= send.y && send.y + send.height <= handWithClue.y &&
+    handWithClue.y + handWithClue.height <= page.viewportSize().height,
     `Both hands and clue confirmation should fit at ${page.viewportSize().height}px ${JSON.stringify({ cards, handWithClue, send })}`);
   if (empty) {
     assert.ok(label.startsWith("No "));
@@ -314,6 +321,7 @@ async function mobile(page) {
   }
   await button(page, empty ? `Give “${label}” clue` : `Give ${label} clue`).tap();
   await waitCount(page, "#history li", 2);
+  assert.equal(await clueToggle.getAttribute("aria-expanded"), "false");
   assert.equal(await page.locator("#clue-given").isVisible(), true);
   if (empty) await waitText(page, "#history", `You gave “${label}”. No cards`);
   await page.getByRole("button", { name: /^Your card 1:/ }).tap();

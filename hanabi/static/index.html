@@ -108,9 +108,11 @@
           <div class="seat-head">
             <h2 id="partner-title"><span id="teammate-name">{{teammate}}</span></h2>
             <span class="seat-note" id="partner-type">AI partner</span>
+            <button type="button" id="mobile-clue-toggle" class="button quiet" aria-controls="mobile-clue-panel" aria-expanded="false" hidden>Give a clue</button>
           </div>
           <ol id="partner" class="hand" tabindex="0" aria-label="{{teammate}}'s cards" aria-describedby="partner-clue-help"></ol>
           <span id="partner-clue-help" hidden>Hold Space or Enter to hide the card faces and see only the clues.</span>
+          <div id="mobile-clue-panel" hidden></div>
         </section>
 
         <section id="table-activity" aria-label="Recent clues and moves" hidden>
@@ -132,7 +134,6 @@
         </section>
         <div id="mobile-actions" hidden>
           <div id="mobile-moves"></div>
-          <details id="mobile-clue-panel" hidden><summary>Give a clue</summary></details>
           <div id="mobile-odds"></div>
         </div>
       </section>
