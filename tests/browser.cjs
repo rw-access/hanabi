@@ -231,7 +231,7 @@ async function desktop(page) {
   assert.equal(await content(page, "#turn"), "Your turn");
   await checkDeductions(page);
   await button(page, "Review").click();
-  await button(page, "Previous clue").click();
+  await button(page, "Previous turn").click();
   await page.waitForFunction(() => document.getElementById("replay-position").textContent === "Turn 1 of 2");
   assert.equal(await page.locator("#replay-hand .card-back").count(), 5);
   assert.match(await content(page, "#replay-event"), /^You clued /);

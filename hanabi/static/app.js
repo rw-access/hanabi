@@ -744,16 +744,16 @@ function showReplayFrame(frame) {
 
 function updateReplayControls() {
   if (!replay) return;
-  const { turn, last, clues, loading, finished } = replay;
-  $("replay-position").textContent = turn ? `Turn ${turn} of ${last}` : "Start of deal";
+  const { turn, last, loading, finished } = replay;
+  const position = turn ? `Turn ${turn} of ${last}` : "Start of deal";
+  $("replay-position").textContent = position;
   const slider = $("replay-slider");
   slider.max = last;
   slider.value = turn;
+  slider.setAttribute("aria-valuetext", position);
   slider.disabled = loading;
-  $("replay-prev-turn").disabled = loading || turn === 0;
-  $("replay-next-turn").disabled = loading || turn === last;
-  $("replay-prev-clue").disabled = loading || !clues.some((value) => value < turn);
-  $("replay-next-clue").disabled = loading || !clues.some((value) => value > turn);
+  $("replay-prev-turn").setAttribute("aria-disabled", String(loading || turn === 0));
+  $("replay-next-turn").setAttribute("aria-disabled", String(loading || turn === last));
   $("replay-reveal-label").hidden = !finished;
   $("replay-reveal").disabled = loading;
 }
@@ -790,7 +790,6 @@ $("review-game").addEventListener("click", () => {
   replay = {
     id: game.id, last: game.turn, turn: game.turn, finished: game.over, solo: soloActive, loading: false,
     path: roomClient ? `api/rooms/${encodeURIComponent(roomClient.code)}/replay` : "api/replay",
-    clues: game.history.filter((event) => event.type === "hint").map((event) => event.turn),
     reveal: false,
   };
   $("replay-reveal").checked = false;
@@ -802,8 +801,6 @@ $("replay-dialog").addEventListener("close", () => { replay = null; });
 $("replay-slider").addEventListener("change", (event) => void seekReplay(Number(event.target.value)));
 $("replay-prev-turn").addEventListener("click", () => void seekReplay(replay?.turn - 1));
 $("replay-next-turn").addEventListener("click", () => void seekReplay(replay?.turn + 1));
-$("replay-prev-clue").addEventListener("click", () => void seekReplay(replay?.clues.findLast((turn) => turn < replay.turn)));
-$("replay-next-clue").addEventListener("click", () => void seekReplay(replay?.clues.find((turn) => turn > replay.turn)));
 $("replay-reveal").addEventListener("change", () => void seekReplay(replay?.turn));
 
 async function refresh() {

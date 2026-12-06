@@ -93,12 +93,26 @@ async function main() {
     assert.equal(await guest.locator("#clue-received").isVisible(), true);
 
     await button(guest, "Review").click();
-    await button(guest, "Previous clue").click();
+    const previousTurn = button(guest, "Previous turn");
+    const nextTurn = button(guest, "Next turn");
+    const scrubber = guest.getByRole("slider", { name: "Replay turn" });
+    const [previousArea, sliderArea, nextArea] = await Promise.all(
+      [previousTurn, scrubber, nextTurn].map((control) => control.boundingBox()));
+    assert.ok(previousArea.x + previousArea.width <= sliderArea.x);
+    assert.ok(sliderArea.x + sliderArea.width <= nextArea.x);
+    assert.ok(previousArea.width >= 44 && nextArea.width >= 44);
+    assert.equal(await nextTurn.isDisabled(), true);
+    await previousTurn.click();
     await guest.waitForFunction(() => document.getElementById("replay-position").textContent === "Turn 1 of 2");
     assert.match(await text(guest, "#replay-event"), /^Teammate clued /);
     assert.ok(await guest.locator("#replay-hand .clue-match").count() > 0);
     assert.equal(await guest.locator("#replay-hand .card-back").count(), 5);
     assert.equal(await guest.locator("#replay-reveal").isVisible(), false);
+    await nextTurn.focus();
+    await guest.keyboard.press("Enter");
+    await guest.waitForFunction(() => document.getElementById("replay-position").textContent === "Turn 2 of 2");
+    assert.equal(await guest.locator(":focus").getAttribute("id"), "replay-next-turn");
+    assert.equal(await nextTurn.isDisabled(), true);
     await button(guest, "Back to table").click();
     assert.equal((await state(guest, code)).game.turn, 2);
 
@@ -176,7 +190,7 @@ async function main() {
     assert.deepEqual(await history.allTextContents(), partialDeal);
     assert.equal(await text(observer, "#teammate-name"), "Computer");
     await button(observer, "Review").click();
-    await button(observer, "Previous clue").click();
+    await button(observer, "Previous turn").click();
     await observer.waitForFunction(() => document.getElementById("replay-position").textContent === "Turn 1 of 2");
     assert.match(await text(observer, "#replay-event"), /^You clued /);
     assert.ok(await observer.locator("#replay-partner .clue-match").count() > 0);
@@ -198,7 +212,8 @@ async function main() {
     await observer.getByRole("checkbox", { name: "Show my card faces" }).check();
     await observer.locator("#replay-hand .card-corner").first().waitFor();
     assert.equal(await observer.locator("#replay-hand .card-corner").count(), 5);
-    await button(observer, "Next clue").click();
+    assert.equal(await button(observer, "Previous turn").isDisabled(), true);
+    await button(observer, "Next turn").click();
     await observer.waitForFunction((turn) =>
       document.getElementById("replay-position").textContent === `Turn 1 of ${turn}`, finalMoves);
     assert.match(await text(observer, "#replay-event"), /^You clued /);
@@ -218,7 +233,7 @@ async function main() {
     }
     assert.equal(downloaded.some((path) => path.includes("/api/")), false);
     assert.deepEqual(errors, []);
-    console.log("Passed room privacy, reconnect, offline refresh and continued play, and hold-to-peek");
+    console.log("Passed room privacy, replay navigation, reconnect, offline solo, and hold-to-peek");
   } finally {
     await browser.close();
   }

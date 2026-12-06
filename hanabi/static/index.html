@@ -184,17 +184,15 @@
   <dialog id="replay-dialog" aria-labelledby="replay-title">
     <div class="replay-head">
       <h2 id="replay-title">Game replay</h2>
-      <button type="button" class="button quiet" data-close="replay-dialog">Back to table</button>
+      <button type="button" class="button quiet replay-icon-button" data-close="replay-dialog" aria-label="Back to table" title="Back to table"><span class="replay-close-icon" aria-hidden="true"></span></button>
     </div>
-    <div class="replay-turn">
-      <label id="replay-position" for="replay-slider">Start of deal</label>
-      <input id="replay-slider" type="range" min="0" max="0" value="0">
-    </div>
-    <div class="replay-buttons">
-      <button type="button" id="replay-prev-clue" class="button quiet">Previous clue</button>
-      <button type="button" id="replay-next-clue" class="button quiet">Next clue</button>
-      <button type="button" id="replay-prev-turn" class="button quiet">Previous turn</button>
-      <button type="button" id="replay-next-turn" class="button quiet">Next turn</button>
+    <div class="replay-controls" role="group" aria-label="Replay navigation">
+      <button type="button" id="replay-prev-turn" class="button quiet replay-icon-button replay-step" aria-label="Previous turn" title="Previous turn"><span class="replay-chevron" aria-hidden="true"></span></button>
+      <div class="replay-scrubber">
+        <span id="replay-position" aria-hidden="true">Start of deal</span>
+        <input id="replay-slider" type="range" min="0" max="0" value="0" aria-label="Replay turn">
+      </div>
+      <button type="button" id="replay-next-turn" class="button quiet replay-icon-button replay-step" aria-label="Next turn" title="Next turn"><span class="replay-chevron" aria-hidden="true"></span></button>
     </div>
     <p id="replay-event" role="status"></p>
     <section id="replay-board" aria-label="Historical table" hidden>

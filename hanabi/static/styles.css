@@ -232,15 +232,32 @@ dialog::backdrop { background: #091413cf; }
 dialog h2 { font-size: 2rem; margin-bottom: .6rem; }
 dialog p { margin-bottom: 1rem; }
 #replay-dialog { max-width: 36rem; padding: clamp(12px, 3vw, 22px); }
-.replay-head, .replay-turn, .replay-board-status {
+.replay-head, .replay-board-status {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .8rem;
 }
 .replay-head h2 { margin: 0; font-size: clamp(1.35rem, 5vw, 1.9rem); }
-.replay-head .button { padding-inline: .55rem; }
-.replay-turn { margin: .45rem 0; font-size: .82rem; }
-#replay-slider { flex: 1; min-width: 6rem; accent-color: var(--gold); }
-.replay-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .28rem; }
-.replay-buttons .button { padding-inline: .32rem; }
+.replay-icon-button { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.replay-close-icon { position: relative; width: 16px; height: 16px; }
+.replay-close-icon::before, .replay-close-icon::after {
+  content: ""; position: absolute; top: calc(50% - 1px); left: 0; width: 100%; height: 2px;
+  border-radius: 1px; background: currentColor; transform: rotate(45deg);
+}
+.replay-close-icon::after { transform: rotate(-45deg); }
+.replay-controls {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center;
+  gap: clamp(.55rem, 3vw, 1rem); margin-top: .6rem; padding: .46rem;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--bg);
+}
+.replay-scrubber { text-align: center; font-size: .82rem; font-variant-numeric: tabular-nums; }
+#replay-position { color: var(--muted); }
+#replay-slider { display: block; width: 100%; height: 26px; margin: 0; accent-color: var(--gold); }
+.replay-step { color: var(--gold); }
+.replay-step[aria-disabled="true"] { cursor: default; color: #7a8c80; border-color: var(--border); background: transparent; }
+.replay-chevron {
+  display: block; width: 10px; height: 10px; margin-right: 3px;
+  border-top: 2px solid; border-right: 2px solid; border-radius: 1px; transform: rotate(45deg);
+}
+#replay-prev-turn .replay-chevron { margin: 0 0 0 3px; transform: rotate(225deg); }
 #replay-event { min-height: 1.4em; margin: .48rem 0; color: var(--gold); font-size: .9rem; }
 .replay-board-status { border-block: 1px solid var(--border); padding: .35rem 0; margin-bottom: .45rem; }
 .replay-board-status p { margin: 0; font-size: .78rem; }
