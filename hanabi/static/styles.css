@@ -161,6 +161,7 @@ main { margin-block: clamp(15px, 2vw, 28px) 35px; }
 }
 .tray-head { justify-content: space-between; margin-bottom: .5rem; }
 .tray-head h1 { color: #f4d9a6; font-size: clamp(1.2rem, 1.8vw, 1.5rem); }
+#table-title:focus-visible { outline: none; }
 #review-game { min-height: 36px; padding: .3rem .5rem; margin-left: auto; font-size: .75rem; }
 .score { display: flex; align-items: baseline; gap: .4rem; font-weight: 600; }
 .your-seat { padding-top: clamp(12px, 1.5vw, 21px); margin-top: clamp(12px, 1.5vw, 21px); border-top: 1px solid #ebd2a140; }

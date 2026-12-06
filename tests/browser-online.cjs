@@ -78,6 +78,13 @@ async function main() {
     await guest.reload();
     await guest.locator("#table").waitFor();
     assert.equal((await state(guest, code)).seat, 1);
+    const tableTitle = guest.getByRole("heading", { name: "Fireworks" });
+    assert.equal(await tableTitle.evaluate((title) => title === document.activeElement), true);
+    assert.equal(await tableTitle.evaluate((title) => getComputedStyle(title).outlineStyle), "none");
+    await guest.keyboard.press("Tab");
+    await guest.keyboard.press("Tab");
+    assert.equal(await guest.locator("#hand button:focus-visible").count(), 1);
+    assert.equal(await guest.locator(":focus").evaluate((card) => getComputedStyle(card).outlineStyle), "solid");
 
     await host.locator('#clue-choices button:not(.empty-clue)').first().click();
     await host.locator("#send-clue").click();
