@@ -1,0 +1,53 @@
+{
+  "workload": "Compute-only forward, backward and Adam steps of the card-belief network in matching PyTorch operations on CPU or GPU. Preloaded the same real training shard and used identical weights and order. Each trial warmed up with 10 steps and timed 128 batches of 512 card slots, each scoring 25 identities. Three rotated-order trials, no chosen checkpoint or game simulation.",
+  "dataset_shard": "77f528f7d8060ad1f1be7a4793c686bddf2ba4e00984eba054bb4c29f0d33ef3",
+  "trials": {
+    "cpu1": [
+      {
+        "seconds": 0.2909151629992266,
+        "final_batch_loss": 1.5821596384048462
+      },
+      {
+        "seconds": 0.291000888999406,
+        "final_batch_loss": 1.5821596384048462
+      },
+      {
+        "seconds": 0.29336006799985626,
+        "final_batch_loss": 1.5821596384048462
+      }
+    ],
+    "cpu4": [
+      {
+        "seconds": 0.1615973230000236,
+        "final_batch_loss": 1.5821596384048462
+      },
+      {
+        "seconds": 0.16198771200015472,
+        "final_batch_loss": 1.5821596384048462
+      },
+      {
+        "seconds": 0.1621766079997542,
+        "final_batch_loss": 1.5821596384048462
+      }
+    ],
+    "cuda": [
+      {
+        "seconds": 0.095060327000283,
+        "final_batch_loss": 1.5821597576141357
+      },
+      {
+        "seconds": 0.09469650800019735,
+        "final_batch_loss": 1.5821597576141357
+      },
+      {
+        "seconds": 0.09391140200023074,
+        "final_batch_loss": 1.5821597576141357
+      }
+    ]
+  },
+  "median_seconds": {
+    "cpu1": 0.291000888999406,
+    "cpu4": 0.16198771200015472,
+    "cuda": 0.09469650800019735
+  }
+}

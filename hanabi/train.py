@@ -56,17 +56,28 @@ def _source_hashes():
     }
 
 
-def train(steps, seed, output, batch_games=16):
+def train(steps, seed, output, batch_games=16, *, initial=None):
     import numpy as np
-    from .learner import Learner, PredictionMetrics
+    from .learner import FORMAT, Learner, PredictionMetrics
 
     if steps < 1 or batch_games < 1:
         raise ValueError("steps and batch-games must both be positive")
     if seed < 0:
         raise ValueError("seed must be nonnegative")
+    learner = Learner(seed)
+    parent_hash = None
+    if initial is not None:
+        import io
+        parent = Path(initial).read_bytes()
+        pretrained = Learner.load(io.BytesIO(parent))
+        if pretrained.format != FORMAT:
+            raise ValueError("Warm starts require the current belief-aware checkpoint format")
+        # Transfer the actor and belief head. Start Adam and the reward baseline
+        # fresh so teacher-imitation moments cannot bias the RL comparison.
+        learner.weights = pretrained.weights
+        parent_hash = hashlib.sha256(parent).hexdigest()
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
-    learner = Learner(seed)
     metrics = PredictionMetrics()
     learner.save(output / "initial.npz")
 
@@ -122,6 +133,9 @@ def train(steps, seed, output, batch_games=16):
         },
     }
     # Publish the completion marker only after both checkpoints and the log files exist.
+    if initial is not None:
+        report["parent_sha256"] = parent_hash
+        report["optimizer_start"] = "fresh"
     pending = output / "training.json.tmp"
     pending.write_text(json.dumps(report, indent=2) + "\n")
     pending.replace(output / "training.json")
@@ -134,13 +148,14 @@ def main():
     parser.add_argument("--seed", type=int, required=True, help="nonnegative training root seed")
     parser.add_argument("--output", type=Path, required=True, help="new directory for this run")
     parser.add_argument("--batch-games", type=int, default=16, help="complete games per policy update")
+    parser.add_argument("--initial", type=Path, help="start from these learned weights with fresh Adam state")
     args = parser.parse_args()
     # Set before importing NumPy; a CLI invocation uses one numerical worker.
     for setting in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_NUM_THREADS", "OMP_NUM_THREADS",
                     "VECLIB_MAXIMUM_THREADS"):
         os.environ[setting] = "1"
     try:
-        report = train(args.steps, args.seed, args.output, args.batch_games)
+        report = train(args.steps, args.seed, args.output, args.batch_games, initial=args.initial)
     except (FileExistsError, ValueError) as exc:
         parser.error(str(exc))
     except ModuleNotFoundError as exc:

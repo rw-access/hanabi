@@ -5,7 +5,7 @@ const { chromium, devices } = require("playwright");
 
 const baseURL = process.env.HANABI_URL || "http://127.0.0.1:8765";
 const teammate = process.env.HANABI_TEAMMATE || "Lantern";
-assert.ok(["Lantern", "Adaptive"].includes(teammate));
+assert.ok(["Lantern", "Adaptive", "Trained partner", "Slot partner"].includes(teammate));
 const executablePath = process.env.CHROMIUM_EXECUTABLE;
 const content = (page, selector) => page.locator(selector).textContent();
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -74,11 +74,18 @@ async function checkIncomingClue(page) {
   const { game } = await (await page.request.get(new URL("api/game", page.url()).href)).json();
   let last = { type: "hint", kind: "rank", value: 1, player: 1, turn: 2, matched: [1, 3] };
   const url = "**/api/game";
-  await page.route(url, (route) => route.fulfill({ json: { game: { ...game, history: [last] } } }));
+  await page.route(url, (route) => {
+    const shown = { ...game, history: [last] };
+    if (game.slot_guide) {
+      shown.slot_guide = { ...game.slot_guide, incoming: last.type === "hint" ? "play card 3" : null };
+    }
+    return route.fulfill({ json: { game: shown } });
+  });
   try {
     await page.reload();
     await page.locator("#incoming-clue").waitFor();
-    assert.equal(await content(page, "#incoming-clue"), `${teammate} clued 1 (cards 2, 4).`);
+    const instruction = game.slot_guide ? ` ${teammate} asks you to play card 3.` : "";
+    assert.equal(await content(page, "#incoming-clue"), `${teammate} clued 1 (cards 2, 4).${instruction}`);
     const marked = page.locator('#hand button[aria-describedby="incoming-clue"]');
     assert.deepEqual(await marked.evaluateAll((cards) => cards.map((card) => card.dataset.index)), ["1", "3"]);
     assert.deepEqual(await marked.locator(".clue-ribbon").allTextContents(), ["1", "1"]);
@@ -195,6 +202,9 @@ async function desktop(page) {
     assert.equal(await choice.getAttribute("aria-pressed"), "true");
   }
   assert.match(await content(page, "#clue-desc"), /will mark card/);
+  if (teammate === "Slot partner") {
+    assert.match(await content(page, "#clue-desc"), /This asks Slot partner to (play|keep|discard) cards? [1-5]/);
+  }
   assert.equal(await content(page, "#clues"), "8");
   await button(page, `Give ${colorName} clue`).click();
   await waitCount(page, "#history li", 2);

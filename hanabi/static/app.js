@@ -331,6 +331,10 @@ function updateControls() {
   if (selected !== null && game.clues === 8) {
     $("selection").textContent += " You can’t discard with 8 clues.";
   }
+  const discardSignal = game.slot_guide?.previews[`discard:${selected}`];
+  if (discardReady && discardSignal) {
+    $("selection").textContent += ` Discarding this card asks ${teammateName} to ${discardSignal}.`;
+  }
   renderOdds();
   for (const card of $("hand").querySelectorAll("button")) {
     card.disabled = busy;
@@ -353,10 +357,13 @@ function updateControls() {
     const targets = slots.length === 1 ? `card ${slots[0]}` : `cards ${slots.join(", ")}`;
     $("clue-desc").textContent = slots.length ? `${nameClue(clue)} will mark ${targets}.`
       : `No cards match. This rules out ${nameClue(clue)} for every card in ${teammateName}’s current hand.`;
+    const signal = game.slot_guide?.previews[`${clue.kind}:${clue.value}`];
+    if (signal) $("clue-desc").textContent += ` This asks ${teammateName} to ${signal}.`;
     $("send-clue").textContent = slots.length ? `Give ${nameClue(clue)} clue` : `Give “No ${absentValue(clue)}” clue`;
   } else {
     $("clue-desc").textContent = game.clues === 0
       ? "No clue tokens left. Discard a card to earn one."
+      : game.slot_guide ? "Choose a clue to preview its slot instruction. Each clue costs one token."
       : "Choose a clue to preview it. Each clue costs one token.";
     $("send-clue").textContent = "Give clue";
   }
@@ -416,8 +423,10 @@ function render() {
   const latest = game.history.at(-1);
   const incoming = latest?.type === "hint" && latest.player !== game.seat ? latest : null;
   const message = $("incoming-clue");
-  message.hidden = !incoming;
-  message.textContent = incoming ? eventsText(incoming) : "";
+  const signal = game.slot_guide?.incoming;
+  message.hidden = !incoming && !signal;
+  message.textContent = incoming || signal ? eventsText(latest) : "";
+  if (signal) message.textContent += ` ${teammateName} asks you to ${signal}.`;
   const statuses = cardStatuses();
   renderHand(true, statuses);
   renderHand(false, statuses, incoming);

@@ -1,0 +1,1417 @@
+{
+  "final-teams": {
+    "format": "hanabi-matched-teams-v1",
+    "split": "test",
+    "seed": 20261206,
+    "deals_per_order": 1024,
+    "empty_clues": true,
+    "baselines": [
+      "group",
+      "adaptive",
+      "lantern"
+    ],
+    "partners": [
+      "self",
+      "group",
+      "lantern",
+      "spark",
+      "literal"
+    ],
+    "participants": {
+      "adaptive": {
+        "kind": "heuristic"
+      },
+      "literal": {
+        "kind": "heuristic"
+      },
+      "spark": {
+        "kind": "heuristic"
+      },
+      "lantern": {
+        "kind": "heuristic"
+      },
+      "group": {
+        "kind": "heuristic"
+      },
+      "selfplay": {
+        "kind": "protocolvalue",
+        "sha256": "c09e3deb2e0e2f051a0ed92e1ad98865b411e8bf13486783cc93505aff8e8f58"
+      },
+      "neural": {
+        "kind": "distill",
+        "sha256": "872a69675a2bca1bba30f3ccd43cc06460922afc111a6b9741cb375ac58a190b"
+      },
+      "teammate": {
+        "kind": "specialist-mixed",
+        "sha256": "e2ba643a5f0016e5a8e62a59024c88536c7932f637122a424adeef846057df4e"
+      }
+    },
+    "orders": [
+      [
+        "group",
+        "group"
+      ],
+      [
+        "group",
+        "lantern"
+      ],
+      [
+        "lantern",
+        "group"
+      ],
+      [
+        "group",
+        "spark"
+      ],
+      [
+        "spark",
+        "group"
+      ],
+      [
+        "group",
+        "literal"
+      ],
+      [
+        "literal",
+        "group"
+      ],
+      [
+        "adaptive",
+        "adaptive"
+      ],
+      [
+        "adaptive",
+        "group"
+      ],
+      [
+        "group",
+        "adaptive"
+      ],
+      [
+        "adaptive",
+        "lantern"
+      ],
+      [
+        "lantern",
+        "adaptive"
+      ],
+      [
+        "adaptive",
+        "spark"
+      ],
+      [
+        "spark",
+        "adaptive"
+      ],
+      [
+        "adaptive",
+        "literal"
+      ],
+      [
+        "literal",
+        "adaptive"
+      ],
+      [
+        "lantern",
+        "lantern"
+      ],
+      [
+        "lantern",
+        "spark"
+      ],
+      [
+        "spark",
+        "lantern"
+      ],
+      [
+        "lantern",
+        "literal"
+      ],
+      [
+        "literal",
+        "lantern"
+      ],
+      [
+        "selfplay",
+        "selfplay"
+      ],
+      [
+        "selfplay",
+        "group"
+      ],
+      [
+        "group",
+        "selfplay"
+      ],
+      [
+        "selfplay",
+        "lantern"
+      ],
+      [
+        "lantern",
+        "selfplay"
+      ],
+      [
+        "selfplay",
+        "spark"
+      ],
+      [
+        "spark",
+        "selfplay"
+      ],
+      [
+        "selfplay",
+        "literal"
+      ],
+      [
+        "literal",
+        "selfplay"
+      ],
+      [
+        "neural",
+        "neural"
+      ],
+      [
+        "neural",
+        "group"
+      ],
+      [
+        "group",
+        "neural"
+      ],
+      [
+        "neural",
+        "lantern"
+      ],
+      [
+        "lantern",
+        "neural"
+      ],
+      [
+        "neural",
+        "spark"
+      ],
+      [
+        "spark",
+        "neural"
+      ],
+      [
+        "neural",
+        "literal"
+      ],
+      [
+        "literal",
+        "neural"
+      ],
+      [
+        "teammate",
+        "teammate"
+      ],
+      [
+        "teammate",
+        "group"
+      ],
+      [
+        "group",
+        "teammate"
+      ],
+      [
+        "teammate",
+        "lantern"
+      ],
+      [
+        "lantern",
+        "teammate"
+      ],
+      [
+        "teammate",
+        "spark"
+      ],
+      [
+        "spark",
+        "teammate"
+      ],
+      [
+        "teammate",
+        "literal"
+      ],
+      [
+        "literal",
+        "teammate"
+      ]
+    ],
+    "summary": {
+      "group": {
+        "self": {
+          "games": 1024,
+          "mean_score": 19.8447265625,
+          "perfect_rate": 0.0244140625,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 25689,
+            "discard": 21995,
+            "play": 20321
+          },
+          "paired_lift": {
+            "adaptive": {
+              "mean": -0.6337890625,
+              "ci95": [
+                -0.8056884765625,
+                -0.4599609375
+              ]
+            },
+            "lantern": {
+              "mean": 4.169921875,
+              "ci95": [
+                3.9638427734375,
+                4.3847900390625
+              ]
+            }
+          }
+        },
+        "group": {
+          "games": 1024,
+          "mean_score": 19.8447265625,
+          "perfect_rate": 0.0244140625,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 25689,
+            "discard": 21995,
+            "play": 20321
+          },
+          "paired_lift": {
+            "adaptive": {
+              "mean": -0.4033203125,
+              "ci95": [
+                -0.54443359375,
+                -0.2685546875
+              ]
+            },
+            "lantern": {
+              "mean": 11.80908203125,
+              "ci95": [
+                11.48629150390625,
+                12.12554931640625
+              ]
+            }
+          }
+        },
+        "lantern": {
+          "games": 2048,
+          "mean_score": 8.03564453125,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.392578125,
+          "candidate_action_counts": {
+            "hint": 22499,
+            "play": 18100,
+            "discard": 18397
+          },
+          "paired_lift": {
+            "adaptive": {
+              "mean": -8.130859375,
+              "ci95": [
+                -8.4370361328125,
+                -7.82322998046875
+              ]
+            },
+            "lantern": {
+              "mean": -7.63916015625,
+              "ci95": [
+                -7.9522216796875,
+                -7.313916015625001
+              ]
+            }
+          }
+        },
+        "spark": {
+          "games": 2048,
+          "mean_score": 8.11669921875,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.3935546875,
+          "candidate_action_counts": {
+            "hint": 22454,
+            "play": 18035,
+            "discard": 18291
+          },
+          "paired_lift": {
+            "adaptive": {
+              "mean": -8.02490234375,
+              "ci95": [
+                -8.3291015625,
+                -7.7363037109375
+              ]
+            },
+            "lantern": {
+              "mean": -7.6669921875,
+              "ci95": [
+                -7.97271728515625,
+                -7.3691040039062505
+              ]
+            }
+          }
+        },
+        "literal": {
+          "games": 2048,
+          "mean_score": 6.24267578125,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.37744140625,
+          "candidate_action_counts": {
+            "hint": 25545,
+            "play": 16519,
+            "discard": 18656
+          },
+          "paired_lift": {
+            "adaptive": {
+              "mean": -7.6533203125,
+              "ci95": [
+                -7.89456787109375,
+                -7.40965576171875
+              ]
+            },
+            "lantern": {
+              "mean": -6.91796875,
+              "ci95": [
+                -7.1865478515625,
+                -6.6679321289062505
+              ]
+            }
+          }
+        }
+      },
+      "adaptive": {
+        "self": {
+          "games": 1024,
+          "mean_score": 20.478515625,
+          "perfect_rate": 0.033203125,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 26437,
+            "play": 20970,
+            "discard": 21467
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 0.6337890625,
+              "ci95": [
+                0.4599609375,
+                0.8056884765624999
+              ]
+            },
+            "lantern": {
+              "mean": 4.8037109375,
+              "ci95": [
+                4.6015625,
+                5.0068359375
+              ]
+            }
+          }
+        },
+        "group": {
+          "games": 2048,
+          "mean_score": 20.248046875,
+          "perfect_rate": 0.03125,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 27353,
+            "discard": 21815,
+            "play": 18951
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 0.4033203125,
+              "ci95": [
+                0.2685546875,
+                0.54443359375
+              ]
+            },
+            "lantern": {
+              "mean": 12.21240234375,
+              "ci95": [
+                11.91793212890625,
+                12.50736083984375
+              ]
+            }
+          }
+        },
+        "lantern": {
+          "games": 2048,
+          "mean_score": 16.16650390625,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 33564,
+            "discard": 21779,
+            "play": 15382
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 8.130859375,
+              "ci95": [
+                7.82322998046875,
+                8.4370361328125
+              ]
+            },
+            "lantern": {
+              "mean": 0.49169921875,
+              "ci95": [
+                0.32176513671875,
+                0.6582153320312499
+              ]
+            }
+          }
+        },
+        "spark": {
+          "games": 2048,
+          "mean_score": 16.1416015625,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 33250,
+            "discard": 22149,
+            "play": 15293
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 8.02490234375,
+              "ci95": [
+                7.7363037109375,
+                8.3291015625
+              ]
+            },
+            "lantern": {
+              "mean": 0.35791015625,
+              "ci95": [
+                0.21435546875,
+                0.5019775390624999
+              ]
+            }
+          }
+        },
+        "literal": {
+          "games": 2048,
+          "mean_score": 13.89599609375,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 35548,
+            "discard": 21644,
+            "play": 14275
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 7.6533203125,
+              "ci95": [
+                7.40965576171875,
+                7.8945678710937495
+              ]
+            },
+            "lantern": {
+              "mean": 0.7353515625,
+              "ci95": [
+                0.5697998046875,
+                0.8974731445312499
+              ]
+            }
+          }
+        }
+      },
+      "lantern": {
+        "self": {
+          "games": 1024,
+          "mean_score": 15.6748046875,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 29238,
+            "discard": 26198,
+            "play": 16422
+          },
+          "paired_lift": {
+            "group": {
+              "mean": -4.169921875,
+              "ci95": [
+                -4.3847900390625,
+                -3.9638427734375004
+              ]
+            },
+            "adaptive": {
+              "mean": -4.8037109375,
+              "ci95": [
+                -5.0068359375,
+                -4.6015625
+              ]
+            }
+          }
+        },
+        "group": {
+          "games": 2048,
+          "mean_score": 8.03564453125,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.392578125,
+          "candidate_action_counts": {
+            "hint": 25850,
+            "discard": 26091,
+            "play": 6706
+          },
+          "paired_lift": {
+            "group": {
+              "mean": -11.80908203125,
+              "ci95": [
+                -12.12554931640625,
+                -11.48629150390625
+              ]
+            },
+            "adaptive": {
+              "mean": -12.21240234375,
+              "ci95": [
+                -12.50736083984375,
+                -11.91793212890625
+              ]
+            }
+          }
+        },
+        "lantern": {
+          "games": 1024,
+          "mean_score": 15.6748046875,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 29238,
+            "discard": 26198,
+            "play": 16422
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 7.63916015625,
+              "ci95": [
+                7.313916015625,
+                7.9522216796875
+              ]
+            },
+            "adaptive": {
+              "mean": -0.49169921875,
+              "ci95": [
+                -0.65821533203125,
+                -0.32176513671875007
+              ]
+            }
+          }
+        },
+        "spark": {
+          "games": 2048,
+          "mean_score": 15.78369140625,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 28271,
+            "discard": 26696,
+            "play": 16464
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 7.6669921875,
+              "ci95": [
+                7.36910400390625,
+                7.97271728515625
+              ]
+            },
+            "adaptive": {
+              "mean": -0.35791015625,
+              "ci95": [
+                -0.5019775390625,
+                -0.21435546875
+              ]
+            }
+          }
+        },
+        "literal": {
+          "games": 2048,
+          "mean_score": 13.16064453125,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 32502,
+            "discard": 25644,
+            "play": 14929
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 6.91796875,
+              "ci95": [
+                6.66793212890625,
+                7.1865478515625
+              ]
+            },
+            "adaptive": {
+              "mean": -0.7353515625,
+              "ci95": [
+                -0.89747314453125,
+                -0.5697998046875001
+              ]
+            }
+          }
+        }
+      },
+      "selfplay": {
+        "self": {
+          "games": 1024,
+          "mean_score": 22.740234375,
+          "perfect_rate": 0.173828125,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 25687,
+            "discard": 18946,
+            "play": 23323
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 2.8955078125,
+              "ci95": [
+                2.7323974609375,
+                3.0625
+              ]
+            },
+            "adaptive": {
+              "mean": 2.26171875,
+              "ci95": [
+                2.1142333984375,
+                2.4111328125
+              ]
+            },
+            "lantern": {
+              "mean": 7.0654296875,
+              "ci95": [
+                6.8857421875,
+                7.2373291015625
+              ]
+            }
+          }
+        },
+        "group": {
+          "games": 2048,
+          "mean_score": 0.92138671875,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.90380859375,
+          "candidate_action_counts": {
+            "hint": 21836,
+            "discard": 11398,
+            "play": 5943
+          },
+          "paired_lift": {
+            "group": {
+              "mean": -18.92333984375,
+              "ci95": [
+                -19.11817626953125,
+                -18.72117919921875
+              ]
+            },
+            "adaptive": {
+              "mean": -19.32666015625,
+              "ci95": [
+                -19.5024658203125,
+                -19.14549560546875
+              ]
+            },
+            "lantern": {
+              "mean": -7.1142578125,
+              "ci95": [
+                -7.42630615234375,
+                -6.796875
+              ]
+            }
+          }
+        },
+        "lantern": {
+          "games": 2048,
+          "mean_score": 6.765625,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.3837890625,
+          "candidate_action_counts": {
+            "hint": 26878,
+            "play": 17552,
+            "discard": 18311
+          },
+          "paired_lift": {
+            "group": {
+              "mean": -1.27001953125,
+              "ci95": [
+                -1.67193603515625,
+                -0.8837524414062502
+              ]
+            },
+            "adaptive": {
+              "mean": -9.40087890625,
+              "ci95": [
+                -9.6704345703125,
+                -9.1391357421875
+              ]
+            },
+            "lantern": {
+              "mean": -8.9091796875,
+              "ci95": [
+                -9.20460205078125,
+                -8.62984619140625
+              ]
+            }
+          }
+        },
+        "spark": {
+          "games": 2048,
+          "mean_score": 6.82568359375,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.39990234375,
+          "candidate_action_counts": {
+            "hint": 26350,
+            "discard": 17725,
+            "play": 17176
+          },
+          "paired_lift": {
+            "group": {
+              "mean": -1.291015625,
+              "ci95": [
+                -1.6758056640625,
+                -0.9062377929687501
+              ]
+            },
+            "adaptive": {
+              "mean": -9.31591796875,
+              "ci95": [
+                -9.611865234375,
+                -9.0400390625
+              ]
+            },
+            "lantern": {
+              "mean": -8.9580078125,
+              "ci95": [
+                -9.26612548828125,
+                -8.67041015625
+              ]
+            }
+          }
+        },
+        "literal": {
+          "games": 2048,
+          "mean_score": 5.25341796875,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.33642578125,
+          "candidate_action_counts": {
+            "hint": 30127,
+            "play": 15703,
+            "discard": 17683
+          },
+          "paired_lift": {
+            "group": {
+              "mean": -0.9892578125,
+              "ci95": [
+                -1.27835693359375,
+                -0.6762329101562502
+              ]
+            },
+            "adaptive": {
+              "mean": -8.642578125,
+              "ci95": [
+                -8.865234375,
+                -8.42138671875
+              ]
+            },
+            "lantern": {
+              "mean": -7.9072265625,
+              "ci95": [
+                -8.12939453125,
+                -7.678173828125001
+              ]
+            }
+          }
+        }
+      },
+      "neural": {
+        "self": {
+          "games": 1024,
+          "mean_score": 22.4833984375,
+          "perfect_rate": 0.1865234375,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 25069,
+            "discard": 19119,
+            "play": 23108
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 2.638671875,
+              "ci95": [
+                2.474560546875,
+                2.8154541015624996
+              ]
+            },
+            "adaptive": {
+              "mean": 2.0048828125,
+              "ci95": [
+                1.8437255859375,
+                2.1640869140624996
+              ]
+            },
+            "lantern": {
+              "mean": 6.80859375,
+              "ci95": [
+                6.6259521484375,
+                6.9990478515625
+              ]
+            }
+          }
+        },
+        "group": {
+          "games": 2048,
+          "mean_score": 21.392578125,
+          "perfect_rate": 0.08203125,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 26171,
+            "discard": 20567,
+            "play": 20922
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 1.5478515625,
+              "ci95": [
+                1.4189453125,
+                1.6796997070312498
+              ]
+            },
+            "adaptive": {
+              "mean": 1.14453125,
+              "ci95": [
+                1.0370849609375,
+                1.2539184570312498
+              ]
+            },
+            "lantern": {
+              "mean": 13.35693359375,
+              "ci95": [
+                13.05509033203125,
+                13.6563720703125
+              ]
+            }
+          }
+        },
+        "lantern": {
+          "games": 2048,
+          "mean_score": 13.06689453125,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.20068359375,
+          "candidate_action_counts": {
+            "hint": 35162,
+            "play": 17375,
+            "discard": 14696
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 5.03125,
+              "ci95": [
+                4.66893310546875,
+                5.42530517578125
+              ]
+            },
+            "adaptive": {
+              "mean": -3.099609375,
+              "ci95": [
+                -3.396484375,
+                -2.7963012695312504
+              ]
+            },
+            "lantern": {
+              "mean": -2.60791015625,
+              "ci95": [
+                -2.92191162109375,
+                -2.2905029296875004
+              ]
+            }
+          }
+        },
+        "spark": {
+          "games": 2048,
+          "mean_score": 12.8173828125,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.21435546875,
+          "candidate_action_counts": {
+            "hint": 34970,
+            "play": 17247,
+            "discard": 14711
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 4.70068359375,
+              "ci95": [
+                4.3470947265625,
+                5.07861328125
+              ]
+            },
+            "adaptive": {
+              "mean": -3.32421875,
+              "ci95": [
+                -3.64161376953125,
+                -3.02587890625
+              ]
+            },
+            "lantern": {
+              "mean": -2.96630859375,
+              "ci95": [
+                -3.28809814453125,
+                -2.64403076171875
+              ]
+            }
+          }
+        },
+        "literal": {
+          "games": 2048,
+          "mean_score": 10.97314453125,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.19677734375,
+          "candidate_action_counts": {
+            "hint": 38186,
+            "play": 15723,
+            "discard": 13990
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 4.73046875,
+              "ci95": [
+                4.41258544921875,
+                5.06495361328125
+              ]
+            },
+            "adaptive": {
+              "mean": -2.9228515625,
+              "ci95": [
+                -3.19193115234375,
+                -2.65330810546875
+              ]
+            },
+            "lantern": {
+              "mean": -2.1875,
+              "ci95": [
+                -2.48199462890625,
+                -1.8983886718750003
+              ]
+            }
+          }
+        }
+      },
+      "teammate": {
+        "self": {
+          "games": 1024,
+          "mean_score": 22.015625,
+          "perfect_rate": 0.1513671875,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 25716,
+            "discard": 19582,
+            "play": 22688
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 2.1708984375,
+              "ci95": [
+                1.98828125,
+                2.3505859375
+              ]
+            },
+            "adaptive": {
+              "mean": 1.537109375,
+              "ci95": [
+                1.361328125,
+                1.7129150390624999
+              ]
+            },
+            "lantern": {
+              "mean": 6.3408203125,
+              "ci95": [
+                6.1493896484375,
+                6.5528076171875
+              ]
+            }
+          }
+        },
+        "group": {
+          "games": 2048,
+          "mean_score": 21.2529296875,
+          "perfect_rate": 0.0771484375,
+          "fuse_out_rate": 0.00244140625,
+          "candidate_action_counts": {
+            "hint": 26129,
+            "discard": 20689,
+            "play": 20744
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 1.408203125,
+              "ci95": [
+                1.2718994140625,
+                1.5498291015624999
+              ]
+            },
+            "adaptive": {
+              "mean": 1.0048828125,
+              "ci95": [
+                0.87596435546875,
+                1.1245605468749997
+              ]
+            },
+            "lantern": {
+              "mean": 13.21728515625,
+              "ci95": [
+                12.9150146484375,
+                13.5166015625
+              ]
+            }
+          }
+        },
+        "lantern": {
+          "games": 2048,
+          "mean_score": 17.5576171875,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 33134,
+            "discard": 21541,
+            "play": 17617
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 9.52197265625,
+              "ci95": [
+                9.21678466796875,
+                9.8271728515625
+              ]
+            },
+            "adaptive": {
+              "mean": 1.39111328125,
+              "ci95": [
+                1.2626708984375,
+                1.5263793945312498
+              ]
+            },
+            "lantern": {
+              "mean": 1.8828125,
+              "ci95": [
+                1.71971435546875,
+                2.04786376953125
+              ]
+            }
+          }
+        },
+        "spark": {
+          "games": 2048,
+          "mean_score": 17.62646484375,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 32272,
+            "discard": 22201,
+            "play": 17506
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 9.509765625,
+              "ci95": [
+                9.21092529296875,
+                9.8266845703125
+              ]
+            },
+            "adaptive": {
+              "mean": 1.48486328125,
+              "ci95": [
+                1.3515625,
+                1.61865234375
+              ]
+            },
+            "lantern": {
+              "mean": 1.8427734375,
+              "ci95": [
+                1.7041015625,
+                1.9878051757812498
+              ]
+            }
+          }
+        },
+        "literal": {
+          "games": 2048,
+          "mean_score": 14.53076171875,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 36923,
+            "discard": 20892,
+            "play": 15815
+          },
+          "paired_lift": {
+            "group": {
+              "mean": 8.2880859375,
+              "ci95": [
+                8.04296875,
+                8.5488525390625
+              ]
+            },
+            "adaptive": {
+              "mean": 0.634765625,
+              "ci95": [
+                0.48631591796875,
+                0.7900634765624999
+              ]
+            },
+            "lantern": {
+              "mean": 1.3701171875,
+              "ci95": [
+                1.20408935546875,
+                1.5332153320312498
+              ]
+            }
+          }
+        }
+      }
+    },
+    "bootstrap": {
+      "method": "paired-whole-deal-percentile",
+      "samples": 2000
+    },
+    "python": "3.12.3",
+    "source_sha256": {
+      "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "action_student.py": "17e0aaca18581a7f7dcb7a3830e9212b177c1e5a981cd6bbcd9ae65c0b702742",
+      "advantage_net.py": "c3b848a3316d60ebd4e8dd45f3f03d6a5e8708fc501db508fa1c1a8dfb8839a2",
+      "apprentice.py": "fd8c61d086bfab830a1236bbd1b761aea0e2adcc93d293a04a768c7f7b55a29f",
+      "arena.py": "342aa3a38cab10d323c42510c761964bf89fa7a13d716917b2a7419b64f1ce11",
+      "beliefs.py": "2f1d1129e11f383f2c32855ab02ba2d6220b616839bb539a9f37fe8444e994af",
+      "bots.py": "14dfd9aedd74dc0dfb9a0df5288bdea49e411dd38f59f22632529a317ed62a60",
+      "clue_probe.py": "9b2ac0d3c6615ffaae2be19d3f14bbe5aaf2144148cbf6d4a111ea0392f0ef17",
+      "clue_ranker.py": "31e93664a618bde9dafe2d03a368d4d3cc42c0db753b5c4162381bdb0b9b9019",
+      "conventions.py": "47d70fa69b2d9f31f3cea08980f09724bf92d0d409bdb95c5c5d7a45a5e813ea",
+      "discard_policy.py": "de335c12d767d9d04d81832b60552253da6e6c9ea2c8563bfbc6ae426445f194",
+      "distill_ranker.py": "585ad5ea1400441842813e46bc2ebc1dbf0c9060dd79bcc230d421f0726f6166",
+      "distill_rl.py": "7929328146cf3e8a8e1b116a388e8660c2439fbf7deca676d87f235ff3ce63f3",
+      "endgame.py": "247fb406d7537c0262822539aaf3c242a8572de18c31919f71d372c6bacfb405",
+      "evaluate.py": "e40e68bbadc64314a1bbff7dd42a31520ed4d217a716dcadd73f7aab004a5c95",
+      "game.py": "e4e6e8ad000c9434936b0bb3693e4cd89f2733c30f7718863449daac2b6d37d9",
+      "group_policy.py": "c00b3f955040a10d67fc87d019614d1dc0762a071014faea275d33bba3083957",
+      "late_search.py": "09fc46b425f0f9c533eec94cdff64f6e6b755a71bcc9d34f7f71b206b9a4c17e",
+      "learner.py": "50ffe06cb7d755774e7f0f182dc7d4bc83537eed4c92826347ae71d8c34c34f1",
+      "literal_specialist.py": "b938d4e82ea394f7cf70112f82505b989eb7d7ee8eb68b94c6b5d2272be1e344",
+      "overnight_eval.py": "37850663b2891a3580e34889d88160c1ea3ee651735c58f7c1c2f14f1b88e784",
+      "partner_model.py": "aaeb29fadc5d5f62927879f73c4fa21cd9cac251ab58d2408f49a47c319b8922",
+      "partner_probe.py": "e4937e51008087f34f3a540c4735810df7ac58743bb7d986405e5ea575870b02",
+      "partner_team.py": "cddf80f0194f3fa7316923879d0a7405d112d7f54c50d0254fc14947fa2d6060",
+      "policy_search.py": "f591907a1fe76d2d0f930ab2ab4e835b2a5d6518a865caa2252f10dc69df0a5e",
+      "pragmatic_belief.py": "c6020d1e7823bebe3df29096a1eaa49df0167f906ccb3e5a09b5e4c28119287c",
+      "protocol.py": "9e1e3e5e189af9662737dc42df28621c6aaddb795c083f2d36ef93aa828e72a1",
+      "protocol_value.py": "2656e0857c67af40c8438607eaff760b292ffd1660697e7d53b519b725ff7174",
+      "ranker_iteration.py": "06e25671b3544f8b219871e78d7c34620174b1c5cabf2e511d4c797e1aa4ecc1",
+      "recordings.py": "42cbb76b990a9f4c0285259f927903768c56cc3752d1d00b80ea116520ccc060",
+      "rooms.py": "32563f92031ac5e856b963f5623f98e926ebc62f1d812d8eeffb60d515f3e93a",
+      "server.py": "c3a9a3d9bae4f8ea4842d50cdd41eac7efe5c34b86a4deb027f509b0c7ae17b3",
+      "slot_guide.py": "97c4ed13c919a0343d08d9489c7b316c40c791e3b213fde26c11921a3d2d1546",
+      "train.py": "ad6c09d5abed491a54c43599d6f5b79b2dc3a361f8d0a98d4ef4376fa282900c"
+    },
+    "raw_sha256": "79253b7849769e722f628dcf83a863cb1455681835c7291a0ed5d392eb324505"
+  },
+  "final-controls": {
+    "format": "hanabi-matched-teams-v1",
+    "split": "test",
+    "seed": 20261206,
+    "deals_per_order": 1024,
+    "empty_clues": true,
+    "baselines": [
+      "group"
+    ],
+    "partners": [
+      "self"
+    ],
+    "participants": {
+      "group": {
+        "kind": "heuristic"
+      },
+      "scratch": {
+        "kind": "recurrent",
+        "sha256": "d0006ac8e162783dfd26d8c1869a4fb9a36018ba37d4d4aa07b1f10a62347841"
+      },
+      "pretrained": {
+        "kind": "recurrent",
+        "sha256": "16e997d44bdd2d31e55685c8d9151ec357166e6489a45a65e23cd9b7d9198ce3"
+      },
+      "warm": {
+        "kind": "recurrent",
+        "sha256": "77c0d82135dae4695f06176b7de3b057381055132fbfae54ae897d2c3cc91b5c"
+      },
+      "greedy": {
+        "kind": "apprentice",
+        "sha256": "f13561f2605a6430b0b9d342ee41a4ae15dd1169566cfdf1b3cf3ad6aaf37ad5"
+      }
+    },
+    "orders": [
+      [
+        "group",
+        "group"
+      ],
+      [
+        "scratch",
+        "scratch"
+      ],
+      [
+        "pretrained",
+        "pretrained"
+      ],
+      [
+        "warm",
+        "warm"
+      ],
+      [
+        "greedy",
+        "greedy"
+      ]
+    ],
+    "summary": {
+      "group": {
+        "self": {
+          "games": 1024,
+          "mean_score": 19.8447265625,
+          "perfect_rate": 0.0244140625,
+          "fuse_out_rate": 0.0,
+          "candidate_action_counts": {
+            "hint": 25689,
+            "discard": 21995,
+            "play": 20321
+          },
+          "paired_lift": {}
+        }
+      },
+      "scratch": {
+        "self": {
+          "games": 1024,
+          "mean_score": 0.6220703125,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.330078125,
+          "candidate_action_counts": {
+            "hint": 38936,
+            "discard": 34436,
+            "play": 2675
+          },
+          "paired_lift": {
+            "group": {
+              "mean": -19.22265625,
+              "ci95": [
+                -19.392578125,
+                -19.0537109375
+              ]
+            }
+          }
+        }
+      },
+      "pretrained": {
+        "self": {
+          "games": 1024,
+          "mean_score": 0,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 1.0,
+          "candidate_action_counts": {
+            "hint": 6470,
+            "discard": 3230,
+            "play": 4469
+          },
+          "paired_lift": {
+            "group": {
+              "mean": -19.8447265625,
+              "ci95": [
+                -20.009765625,
+                -19.6796630859375
+              ]
+            }
+          }
+        }
+      },
+      "warm": {
+        "self": {
+          "games": 1024,
+          "mean_score": 2.11328125,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.2138671875,
+          "candidate_action_counts": {
+            "hint": 41770,
+            "discard": 34797,
+            "play": 4268
+          },
+          "paired_lift": {
+            "group": {
+              "mean": -17.7314453125,
+              "ci95": [
+                -17.9170654296875,
+                -17.539990234375
+              ]
+            }
+          }
+        }
+      },
+      "greedy": {
+        "self": {
+          "games": 1024,
+          "mean_score": 0.3173828125,
+          "perfect_rate": 0.0,
+          "fuse_out_rate": 0.892578125,
+          "candidate_action_counts": {
+            "hint": 11636,
+            "discard": 9552,
+            "play": 5014
+          },
+          "paired_lift": {
+            "group": {
+              "mean": -19.52734375,
+              "ci95": [
+                -19.7041259765625,
+                -19.352490234375
+              ]
+            }
+          }
+        }
+      }
+    },
+    "bootstrap": {
+      "method": "paired-whole-deal-percentile",
+      "samples": 2000
+    },
+    "python": "3.12.3",
+    "source_sha256": {
+      "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "action_student.py": "17e0aaca18581a7f7dcb7a3830e9212b177c1e5a981cd6bbcd9ae65c0b702742",
+      "advantage_net.py": "c3b848a3316d60ebd4e8dd45f3f03d6a5e8708fc501db508fa1c1a8dfb8839a2",
+      "apprentice.py": "fd8c61d086bfab830a1236bbd1b761aea0e2adcc93d293a04a768c7f7b55a29f",
+      "arena.py": "342aa3a38cab10d323c42510c761964bf89fa7a13d716917b2a7419b64f1ce11",
+      "beliefs.py": "2f1d1129e11f383f2c32855ab02ba2d6220b616839bb539a9f37fe8444e994af",
+      "bots.py": "14dfd9aedd74dc0dfb9a0df5288bdea49e411dd38f59f22632529a317ed62a60",
+      "clue_probe.py": "9b2ac0d3c6615ffaae2be19d3f14bbe5aaf2144148cbf6d4a111ea0392f0ef17",
+      "clue_ranker.py": "31e93664a618bde9dafe2d03a368d4d3cc42c0db753b5c4162381bdb0b9b9019",
+      "conventions.py": "47d70fa69b2d9f31f3cea08980f09724bf92d0d409bdb95c5c5d7a45a5e813ea",
+      "discard_policy.py": "de335c12d767d9d04d81832b60552253da6e6c9ea2c8563bfbc6ae426445f194",
+      "distill_ranker.py": "585ad5ea1400441842813e46bc2ebc1dbf0c9060dd79bcc230d421f0726f6166",
+      "distill_rl.py": "7929328146cf3e8a8e1b116a388e8660c2439fbf7deca676d87f235ff3ce63f3",
+      "endgame.py": "247fb406d7537c0262822539aaf3c242a8572de18c31919f71d372c6bacfb405",
+      "evaluate.py": "e40e68bbadc64314a1bbff7dd42a31520ed4d217a716dcadd73f7aab004a5c95",
+      "game.py": "e4e6e8ad000c9434936b0bb3693e4cd89f2733c30f7718863449daac2b6d37d9",
+      "group_policy.py": "c00b3f955040a10d67fc87d019614d1dc0762a071014faea275d33bba3083957",
+      "late_search.py": "09fc46b425f0f9c533eec94cdff64f6e6b755a71bcc9d34f7f71b206b9a4c17e",
+      "learner.py": "50ffe06cb7d755774e7f0f182dc7d4bc83537eed4c92826347ae71d8c34c34f1",
+      "literal_specialist.py": "b938d4e82ea394f7cf70112f82505b989eb7d7ee8eb68b94c6b5d2272be1e344",
+      "overnight_eval.py": "37850663b2891a3580e34889d88160c1ea3ee651735c58f7c1c2f14f1b88e784",
+      "partner_model.py": "aaeb29fadc5d5f62927879f73c4fa21cd9cac251ab58d2408f49a47c319b8922",
+      "partner_probe.py": "e4937e51008087f34f3a540c4735810df7ac58743bb7d986405e5ea575870b02",
+      "partner_team.py": "cddf80f0194f3fa7316923879d0a7405d112d7f54c50d0254fc14947fa2d6060",
+      "policy_search.py": "f591907a1fe76d2d0f930ab2ab4e835b2a5d6518a865caa2252f10dc69df0a5e",
+      "pragmatic_belief.py": "c6020d1e7823bebe3df29096a1eaa49df0167f906ccb3e5a09b5e4c28119287c",
+      "protocol.py": "9e1e3e5e189af9662737dc42df28621c6aaddb795c083f2d36ef93aa828e72a1",
+      "protocol_value.py": "2656e0857c67af40c8438607eaff760b292ffd1660697e7d53b519b725ff7174",
+      "ranker_iteration.py": "06e25671b3544f8b219871e78d7c34620174b1c5cabf2e511d4c797e1aa4ecc1",
+      "recordings.py": "42cbb76b990a9f4c0285259f927903768c56cc3752d1d00b80ea116520ccc060",
+      "rooms.py": "32563f92031ac5e856b963f5623f98e926ebc62f1d812d8eeffb60d515f3e93a",
+      "server.py": "c3a9a3d9bae4f8ea4842d50cdd41eac7efe5c34b86a4deb027f509b0c7ae17b3",
+      "slot_guide.py": "97c4ed13c919a0343d08d9489c7b316c40c791e3b213fde26c11921a3d2d1546",
+      "train.py": "ad6c09d5abed491a54c43599d6f5b79b2dc3a361f8d0a98d4ef4376fa282900c"
+    },
+    "raw_sha256": "ef626ceb1979e98cf6fb5e1fc589399f69b7e519c388bbc289abf5299190f845"
+  }
+}

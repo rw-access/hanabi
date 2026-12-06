@@ -1,0 +1,70 @@
+{
+  "deals_per_policy": 1024,
+  "points": {
+    "group": {
+      "blocked_by_missing_copy": 4086,
+      "still_possible_at_game_end": 1193,
+      "blocked_by_rank_4": 924,
+      "blocked_by_rank_3": 1242,
+      "board_forfeited_on_fuse": 0,
+      "shortfall": 5279,
+      "blocked_by_rank_2": 1284,
+      "blocked_by_rank_5": 556,
+      "blocked_by_rank_1": 80
+    },
+    "adaptive": {
+      "blocked_by_missing_copy": 3263,
+      "still_possible_at_game_end": 1367,
+      "blocked_by_rank_5": 466,
+      "blocked_by_rank_4": 772,
+      "board_forfeited_on_fuse": 0,
+      "shortfall": 4630,
+      "blocked_by_rank_3": 1017,
+      "blocked_by_rank_2": 968,
+      "blocked_by_rank_1": 40
+    },
+    "lantern": {
+      "blocked_by_missing_copy": 6371,
+      "still_possible_at_game_end": 3178,
+      "blocked_by_rank_4": 1250,
+      "blocked_by_rank_5": 852,
+      "board_forfeited_on_fuse": 0,
+      "shortfall": 9549,
+      "blocked_by_rank_1": 715,
+      "blocked_by_rank_3": 1746,
+      "blocked_by_rank_2": 1808
+    },
+    "selfplay": {
+      "blocked_by_missing_copy": 1503,
+      "still_possible_at_game_end": 811,
+      "blocked_by_rank_5": 676,
+      "board_forfeited_on_fuse": 0,
+      "shortfall": 2314,
+      "blocked_by_rank_4": 414,
+      "blocked_by_rank_3": 300,
+      "blocked_by_rank_2": 108,
+      "blocked_by_rank_1": 5
+    },
+    "neural": {
+      "blocked_by_missing_copy": 1881,
+      "still_possible_at_game_end": 696,
+      "blocked_by_rank_4": 512,
+      "blocked_by_rank_5": 442,
+      "board_forfeited_on_fuse": 0,
+      "shortfall": 2577,
+      "blocked_by_rank_3": 603,
+      "blocked_by_rank_2": 324
+    },
+    "teammate": {
+      "blocked_by_missing_copy": 2159,
+      "still_possible_at_game_end": 897,
+      "blocked_by_rank_4": 604,
+      "blocked_by_rank_5": 527,
+      "board_forfeited_on_fuse": 0,
+      "shortfall": 3056,
+      "blocked_by_rank_3": 696,
+      "blocked_by_rank_2": 332
+    }
+  },
+  "report_sha256": "6587450777b78c72afb1e35168739ea85bbf03931b4d45eda9658a4d463f313f"
+}

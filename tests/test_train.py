@@ -44,6 +44,25 @@ class TrainingRolloutTests(unittest.TestCase):
 
 @unittest.skipUnless(importlib.util.find_spec("numpy"), "optional training dependency NumPy")
 class TrainingRunTests(unittest.TestCase):
+    def test_warm_start_transfers_weights_and_resets_optimizer(self):
+        import numpy as np
+        from hanabi.learner import Learner
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            model = Learner(330)
+            model.first["input"].fill(0.4)
+            model.updates = 23
+            model.baseline = 6
+            model.save(root / "parent.npz")
+            report = train(1, 44, root / "child", initial=root / "parent.npz")
+            child = Learner.load(root / "child" / "initial.npz")
+            self.assertEqual((child.updates, child.baseline), (0, 0))
+            self.assertEqual(report["optimizer_start"], "fresh")
+            np.testing.assert_array_equal(child.first["input"], 0)
+            for key in model.weights:
+                np.testing.assert_array_equal(child.weights[key], model.weights[key])
+
     def test_exact_budget_batch_flush_and_reproducible_weights(self):
         import numpy as np
 

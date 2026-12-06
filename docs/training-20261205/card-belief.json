@@ -1,0 +1,4572 @@
+{
+  "seed": 37,
+  "dataset_deals": {
+    "train": 2048,
+    "validation": 256,
+    "prediction_test": 512
+  },
+  "fit": {
+    "format": "hanabi-pragmatic-belief-v1",
+    "seed": 37,
+    "dataset_sha256": "57a8553a4b1d94400a0cc28ce828bfc87875fb569552da84bc473efd7a9292de",
+    "source_sha256": {
+      "pragmatic_belief.py": "b52436693f774468b7d8ffd6d042b0c9ce03869a441519c6914528c10a4c096f",
+      "group_policy.py": "c00b3f955040a10d67fc87d019614d1dc0762a071014faea275d33bba3083957",
+      "clue_ranker.py": "31e93664a618bde9dafe2d03a368d4d3cc42c0db753b5c4162381bdb0b9b9019",
+      "game.py": "e4e6e8ad000c9434936b0bb3693e4cd89f2733c30f7718863449daac2b6d37d9",
+      "beliefs.py": "2f1d1129e11f383f2c32855ab02ba2d6220b616839bb539a9f37fe8444e994af",
+      "train.py": "ad6c09d5abed491a54c43599d6f5b79b2dc3a361f8d0a98d4ef4376fa282900c"
+    },
+    "epochs": 6,
+    "batch_size": 512,
+    "rate": 0.002,
+    "risk": 0.25,
+    "device": "cuda",
+    "validation": [
+      {
+        "split": "validation",
+        "slots": 84270,
+        "literal": {
+          "top1": 0.30562477750089,
+          "log_loss": 1.7779586584723348,
+          "playable_brier": 0.09777478538949004,
+          "cost_mse": 0.3504077025270137
+        },
+        "learned": {
+          "top1": 0.3897116411534354,
+          "log_loss": 1.6188403221875534,
+          "playable_brier": 0.05161025437291578,
+          "cost_mse": 0.2766454833288981
+        }
+      },
+      {
+        "split": "validation",
+        "slots": 84270,
+        "literal": {
+          "top1": 0.30562477750089,
+          "log_loss": 1.7779586584723348,
+          "playable_brier": 0.09777478538949004,
+          "cost_mse": 0.3504077025270137
+        },
+        "learned": {
+          "top1": 0.3917882995134686,
+          "log_loss": 1.6111834912145435,
+          "playable_brier": 0.05097536013450418,
+          "cost_mse": 0.2749743506969935
+        }
+      },
+      {
+        "split": "validation",
+        "slots": 84270,
+        "literal": {
+          "top1": 0.30562477750089,
+          "log_loss": 1.7779586584723348,
+          "playable_brier": 0.09777478538949004,
+          "cost_mse": 0.3504077025270137
+        },
+        "learned": {
+          "top1": 0.39007950634864125,
+          "log_loss": 1.6097747271301905,
+          "playable_brier": 0.050807828807400514,
+          "cost_mse": 0.2757502592873135
+        }
+      },
+      {
+        "split": "validation",
+        "slots": 84270,
+        "literal": {
+          "top1": 0.30562477750089,
+          "log_loss": 1.7779586584723348,
+          "playable_brier": 0.09777478538949004,
+          "cost_mse": 0.3504077025270137
+        },
+        "learned": {
+          "top1": 0.3913373679838614,
+          "log_loss": 1.6073787049717325,
+          "playable_brier": 0.050650791859604145,
+          "cost_mse": 0.2749541472672198
+        }
+      },
+      {
+        "split": "validation",
+        "slots": 84270,
+        "literal": {
+          "top1": 0.30562477750089,
+          "log_loss": 1.7779586584723348,
+          "playable_brier": 0.09777478538949004,
+          "cost_mse": 0.3504077025270137
+        },
+        "learned": {
+          "top1": 0.39316482734069064,
+          "log_loss": 1.6045447486316442,
+          "playable_brier": 0.050303654042395084,
+          "cost_mse": 0.274611113744798
+        }
+      },
+      {
+        "split": "validation",
+        "slots": 84270,
+        "literal": {
+          "top1": 0.30562477750089,
+          "log_loss": 1.7779586584723348,
+          "playable_brier": 0.09777478538949004,
+          "cost_mse": 0.3504077025270137
+        },
+        "learned": {
+          "top1": 0.39208496499347334,
+          "log_loss": 1.6042885327990715,
+          "playable_brier": 0.050336493809868314,
+          "cost_mse": 0.27347146736802835
+        }
+      }
+    ],
+    "selected_epoch": 6,
+    "final_sha256": "90b611791562241a7aa8884f0723d39af0f02807980503ecd1c9df487c63a8d0"
+  },
+  "held_out_card_predictions": {
+    "split": "test",
+    "slots": 167775,
+    "literal": {
+      "top1": 0.30005662345403067,
+      "log_loss": 1.7895243539893313,
+      "playable_brier": 0.09784002602185234,
+      "cost_mse": 0.35120296418092056
+    },
+    "learned": {
+      "top1": 0.3865713008493518,
+      "log_loss": 1.6124060129452307,
+      "playable_brier": 0.0497106103902635,
+      "cost_mse": 0.26436120246540207
+    },
+    "model_sha256": "90b611791562241a7aa8884f0723d39af0f02807980503ecd1c9df487c63a8d0",
+    "dataset_sha256": "57a8553a4b1d94400a0cc28ce828bfc87875fb569552da84bc473efd7a9292de",
+    "source_sha256": {
+      "pragmatic_belief.py": "b52436693f774468b7d8ffd6d042b0c9ce03869a441519c6914528c10a4c096f",
+      "group_policy.py": "c00b3f955040a10d67fc87d019614d1dc0762a071014faea275d33bba3083957",
+      "clue_ranker.py": "31e93664a618bde9dafe2d03a368d4d3cc42c0db753b5c4162381bdb0b9b9019",
+      "game.py": "e4e6e8ad000c9434936b0bb3693e4cd89f2733c30f7718863449daac2b6d37d9",
+      "beliefs.py": "2f1d1129e11f383f2c32855ab02ba2d6220b616839bb539a9f37fe8444e994af",
+      "train.py": "ad6c09d5abed491a54c43599d6f5b79b2dc3a361f8d0a98d4ef4376fa282900c"
+    }
+  },
+  "paired_gameplay": {
+    "format": "hanabi-pragmatic-belief-v1",
+    "split": "auxiliary-policy-validation",
+    "seed": 352,
+    "risk": 0.25,
+    "model_sha256": "90b611791562241a7aa8884f0723d39af0f02807980503ecd1c9df487c63a8d0",
+    "source_sha256": {
+      "pragmatic_belief.py": "b52436693f774468b7d8ffd6d042b0c9ce03869a441519c6914528c10a4c096f",
+      "group_policy.py": "c00b3f955040a10d67fc87d019614d1dc0762a071014faea275d33bba3083957",
+      "clue_ranker.py": "31e93664a618bde9dafe2d03a368d4d3cc42c0db753b5c4162381bdb0b9b9019",
+      "game.py": "e4e6e8ad000c9434936b0bb3693e4cd89f2733c30f7718863449daac2b6d37d9",
+      "beliefs.py": "2f1d1129e11f383f2c32855ab02ba2d6220b616839bb539a9f37fe8444e994af",
+      "train.py": "ad6c09d5abed491a54c43599d6f5b79b2dc3a361f8d0a98d4ef4376fa282900c"
+    },
+    "summary": {
+      "base": {
+        "mean_score": 22.390625,
+        "fuse_outs": 0,
+        "perfect": 34
+      },
+      "literal": {
+        "mean_score": 22.2890625,
+        "fuse_outs": 0,
+        "perfect": 35
+      },
+      "learned": {
+        "mean_score": 22.390625,
+        "fuse_outs": 0,
+        "perfect": 35
+      }
+    },
+    "paired": {
+      "base": {
+        "mean": 0.0,
+        "ci95": [
+          -0.01171875,
+          0.01171875
+        ]
+      },
+      "literal": {
+        "mean": 0.1015625,
+        "ci95": [
+          -0.0078125,
+          0.20322265624999947
+        ]
+      }
+    },
+    "deals": [
+      {
+        "deck": 16438193627017129162,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16852105462268873783,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18385214807619597452,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16676520043285138862,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16772301270541582654,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16473061462037771920,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16825180895519840075,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16312547966174174987,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16467553022346211044,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17730803851136030982,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16755278239714710033,
+        "outcomes": {
+          "base": [
+            19,
+            "deck"
+          ],
+          "literal": [
+            19,
+            "deck"
+          ],
+          "learned": [
+            19,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16873435295562459699,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16990265027672136378,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16778240151664024465,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16651992086161575051,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18027425904668590288,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17579741104706117192,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16158300928599381164,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17298687907395265640,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17512546997015688753,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16989453838662285025,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17034487106530482220,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17468088626858181796,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17445203480801203658,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17911015486712802794,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16238212413420495756,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17326433381372029712,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17590234098667710787,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            16,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18133996631643713775,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17551384886021844619,
+        "outcomes": {
+          "base": [
+            18,
+            "deck"
+          ],
+          "literal": [
+            18,
+            "deck"
+          ],
+          "learned": [
+            18,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17991437788304638645,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17152298713755002966,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17048219981817672394,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16640431900949754878,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16499864767531953171,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16918434483818439929,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16660000888693165139,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18119743623224478421,
+        "outcomes": {
+          "base": [
+            19,
+            "deck"
+          ],
+          "literal": [
+            19,
+            "deck"
+          ],
+          "learned": [
+            19,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17592301611859340855,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18113964217356967683,
+        "outcomes": {
+          "base": [
+            17,
+            "deck"
+          ],
+          "literal": [
+            17,
+            "deck"
+          ],
+          "learned": [
+            17,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17072366111442912936,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17927153210014173789,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17225105226491898818,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17446935539238629886,
+        "outcomes": {
+          "base": [
+            19,
+            "deck"
+          ],
+          "literal": [
+            19,
+            "deck"
+          ],
+          "learned": [
+            19,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18142616413861254725,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 18424406599854674170,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16972063357024133859,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17461381647668636833,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16607390239986915468,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16218430781415737771,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18032802625109566246,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18037634360150475485,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17264016618647987490,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17657492773389824619,
+        "outcomes": {
+          "base": [
+            18,
+            "deck"
+          ],
+          "literal": [
+            18,
+            "deck"
+          ],
+          "learned": [
+            18,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17220517607814356880,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16640817963955060130,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18118134749392980101,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17871586619055391465,
+        "outcomes": {
+          "base": [
+            18,
+            "deck"
+          ],
+          "literal": [
+            19,
+            "deck"
+          ],
+          "learned": [
+            18,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16600127783829403322,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17259368141119423984,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16701313762511155524,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17429865393413070575,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16374594198026366731,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            17,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16537758086298033059,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17261387989558491313,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16302136831688968456,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16552549702119791479,
+        "outcomes": {
+          "base": [
+            18,
+            "deck"
+          ],
+          "literal": [
+            18,
+            "deck"
+          ],
+          "learned": [
+            18,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16496493648409029186,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17649039914699783006,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18443754158176314536,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17611890151291354308,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18250634655818581865,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16519186205725478358,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17891197052536846306,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17732532005413404448,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17816350142481266394,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18440624451480458502,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18005857457990787461,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16377507158160001972,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17610995855296111836,
+        "outcomes": {
+          "base": [
+            19,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            19,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18378608287389373057,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16492331922367028945,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17658351294285246805,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17729175021462678194,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16153793009133836163,
+        "outcomes": {
+          "base": [
+            19,
+            "deck"
+          ],
+          "literal": [
+            19,
+            "deck"
+          ],
+          "learned": [
+            19,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18159539156744122205,
+        "outcomes": {
+          "base": [
+            19,
+            "deck"
+          ],
+          "literal": [
+            19,
+            "deck"
+          ],
+          "learned": [
+            19,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16154666892040700614,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17916111991100833255,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17949236957284281174,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16444456924728255262,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17467781023822641869,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17201147818589736232,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17921558452343735448,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17728619080150017249,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17214612679494316201,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17594482410120308850,
+        "outcomes": {
+          "base": [
+            19,
+            "deck"
+          ],
+          "literal": [
+            19,
+            "deck"
+          ],
+          "learned": [
+            19,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18006619041025726245,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17648131183472428300,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16508225070606324058,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16969262416089044591,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17768648648191850418,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16369489077033684564,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16580840956212551309,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17313427975041108382,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16248556528388534418,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18094810166121104937,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18388182422332010620,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17363646035305470351,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17810030818719106792,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18303438170553431073,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16889356780600675042,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17784743719577238929,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17855694935312043525,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16847909803684059516,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17329658459597746404,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16654192646664129152,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17973729792466567929,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17855905958104228812,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18247232434399550204,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18029377797344542619,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16890755188587566842,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17598490168479877091,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16425607396472911146,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17127675967717998231,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17920753304298761163,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16882143238541152100,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17982403253526244221,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17729661429046314866,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17206435452473245697,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16709572566983194188,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18209221560319181124,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17573323942650799941,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17334083999613733719,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17856911071689174546,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17515193272835834049,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17980456059314136199,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 18038881834371533012,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16429030891708308473,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16956989261407198542,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16168049248416627492,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16413384521446074422,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16503145333886951005,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18428689318991977844,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18434091934616753479,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17695877256908214278,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16303024384756013032,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 18084456880664567656,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17249496677213958465,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17997091024839894812,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18394815505513390985,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17212622440485277744,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16695948741490259121,
+        "outcomes": {
+          "base": [
+            19,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            19,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18446087731764631623,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17043280261727642051,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16622569713631275062,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17920133380103762960,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16911367438794606376,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16707082854368184617,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16543241010132330642,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18387328996341332542,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17000944613306293973,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17317194293558851089,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16375692771827615273,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 18216192515732654140,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16387465084184659286,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17186450147190814138,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17057312681034550493,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16615311879670530864,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16255742397041574531,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 18292137716342943536,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17214819719307655166,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16342735539178254990,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17303916425473539160,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17915704246649247466,
+        "outcomes": {
+          "base": [
+            15,
+            "deck"
+          ],
+          "literal": [
+            15,
+            "deck"
+          ],
+          "learned": [
+            15,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17626346414873817533,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 18044947310786950258,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16677196176767349695,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16376292445936412017,
+        "outcomes": {
+          "base": [
+            18,
+            "deck"
+          ],
+          "literal": [
+            18,
+            "deck"
+          ],
+          "learned": [
+            18,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17424338899103975271,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17664960710082903622,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16493583288663368249,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18229366773174098630,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17543771749376347260,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16516527945607854778,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16273888669494067358,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17118775665747179590,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17306830861158498210,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18066681435066018025,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17267917975805262356,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16608179740357458452,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17873081041436220876,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16854986757994557137,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18125372256321156706,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 18254024419233421415,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17072710773818315980,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17850294021973213951,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17583622254443261819,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16345263216523799592,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17113736153080142983,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16726804845953697957,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17041504386250176642,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17757723511438280779,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16317200581338125471,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16710533510064083761,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16606976001900650537,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17090832948826800263,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17160635686249079314,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18374441692102828723,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17892541564078417214,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18116710823825610373,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18405989055355056547,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17599727388562354086,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17887752963695654215,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16822823526819423681,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18244364634393815699,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18188542669244470360,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18441933889318156466,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17074757400123314911,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18174560722731708375,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18401176809911531394,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17749495515175411062,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17588879994365339298,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16347337113530529803,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17718672515944440647,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 18196143354446979738,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16289281060502721442,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16312109959111758046,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17834070825271296529,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16381908475416123806,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17772342387655090297,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16587171604363963426,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16608903342517269823,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16440808181915999004,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16568889083388627044,
+        "outcomes": {
+          "base": [
+            22,
+            "deck"
+          ],
+          "literal": [
+            22,
+            "deck"
+          ],
+          "learned": [
+            22,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18360579251637025877,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 16284490546586381525,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 18421004813948778777,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16659120358068983392,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17251774684517890798,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17106943853221041309,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 18050713573256675138,
+        "outcomes": {
+          "base": [
+            17,
+            "deck"
+          ],
+          "literal": [
+            18,
+            "deck"
+          ],
+          "learned": [
+            17,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16326874233575110540,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17038143172007146065,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16615709585524634869,
+        "outcomes": {
+          "base": [
+            19,
+            "deck"
+          ],
+          "literal": [
+            16,
+            "deck"
+          ],
+          "learned": [
+            19,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16406102906582303280,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17434313264995722078,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            25,
+            "perfect"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 18233303444471317786,
+        "outcomes": {
+          "base": [
+            25,
+            "perfect"
+          ],
+          "literal": [
+            21,
+            "deck"
+          ],
+          "learned": [
+            25,
+            "perfect"
+          ]
+        }
+      },
+      {
+        "deck": 17586338155725929756,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17345654804621603355,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17661852937676279944,
+        "outcomes": {
+          "base": [
+            21,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            21,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16936197416508539716,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17387155100595723849,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16829959494904032561,
+        "outcomes": {
+          "base": [
+            23,
+            "deck"
+          ],
+          "literal": [
+            23,
+            "deck"
+          ],
+          "learned": [
+            23,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16270514282165996411,
+        "outcomes": {
+          "base": [
+            20,
+            "deck"
+          ],
+          "literal": [
+            20,
+            "deck"
+          ],
+          "learned": [
+            20,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 16781547816904183505,
+        "outcomes": {
+          "base": [
+            18,
+            "deck"
+          ],
+          "literal": [
+            18,
+            "deck"
+          ],
+          "learned": [
+            18,
+            "deck"
+          ]
+        }
+      },
+      {
+        "deck": 17837342934936528886,
+        "outcomes": {
+          "base": [
+            24,
+            "deck"
+          ],
+          "literal": [
+            24,
+            "deck"
+          ],
+          "learned": [
+            24,
+            "deck"
+          ]
+        }
+      }
+    ]
+  },
+  "prediction_paired_intervals": {
+    "method": "2,000 whole-deal paired bootstrap replicates, resampling 512 deals and reweighting by occupied-slot observations, learned minus literal",
+    "seed": 351,
+    "top1": {
+      "difference": 0.08651467739532112,
+      "ci95": [
+        0.08206115501270098,
+        0.09110331141570656
+      ]
+    },
+    "log_loss": {
+      "difference": -0.17711834104729737,
+      "ci95": [
+        -0.18203537683966126,
+        -0.17236701275592572
+      ]
+    }
+  }
+}

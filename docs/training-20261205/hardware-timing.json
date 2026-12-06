@@ -1,0 +1,76 @@
+{
+  "details": "Existing hanabi.advantage_net.fit, one warmup per configuration, three rotated-order four-epoch timed fits of the same dataset with seed 28, batch 512. Includes dataset open, device transfers, validation, checkpoint selection and serialization. Excludes Python import and simulation. Exclusive of the training ledger and policy selection.",
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "numpy": "2.5.4"
+  },
+  "trials": {
+    "cpu1": [
+      {
+        "seconds": 2.200384933999885,
+        "rows_per_epoch": 235965,
+        "epochs": 4,
+        "heldout_mse": 1.0152018070220947
+      },
+      {
+        "seconds": 2.0754905490002784,
+        "rows_per_epoch": 235965,
+        "epochs": 4,
+        "heldout_mse": 1.0152018070220947
+      },
+      {
+        "seconds": 2.1576560069997868,
+        "rows_per_epoch": 235965,
+        "epochs": 4,
+        "heldout_mse": 1.0152018070220947
+      }
+    ],
+    "cpu4": [
+      {
+        "seconds": 1.2975754950002738,
+        "rows_per_epoch": 235965,
+        "epochs": 4,
+        "heldout_mse": 1.0152018070220947
+      },
+      {
+        "seconds": 1.381179154000165,
+        "rows_per_epoch": 235965,
+        "epochs": 4,
+        "heldout_mse": 1.0152018070220947
+      },
+      {
+        "seconds": 1.2956393399999797,
+        "rows_per_epoch": 235965,
+        "epochs": 4,
+        "heldout_mse": 1.0152018070220947
+      }
+    ],
+    "cuda": [
+      {
+        "seconds": 1.6514729170003193,
+        "rows_per_epoch": 235965,
+        "epochs": 4,
+        "heldout_mse": 1.0085774660110474
+      },
+      {
+        "seconds": 1.676687074000256,
+        "rows_per_epoch": 235965,
+        "epochs": 4,
+        "heldout_mse": 1.0085774660110474
+      },
+      {
+        "seconds": 1.695221273000243,
+        "rows_per_epoch": 235965,
+        "epochs": 4,
+        "heldout_mse": 1.0085774660110474
+      }
+    ]
+  },
+  "median_seconds": {
+    "cpu1": 2.1576560069997868,
+    "cpu4": 1.2975754950002738,
+    "cuda": 1.676687074000256
+  }
+}

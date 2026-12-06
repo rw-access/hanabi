@@ -1,0 +1,901 @@
+{
+  "format": "hanabi-training-accounting-v1",
+  "scope": "Receipt-backed main training, dataset generation and in-training model selection, plus selected early pilots listed below. Standalone evaluation games, unit tests, tiny implementation smokes, wall time and GPU-hours are outside these counts.",
+  "units": [
+    "A simulator transition is an executed Game.apply. Repeated work on matching decks counts each time it actually ran. Reused checkpoints, cached labels and dataset rereads add zero transitions.",
+    "For CEM, shared_simulator_transitions counts executed transitions across shared trajectory prefixes. For controller calibration, count label_actions plus calibration_simulator_transitions. The larger unshared candidate-turn counts are retained in measured.",
+    "The qnet fits use the same qdata collection. Belief fits use the dataset identified by its manifest hash. Collection is counted once per generated dataset; belief collection includes training, validation and auxiliary test splits.",
+    "Distillation includes steps plus independently simulated holdout_steps. RL transition receipts include controls and terminal branches. Reused epochs are optimization passes, not new games.",
+    "GPU optimizer updates are read from receipts except for qnet (epochs times fitting rows rounded up into batches of 512) and belief (epochs times the per-training-shard batch counts). Both derivations use the recorded trainer source versions.",
+    "All simulator transitions ran on CPU. fit_device identifies the learning backend. GPU fits used CUDA on main training. Source receipt names and exact SHA-256 digests identify the measured run records."
+  ],
+  "totals": {
+    "main": {
+      "completed_receipts": 41,
+      "gpu_fits": 13,
+      "simulator_transitions": 160414064,
+      "gpu_optimizer_updates": 128768
+    },
+    "pilot": {
+      "completed_receipts": 7,
+      "gpu_fits": 0,
+      "simulator_transitions": 333489,
+      "gpu_optimizer_updates": 0
+    }
+  },
+  "failed_remote_exit_receipts": {},
+  "outstanding_training_receipts": [],
+  "validation_diagnostics": [
+    {
+      "receipt": "v-rnn.json",
+      "receipt_sha256": "77d03c50b7823f93c831b90890b357fa5ecd6e7d71c515c2268705c5f40cfe5d",
+      "seed": 20261205,
+      "deals": 128,
+      "self_play_mean": {
+        "group": 19.7109375,
+        "bc11": 0,
+        "bc23": 0.3046875,
+        "bc37": 0.34375
+      }
+    },
+    {
+      "receipt": "v-scratch.json",
+      "receipt_sha256": "547e2f26b6326ea933c295bf28689d93bf8514765d52357fc2c9d5ff41b89627",
+      "seed": 20261205,
+      "deals": 128,
+      "self_play_mean": {
+        "group": 19.7109375,
+        "s11": 0.6796875,
+        "s23": 0,
+        "s37": 0.6015625
+      }
+    },
+    {
+      "receipt": "v-warm.json",
+      "receipt_sha256": "6c1cd8d2e6628e399dd6822251bace4ba1658aa14c178e6f1f036ee5d82bb4e1",
+      "seed": 20261205,
+      "deals": 128,
+      "self_play_mean": {
+        "group": 19.7109375,
+        "w11": 2.1953125,
+        "w23": 1.96875,
+        "w37": 0.5703125
+      }
+    },
+    {
+      "receipt": "v-rl.json",
+      "receipt_sha256": "2fafba22081b310dc6ff1812b83e5ba53ff3623f87c2c2a6742199a11c267a3e",
+      "seed": 20261209,
+      "deals": 256,
+      "self_play_mean": {
+        "group": 19.8984375,
+        "rl83": 22.3828125,
+        "rl84": 22.34765625,
+        "parent": 22.3515625
+      }
+    },
+    {
+      "receipt": "v-highsearch.json",
+      "receipt_sha256": "5c6aad0453260b8e6514bd93364b283f90f389366242ecf52997cf7007848981",
+      "seed": 20261209,
+      "deals": 192,
+      "self_play_mean": {
+        "group": 19.770833333333332,
+        "high": 22.5,
+        "end": 22.552083333333332
+      }
+    },
+    {
+      "receipt": "v-qnet.json",
+      "receipt_sha256": "5d9ac63edfc6e1386fbffa836765f310315ba210274e28beaf08ca698fe5bc5b",
+      "seed": 20261208,
+      "deals": 256,
+      "self_play_mean": {
+        "group": 19.9609375,
+        "q17": 22.421875,
+        "q28": 22.55078125,
+        "q39": 22.50390625,
+        "incumbent": 22.5078125
+      }
+    }
+  ],
+  "runs": [
+    {
+      "receipt": "rnn-11/training.json",
+      "receipt_sha256": "1ac7f66b57cb981bf18883e62ecf0480d47fdbda6950cacd2b6844c768d65638",
+      "family": "rnn",
+      "seed": 11,
+      "fit_device": "cpu",
+      "simulator_transitions": 196608,
+      "measured": {
+        "environment_steps": 196608,
+        "completed_games": 2958,
+        "epochs_per_batch": 4,
+        "optimizer_updates": 2960
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "rnn-23/training.json",
+      "receipt_sha256": "ed07270c8532e2fa60b1c528fb4388d48eb419487dca1a981b60827a8f64fd1e",
+      "family": "rnn",
+      "seed": 23,
+      "fit_device": "cpu",
+      "simulator_transitions": 196608,
+      "measured": {
+        "environment_steps": 196608,
+        "completed_games": 2960,
+        "epochs_per_batch": 4,
+        "optimizer_updates": 2964
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "rnn-37/training.json",
+      "receipt_sha256": "6ce79d5ce96eff8601a8f3b41cc9b875d5b1ec6c9afa7b16cefd1fffba556415",
+      "family": "rnn",
+      "seed": 37,
+      "fit_device": "cpu",
+      "simulator_transitions": 196608,
+      "measured": {
+        "environment_steps": 196608,
+        "completed_games": 2958,
+        "epochs_per_batch": 4,
+        "optimizer_updates": 2960
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "scratch-11/training.json",
+      "receipt_sha256": "74059645b22084f03d38b3f3573d370462d5e84c83b7f2f32c5d52398b737573",
+      "family": "scratch",
+      "seed": 11,
+      "fit_device": "cpu",
+      "simulator_transitions": 196608,
+      "measured": {
+        "step_budget": 196608,
+        "completed_games": 11023,
+        "trained_steps": 196588,
+        "updates": 689
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "scratch-23/training.json",
+      "receipt_sha256": "26fa98516ea5c1a71ee591b5c66a11525ed687806a30ddf80cb806ca127c3b73",
+      "family": "scratch",
+      "seed": 23,
+      "fit_device": "cpu",
+      "simulator_transitions": 196608,
+      "measured": {
+        "step_budget": 196608,
+        "completed_games": 27032,
+        "trained_steps": 196607,
+        "updates": 1690
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "scratch-37/training.json",
+      "receipt_sha256": "ff906e4166d527f6d84a8025e646b5d5772ea0d470fc4d58d499fffbc328f729",
+      "family": "scratch",
+      "seed": 37,
+      "fit_device": "cpu",
+      "simulator_transitions": 196608,
+      "measured": {
+        "step_budget": 196608,
+        "completed_games": 8116,
+        "trained_steps": 196607,
+        "updates": 508
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "warm-11/training.json",
+      "receipt_sha256": "43ad1b2ce108e12d35ba2cc4e4a1d933f30d517601b9c91cb1c5a735c2220541",
+      "family": "warm",
+      "seed": 11,
+      "fit_device": "cpu",
+      "simulator_transitions": 196608,
+      "measured": {
+        "step_budget": 196608,
+        "completed_games": 3519,
+        "trained_steps": 196526,
+        "updates": 220
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "warm-23/training.json",
+      "receipt_sha256": "f22156a3642c346537d1dabe6170510a462beb4eafe4d7b27165cc46ce470919",
+      "family": "warm",
+      "seed": 23,
+      "fit_device": "cpu",
+      "simulator_transitions": 196608,
+      "measured": {
+        "step_budget": 196608,
+        "completed_games": 3979,
+        "trained_steps": 196548,
+        "updates": 249
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "warm-37/training.json",
+      "receipt_sha256": "61d73adfedd2afe3d2a1a0e64fb7b4967c28c320c5e6f5a8341a49da17c6dfd8",
+      "family": "warm",
+      "seed": 37,
+      "fit_device": "cpu",
+      "simulator_transitions": 196608,
+      "measured": {
+        "step_budget": 196608,
+        "completed_games": 3756,
+        "trained_steps": 196536,
+        "updates": 235
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "action-11/training.json",
+      "receipt_sha256": "08660604066fd942c0ab8e1f658e0bbf4c3fa21e7b43d156421822fb2cb0e829",
+      "family": "action",
+      "seed": 11,
+      "fit_device": "cuda",
+      "simulator_transitions": 65536,
+      "measured": {
+        "environment_steps": 65536,
+        "completed_games": 985,
+        "epochs": 6,
+        "updates": 6144
+      },
+      "gpu_optimizer_updates": 6144,
+      "phase": "main"
+    },
+    {
+      "receipt": "action-23/training.json",
+      "receipt_sha256": "815fb87392011c8aa7c555941fa0a99a51401e1d43f9fc3f1295571394c187f6",
+      "family": "action",
+      "seed": 23,
+      "fit_device": "cuda",
+      "simulator_transitions": 65536,
+      "measured": {
+        "environment_steps": 65536,
+        "completed_games": 987,
+        "epochs": 6,
+        "updates": 6144
+      },
+      "gpu_optimizer_updates": 6144,
+      "phase": "main"
+    },
+    {
+      "receipt": "action-37/training.json",
+      "receipt_sha256": "70ef77b94385dcf8ca78223a19034351d025ecc2e9d9d8b6285ecabd39f71881",
+      "family": "action",
+      "seed": 37,
+      "fit_device": "cuda",
+      "simulator_transitions": 65536,
+      "measured": {
+        "environment_steps": 65536,
+        "completed_games": 987,
+        "epochs": 6,
+        "updates": 6144
+      },
+      "gpu_optimizer_updates": 6144,
+      "phase": "main"
+    },
+    {
+      "receipt": "rank16k.json",
+      "receipt_sha256": "5072de2bb4f56af52a3a55cc09de5d5f900eb36c633987f378460131807ff1c8",
+      "family": "ranker",
+      "seed": 72,
+      "fit_device": "cpu",
+      "simulator_transitions": 669119,
+      "measured": {
+        "positions": 16384,
+        "deals": 4096,
+        "alternative_rollouts": 15649,
+        "environment_actions": 669119
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "rank64k.json",
+      "receipt_sha256": "dcbcdd302f514d5662fb0a9122636f46c0280c2ee4b4ea07032d7594d23acb95",
+      "family": "ranker",
+      "seed": 815,
+      "fit_device": "cpu",
+      "simulator_transitions": 2680416,
+      "measured": {
+        "positions": 65536,
+        "deals": 16384,
+        "alternative_rollouts": 64290,
+        "environment_actions": 2680416
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "iter1.json",
+      "receipt_sha256": "20268c5ca20b8b89c0ed3cbbc9439c3154e9700f19e1bfc06e6f883f210a1567",
+      "family": "ranker",
+      "seed": 912,
+      "fit_device": "cpu",
+      "simulator_transitions": 2225457,
+      "measured": {
+        "positions": 32768,
+        "deals": 8192,
+        "alternative_rollouts": 65476,
+        "environment_actions": 2225457
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "flex1.json",
+      "receipt_sha256": "f47bf2279f8ef99edc216e166853434b61dd64c65f2f4f292102703574f06dbf",
+      "family": "ranker",
+      "seed": 232,
+      "fit_device": "cpu",
+      "simulator_transitions": 5929737,
+      "measured": {
+        "positions": 32768,
+        "deals": 8192,
+        "alternative_rollouts": 160605,
+        "environment_actions": 5929737
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "response4k.json",
+      "receipt_sha256": "6de2635fbe5d5f1d0e0bf26ed8f2c043a63c8e7b3037e7ae8e5f4aa6583d1b9e",
+      "family": "response",
+      "seed": 731,
+      "fit_device": "cpu",
+      "simulator_transitions": 528775,
+      "measured": {
+        "matched_deals": 4096,
+        "games": 8192,
+        "environment_actions": 528775
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "response-expert.json",
+      "receipt_sha256": "67e915b859ff142bf513d51286b6813f6649c07c6d367e6f9edbabd4d01967d3",
+      "family": "response",
+      "seed": 733,
+      "fit_device": "cpu",
+      "simulator_transitions": 1069086,
+      "measured": {
+        "matched_deals": 8192,
+        "games": 16384,
+        "environment_actions": 1069086
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "tm1.json",
+      "receipt_sha256": "8f3dcc8a18180cb3d4108c4a99c641269743fb96767c970c6eff192fb1bae7fc",
+      "family": "controller",
+      "seed": 710,
+      "fit_device": "cpu",
+      "simulator_transitions": 554982,
+      "measured": {
+        "matched_label_deals": 2048,
+        "label_actions": 263389,
+        "calibration_deals_per_stage": 192,
+        "calibration_actions": 618492,
+        "calibration_simulator_transitions": 291593,
+        "calibration_games": 9216
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "spec4.json",
+      "receipt_sha256": "07f183da78bf0661ab35cf02ed12a67ae534cf415ed3206b552ef027e6bbe255",
+      "family": "specialist",
+      "seed": 131,
+      "fit_device": "cpu",
+      "simulator_transitions": 936664,
+      "measured": {
+        "positions": 4096,
+        "deals": 1024,
+        "counterfactuals": 24006,
+        "maximum_alternatives_per_root": 6,
+        "environment_actions": 936664
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "spec32.json",
+      "receipt_sha256": "594573e444785af0408488dfee998a279bee48855d2dfc2a0e7dbcfd9827c106",
+      "family": "specialist",
+      "seed": 132,
+      "fit_device": "cpu",
+      "simulator_transitions": 7445239,
+      "measured": {
+        "positions": 32768,
+        "deals": 8192,
+        "counterfactuals": 191816,
+        "maximum_alternatives_per_root": 6,
+        "environment_actions": 7445239
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "spec131.json",
+      "receipt_sha256": "099653f938b93e6494c431fd8fd1762924538c5cd79409e8d91f0597b17cc6ea",
+      "family": "specialist",
+      "seed": 134,
+      "fit_device": "cpu",
+      "simulator_transitions": 29914425,
+      "measured": {
+        "positions": 131072,
+        "deals": 32768,
+        "counterfactuals": 768512,
+        "maximum_alternatives_per_root": 6,
+        "environment_actions": 29914425
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "spec-refit.json",
+      "receipt_sha256": "c288531da1a9e087505812ac856a3481de036910e3fb7e2a527cc270c980da5e",
+      "family": "specialist",
+      "seed": 133,
+      "fit_device": "cpu",
+      "simulator_transitions": 7481402,
+      "measured": {
+        "positions": 32768,
+        "deals": 8192,
+        "counterfactuals": 192094,
+        "maximum_alternatives_per_root": 6,
+        "environment_actions": 7481402
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "protocol1.json",
+      "receipt_sha256": "b9a61ecab1f68415f479c4375a9630b860265fcd4ea3dafbfe7199b4c8e7dfa8",
+      "family": "protocol",
+      "seed": 1701,
+      "fit_device": "cpu",
+      "simulator_transitions": 625207,
+      "measured": {
+        "population": 96,
+        "deals": 80,
+        "confirm_deals": 320,
+        "team_games": 9360,
+        "environment_actions": 625207
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "pv8k.json",
+      "receipt_sha256": "cc25d3edba5bea6ada820d0968fae7b386ecc64040176e14f24f36032efd8429",
+      "family": "protocol-value",
+      "seed": 953,
+      "fit_device": "cpu",
+      "simulator_transitions": 3631071,
+      "measured": {
+        "deals": 8192,
+        "roots_per_deal": 4,
+        "alternatives": 6,
+        "informative_roots": 20924,
+        "training_rows": 82902,
+        "holdout_rows": 9186,
+        "environment_actions": 3631071
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "pv32k.json",
+      "receipt_sha256": "c09e3deb2e0e2f051a0ed92e1ad98865b411e8bf13486783cc93505aff8e8f58",
+      "family": "protocol-value",
+      "seed": 954,
+      "fit_device": "cpu",
+      "simulator_transitions": 15199369,
+      "measured": {
+        "deals": 32768,
+        "roots_per_deal": 4,
+        "alternatives": 8,
+        "informative_roots": 83645,
+        "training_rows": 348019,
+        "holdout_rows": 38695,
+        "environment_actions": 15199369
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "pv-next.json",
+      "receipt_sha256": "4086b6643b39a62c9d5d65382a5e2564cdffe720e42d8b1392817dfd705edf7a",
+      "family": "protocol-value",
+      "seed": 955,
+      "fit_device": "cpu",
+      "simulator_transitions": 7513860,
+      "measured": {
+        "deals": 16384,
+        "roots_per_deal": 4,
+        "alternatives": 8,
+        "informative_roots": 41871,
+        "training_rows": 166928,
+        "holdout_rows": 18263,
+        "environment_actions": 7513860
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "pv131k.json",
+      "receipt_sha256": "5860476389c17e00d9971f38d4ebb595e99a3facbece6d6b614f21146169990a",
+      "family": "protocol-value",
+      "seed": 956,
+      "fit_device": "cpu",
+      "simulator_transitions": 60671362,
+      "measured": {
+        "deals": 131072,
+        "roots_per_deal": 4,
+        "alternatives": 8,
+        "informative_roots": 333831,
+        "training_rows": 1389919,
+        "holdout_rows": 154547,
+        "environment_actions": 60671362
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "cem1/training.json",
+      "receipt_sha256": "468189f1992486d113b36b8baf370653a8189a94b671a582aa05de7783a8caf8",
+      "family": "cem",
+      "seed": 820,
+      "fit_device": "cpu",
+      "simulator_transitions": 366503,
+      "measured": {
+        "population": 16,
+        "generations": 12,
+        "deals_per_generation": 64,
+        "confirmation_deals_per_generation": 96,
+        "team_games": 15744,
+        "environment_actions": 1039725,
+        "shared_simulator_transitions": 366503
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "qdata/collection.json",
+      "receipt_sha256": "6a20066b63564bac7aff216e0df790af056be1612755df6b67c9e5219d505466",
+      "family": "qdata",
+      "seed": 906,
+      "fit_device": "cpu",
+      "simulator_transitions": 8841952,
+      "measured": {
+        "deals": 32768,
+        "positions": 131072,
+        "examples": 262122,
+        "environment_actions": 8841952
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "beliefdata/data.json",
+      "receipt_sha256": "57a8553a4b1d94400a0cc28ce828bfc87875fb569552da84bc473efd7a9292de",
+      "family": "beliefdata",
+      "seed": 351,
+      "fit_device": "cpu",
+      "simulator_transitions": 185076,
+      "measured": {
+        "splits": {
+          "train": {
+            "deals": 2048,
+            "turns": 134667,
+            "slots": 673335
+          },
+          "validation": {
+            "deals": 256,
+            "turns": 16854,
+            "slots": 84270
+          },
+          "test": {
+            "deals": 512,
+            "turns": 33555,
+            "slots": 167775
+          }
+        }
+      },
+      "phase": "main"
+    },
+    {
+      "receipt": "distill61/training.json",
+      "receipt_sha256": "712f2a6299691cf17e34151da6018ffe915a9f884d3f75b5a4f66f68c26fe3cd",
+      "family": "distill",
+      "seed": 61,
+      "fit_device": "cuda",
+      "simulator_transitions": 100352,
+      "measured": {
+        "steps": 98304,
+        "holdout_steps": 2048,
+        "training_disagreements": 20273,
+        "epochs": 8,
+        "updates": 8776
+      },
+      "gpu_optimizer_updates": 8776,
+      "phase": "main"
+    },
+    {
+      "receipt": "distill62/training.json",
+      "receipt_sha256": "dfb4f886096cda08efb3106b8ca2da8a578d52ee483082b23e37d77d9e1fb9b7",
+      "family": "distill",
+      "seed": 62,
+      "fit_device": "cuda",
+      "simulator_transitions": 200704,
+      "measured": {
+        "steps": 196608,
+        "holdout_steps": 4096,
+        "training_disagreements": 42912,
+        "epochs": 8,
+        "updates": 17824
+      },
+      "gpu_optimizer_updates": 17824,
+      "phase": "main"
+    },
+    {
+      "receipt": "rl83/training.json",
+      "receipt_sha256": "2989edcb7a1bb2eff32a515661b0ba24d155f67ae3b9d43c7d95f3c791c72847",
+      "family": "rl",
+      "seed": 83,
+      "fit_device": "cuda",
+      "simulator_transitions": 839968,
+      "measured": {
+        "deals": 4096,
+        "training_roots": 8192,
+        "alternative_rollouts": 16384,
+        "environment_actions": 839968,
+        "positive_rollouts": 2221,
+        "tied_rollouts": 10177,
+        "negative_rollouts": 3986,
+        "optimizer_updates": 1536
+      },
+      "gpu_optimizer_updates": 1536,
+      "phase": "main"
+    },
+    {
+      "receipt": "rl84/training.json",
+      "receipt_sha256": "47c5eb0b6b3ec7af6cfe9f83088f1dd3f1447548640b5739e2305fd0b828d0aa",
+      "family": "rl",
+      "seed": 84,
+      "fit_device": "cuda",
+      "simulator_transitions": 837258,
+      "measured": {
+        "deals": 4096,
+        "training_roots": 8192,
+        "alternative_rollouts": 16384,
+        "environment_actions": 837258,
+        "positive_rollouts": 2242,
+        "tied_rollouts": 10286,
+        "negative_rollouts": 3856,
+        "optimizer_updates": 1536
+      },
+      "gpu_optimizer_updates": 1536,
+      "phase": "main"
+    },
+    {
+      "receipt": "qnet-17/training.json",
+      "receipt_sha256": "846081733052f6b65a6b40f360be851bbd9ab4c70f3678c0cfcff9d62567fbe4",
+      "family": "qnet",
+      "seed": 17,
+      "fit_device": "cuda",
+      "simulator_transitions": 0,
+      "measured": {
+        "epochs": 40,
+        "selected_epoch": 24,
+        "examples": 262122,
+        "train_examples": 235965,
+        "validation_examples": 26157,
+        "collection": "qdata"
+      },
+      "gpu_optimizer_updates": 18440,
+      "phase": "main"
+    },
+    {
+      "receipt": "qnet-28/training.json",
+      "receipt_sha256": "ea29eaf95f03df685667e5d22da0ca114e4c98b36e98e118837689dfc9bb74cd",
+      "family": "qnet",
+      "seed": 28,
+      "fit_device": "cuda",
+      "simulator_transitions": 0,
+      "measured": {
+        "epochs": 40,
+        "selected_epoch": 15,
+        "examples": 262122,
+        "train_examples": 235965,
+        "validation_examples": 26157,
+        "collection": "qdata"
+      },
+      "gpu_optimizer_updates": 18440,
+      "phase": "main"
+    },
+    {
+      "receipt": "qnet-39/training.json",
+      "receipt_sha256": "fa2fead112a702da090a4c0dfb14faefc3db7fdb4029dcf57d7c829539523103",
+      "family": "qnet",
+      "seed": 39,
+      "fit_device": "cuda",
+      "simulator_transitions": 0,
+      "measured": {
+        "epochs": 40,
+        "selected_epoch": 20,
+        "examples": 262122,
+        "train_examples": 235965,
+        "validation_examples": 26157,
+        "collection": "qdata"
+      },
+      "gpu_optimizer_updates": 18440,
+      "phase": "main"
+    },
+    {
+      "receipt": "belief11/training.json",
+      "receipt_sha256": "d520201e47c4cc63fd21e3627dffb5ea4d44d70b930e00e27260b6b8c2c697c8",
+      "family": "belief",
+      "seed": 11,
+      "fit_device": "cuda",
+      "simulator_transitions": 0,
+      "measured": {
+        "epochs": 6,
+        "selected_epoch": 6,
+        "batch_size": 512,
+        "dataset_sha256": "57a8553a4b1d94400a0cc28ce828bfc87875fb569552da84bc473efd7a9292de"
+      },
+      "gpu_optimizer_updates": 8448,
+      "phase": "main"
+    },
+    {
+      "receipt": "belief23/training.json",
+      "receipt_sha256": "5f6dee4eddcdb361f1f8d17767c8ff2c5a11912e96ef019cd1ad8670f063f120",
+      "family": "belief",
+      "seed": 23,
+      "fit_device": "cuda",
+      "simulator_transitions": 0,
+      "measured": {
+        "epochs": 6,
+        "selected_epoch": 6,
+        "batch_size": 512,
+        "dataset_sha256": "57a8553a4b1d94400a0cc28ce828bfc87875fb569552da84bc473efd7a9292de"
+      },
+      "gpu_optimizer_updates": 8448,
+      "phase": "main"
+    },
+    {
+      "receipt": "belief37/training.json",
+      "receipt_sha256": "0b9678589eed4b9ce8e2e1aa83c7c7f6f994a1ef0d460f1dd42cb7a78f57b4f2",
+      "family": "belief",
+      "seed": 37,
+      "fit_device": "cuda",
+      "simulator_transitions": 0,
+      "measured": {
+        "epochs": 6,
+        "selected_epoch": 6,
+        "batch_size": 512,
+        "dataset_sha256": "57a8553a4b1d94400a0cc28ce828bfc87875fb569552da84bc473efd7a9292de"
+      },
+      "gpu_optimizer_updates": 8448,
+      "phase": "main"
+    },
+    {
+      "receipt": "overnight/pilot-11/training.json",
+      "receipt_sha256": "121fa51c9c409130eb859a7a76b1c76a84ccd73dffb2f4f274a5238bce0a9203",
+      "family": "rnn",
+      "seed": 11,
+      "fit_device": "cpu",
+      "simulator_transitions": 8192,
+      "measured": {
+        "environment_steps": 8192,
+        "completed_games": 123,
+        "epochs_per_batch": 4,
+        "optimizer_updates": 124
+      },
+      "phase": "pilot"
+    },
+    {
+      "receipt": "overnight/apprentice-23/training.json",
+      "receipt_sha256": "2d42b15035f8ba51c11901e216e8073018b7ff2c04d97bd76b691d5c19dc00a1",
+      "family": "rnn",
+      "seed": 23,
+      "fit_device": "cpu",
+      "simulator_transitions": 131072,
+      "measured": {
+        "environment_steps": 131072,
+        "completed_games": 1972,
+        "epochs_per_batch": 4,
+        "optimizer_updates": 1976
+      },
+      "phase": "pilot"
+    },
+    {
+      "receipt": "overnight/ranker-4096.json",
+      "receipt_sha256": "14b2d05fe61a20afc026e1b9955c2f96486e03d0fbf71024eaa1a547a9bd60e4",
+      "family": "ranker",
+      "seed": 71,
+      "fit_device": "cpu",
+      "simulator_transitions": 163874,
+      "measured": {
+        "positions": 4096,
+        "deals": 1024,
+        "alternative_rollouts": 3948,
+        "environment_actions": 163874
+      },
+      "phase": "pilot"
+    },
+    {
+      "receipt": "protocol-pilot-v1.json",
+      "receipt_sha256": "91a9f00bbd4d6c1698bd81814c0d9739befbdd9df1a145a03a32d174de5cedb9",
+      "family": "protocol",
+      "seed": 812,
+      "fit_device": "cpu",
+      "simulator_transitions": 24555,
+      "measured": {
+        "population": 12,
+        "deals": 16,
+        "confirm_deals": 32,
+        "team_games": 368,
+        "environment_actions": 24555
+      },
+      "phase": "pilot"
+    },
+    {
+      "receipt": "distill-smoke-1532/training.json",
+      "receipt_sha256": "87ff9960ede395c32745132e8812b07032aa01af97cea8111d7ea10bc6583f23",
+      "family": "distill",
+      "seed": 1532,
+      "fit_device": "cpu",
+      "simulator_transitions": 4480,
+      "measured": {
+        "steps": 4096,
+        "holdout_steps": 384,
+        "training_disagreements": 261,
+        "epochs": 8,
+        "updates": 304
+      },
+      "phase": "pilot"
+    },
+    {
+      "receipt": "belief-smoke-917/data.json",
+      "receipt_sha256": "92b535a897be29fe5bce8a23b6afd6b7a1aa99b7c1dc7514250b638d18646370",
+      "family": "beliefdata",
+      "seed": 917,
+      "fit_device": "cpu",
+      "simulator_transitions": 1316,
+      "measured": {
+        "splits": {
+          "train": {
+            "deals": 12,
+            "turns": 785,
+            "slots": 3925
+          },
+          "validation": {
+            "deals": 4,
+            "turns": 265,
+            "slots": 1325
+          },
+          "test": {
+            "deals": 4,
+            "turns": 266,
+            "slots": 1330
+          }
+        }
+      },
+      "phase": "pilot"
+    },
+    {
+      "receipt": "belief-fit-917/training.json",
+      "receipt_sha256": "3f2fad76c05b77e5717fe4e5e31bd7f7802f2a8194f80fb45c96a42cf0a0de4e",
+      "family": "belief",
+      "seed": 31,
+      "fit_device": "cpu",
+      "simulator_transitions": 0,
+      "measured": {
+        "epochs": 3,
+        "selected_epoch": 3,
+        "batch_size": 128,
+        "dataset_sha256": "92b535a897be29fe5bce8a23b6afd6b7a1aa99b7c1dc7514250b638d18646370"
+      },
+      "phase": "pilot"
+    }
+  ]
+}

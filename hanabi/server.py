@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from copy import deepcopy
 import json
 import re
@@ -9,7 +10,9 @@ import secrets
 import sqlite3
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -47,18 +50,55 @@ class Session:
     deal_id: str
     touched: float
     recording: bool = False
+    describe_slots: Callable[[dict], dict] | None = None
 
     def public(self):
-        return {"game": dict(self.game.view(0), id=self.deal_id, recording=self.recording)}
+        view = dict(self.game.view(0), id=self.deal_id, recording=self.recording)
+        if self.describe_slots is not None:
+            view["slot_guide"] = self.describe_slots(view)
+        return {"game": view}
 
 
 class LocalTable(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, port=8765, *, public_url=None, teammate="lantern", record_db=None, revision="local"):
+    def __init__(self, port=8765, *, public_url=None, teammate="lantern", record_db=None, revision="local", model=None):
         if teammate not in TEAMMATES:
             raise ValueError("Unknown teammate")
         self.teammate = teammate
+        self.teammate_display = TEAMMATES[teammate]
+        self.choose_move = lambda view: choose(view, teammate)
+        self.describe_slots = None
+        if model is not None:
+            from .overnight_eval import _load, parse_candidate
+            kind, sep, path = model.partition("=")
+            if not sep or kind not in (
+                "ranker", "distill", "advantage", "team", "late", "action", "search", "discard",
+                "endgame", "specialist", "specialist-mixed", "protocol", "protocolvalue", "belief",
+            ):
+                raise ValueError("Use a trained stateless model in the form KIND=CHECKPOINT")
+            spec = parse_candidate(f"{kind}:player={path}")
+            player = _load([spec])["player"][1]
+            self.choose_move = player.choose
+            digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+            self.teammate = f"{kind}-{digest}"
+            self.teammate_display = ("Trained partner", "This model learned in simulated two-player games. "
+                                    "A rank clue touching your oldest untouched card can ask you to save it. "
+                                    "Other clues can point to the newest matching card as a play.")
+            if kind == "specialist-mixed":
+                self.teammate_display = ("Trained partner", "This partner watches how you give and act on clues. "
+                                         "It can use Group play and save signals or look for a clue that "
+                                         "makes a playable card clear from its color and rank possibilities.")
+            if kind in ("protocol", "protocolvalue"):
+                from .slot_guide import slot_guide
+                code = player.code if kind == "protocol" else player.base.code
+                self.describe_slots = partial(slot_guide, code=code)
+                rules = ("Each clue also names cards by their position, even when it matches none. "
+                         "Preview a clue to see the instruction. Send a play signal only if the named "
+                         "cards can play in order. Track those same cards as the hand shifts.")
+                if code.discard_signal:
+                    rules += " Some discards also signal a play. Select a card to preview its discard."
+                self.teammate_display = ("Slot partner", rules)
         self.origin = None
         self.cookie_path = "/"
         self.cookie_name = COOKIE
@@ -148,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
             name, mime = ASSETS[self.path]
             content = (STATIC / name).read_bytes()
             if self.path == "/":
-                teammate, rules = TEAMMATES[self.server.teammate]
+                teammate, rules = self.server.teammate_display
                 content = content.replace(b"{{teammate}}", teammate.encode()).replace(
                     b"{{teammate_rules}}", rules.encode()).replace(
                     b"{{recording_hidden}}", b"hidden" if self.server.recordings is None else b"")
@@ -210,7 +250,7 @@ class Handler(BaseHTTPRequestHandler):
             game = Game(empty_clues=True)
             if replaced is not None:
                 store.mark_replaced(replaced)
-        session = Session(game, deal_id, now, recording=record)
+        session = Session(game, deal_id, now, recording=record, describe_slots=self.server.describe_slots)
         cookie = secrets.token_urlsafe(32)
         if previous is not None:
             del self.server.sessions[self._key()]
@@ -233,7 +273,7 @@ class Handler(BaseHTTPRequestHandler):
             return {"error": str(error)}, 422
         moves = [(0, data["action"])]
         if not game.over:
-            bot_move = choose(game.view(1), self.server.teammate)
+            bot_move = self.server.choose_move(game.view(1))
             game.apply(bot_move)
             moves.append((1, bot_move))
         if session.recording:
@@ -250,7 +290,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--public-url", help="canonical HTTPS table URL when behind a prefix-stripping proxy")
-    p.add_argument("--teammate", choices=TEAMMATES, default="lantern")
+    partner = p.add_mutually_exclusive_group()
+    partner.add_argument("--teammate", choices=TEAMMATES, default="lantern")
+    partner.add_argument("--model", help="play a frozen local model, e.g. protocol=code.json or protocolvalue=player.json")
     p.add_argument("--record-db", type=Path, help="private local replay database for browser-selected deals")
     p.add_argument("--revision", default="local", help="application revision to include in recorded deals")
     args = p.parse_args()
@@ -258,12 +300,12 @@ def main():
         p.error("Port must be between 1 and 65535")
     try:
         table = LocalTable(args.port, public_url=args.public_url, teammate=args.teammate,
-                           record_db=args.record_db, revision=args.revision)
-    except ValueError as error:
+                           record_db=args.record_db, revision=args.revision, model=args.model)
+    except (ValueError, OSError, ImportError, argparse.ArgumentTypeError) as error:
         p.error(str(error))
     with table as server:
         url = args.public_url or f"http://127.0.0.1:{server.server_port}/"
-        print(f"{TEAMMATES[args.teammate][0]} • Hanabi at {url} (Ctrl-C to stop)", flush=True)
+        print(f"{server.teammate_display[0]} • Hanabi at {url} (Ctrl-C to stop)", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
