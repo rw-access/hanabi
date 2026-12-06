@@ -2,6 +2,8 @@ const COLORS = ["red", "yellow", "green", "blue", "white"];
 const RANKS = [1, 2, 3, 4, 5];
 const COPIES = [3, 2, 2, 2, 1];
 const COUNTS = COLORS.flatMap(() => COPIES);
+const HAND_SIZE = 5;
+const DECK_SIZE = COUNTS.reduce((total, count) => total + count, 0);
 const MAX_CLUES = 8;
 
 const cardId = ({ color, rank }) => COLORS.indexOf(color) * RANKS.length + rank - 1;
@@ -29,7 +31,7 @@ function slot(card) {
 
 export function createGame(drawOrder = shuffledDeal(), { emptyClues = true } = {}) {
   const counts = COUNTS.slice();
-  if (drawOrder.length !== 50) throw new Error("Expected a 50-card draw order.");
+  if (drawOrder.length !== DECK_SIZE) throw new Error("Expected a 50-card draw order.");
   const deck = Array.from(drawOrder, (card) => {
     if (!COLORS.includes(card?.color) || !RANKS.includes(card.rank) || --counts[cardId(card)] < 0) {
       throw new Error("Invalid card in draw order.");
@@ -37,7 +39,7 @@ export function createGame(drawOrder = shuffledDeal(), { emptyClues = true } = {
     return { color: card.color, rank: card.rank };
   }).reverse();
   const hands = [[], []];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < HAND_SIZE; i++) {
     for (const hand of hands) hand.push(slot(deck.pop()));
   }
   return {
@@ -70,6 +72,16 @@ export function legalMoves(game) {
 
 function score(game) {
   return game.end === "fuse" ? 0 : Object.values(game.fireworks).reduce((sum, rank) => sum + rank, 0);
+}
+
+function canFinish(game) {
+  if (game.end) return false;
+  const discarded = COUNTS.map(() => 0);
+  for (const card of game.discard) discarded[cardId(card)]++;
+  return COLORS.every((color) => {
+    const height = game.fireworks[color];
+    return height === RANKS.length || discarded[cardId({ color, rank: height + 1 })] === COPIES[height];
+  });
 }
 
 function knowledge({ colors, ranks }) {
@@ -201,6 +213,43 @@ export function applyMove(game, action) {
   game.history.push(event);
 }
 
+function recoverDrawOrder(game) {
+  // A card's private identifier is its index in the original draw order.
+  // The first ten draws alternate seats. Later draws follow removals.
+  const held = [0, 1].map((seat) => Array.from({ length: HAND_SIZE }, (_, i) => 2 * i + seat));
+  const cards = Array(DECK_SIZE);
+  let drawn = 2 * HAND_SIZE;
+  for (const event of game.history) {
+    if (event.type === "hint") continue;
+    const hand = held[event.player];
+    const [removed] = hand.splice(event.index, 1);
+    cards[removed] = event.card;
+    const endedWithoutDraw = event.turn === game.turn && (game.end === "fuse" || game.end === "perfect");
+    if (drawn < DECK_SIZE && !endedWithoutDraw) hand.push(drawn++);
+  }
+  game.hands.forEach((hand, seat) => {
+    if (held[seat].length !== hand.length) throw new Error("Could not reconstruct the saved hand.");
+    hand.forEach(({ card }, index) => { cards[held[seat][index]] = card; });
+  });
+  game.deck.forEach((card, index) => { cards[DECK_SIZE - 1 - index] = card; });
+  return cards;
+}
+
+function replayView(game, turn, reveal = false) {
+  if (!Number.isInteger(turn) || turn < 0 || turn > game.turn || typeof reveal !== "boolean") {
+    throw new Error("Choose a valid turn to review.");
+  }
+  if (reveal && !game.end) throw new Error("Finish the deal before revealing your cards.");
+  const historical = createGame(recoverDrawOrder(game), { emptyClues: game.emptyClues });
+  for (const { type, index, kind, value } of game.history.slice(0, turn)) {
+    applyMove(historical, type === "hint" ? { type, kind, value } : { type, index });
+  }
+  if (turn === game.turn && game.end === "blocked") historical.end = "blocked";
+  const view = { ...viewGame(historical, 0), legal: [] };
+  if (reveal) view.revealed_hand = historical.hands[0].map(({ card }) => ({ ...card }));
+  return view;
+}
+
 function openSaveDatabase() {
   return new Promise((resolve, reject) => {
     const open = globalThis.indexedDB.open("hanabi-solo", 1);
@@ -211,6 +260,10 @@ function openSaveDatabase() {
     };
     open.onerror = () => reject(open.error);
   });
+}
+
+function samePosition(a, b) {
+  return a?.id === b.id && a.game.turn === b.game.turn && a.game.end === b.game.end;
 }
 
 function createSaveStore() {
@@ -231,7 +284,7 @@ function createSaveStore() {
         if (!next) {
           result = saved;
         } else {
-          result = !previous || (saved?.id === previous.id && saved.game?.turn === previous.game.turn);
+          result = !previous || samePosition(saved, previous);
           if (result) deals.put(next, "latest");
         }
       };
@@ -249,11 +302,23 @@ function saveRecord({ id, mode, game, carry }) {
 
 export function createSoloSession(createPartner, save = null) {
   let current = null;
-  const snapshot = () => current && ({
-    ...viewGame(current.game, 0), id: current.id, recording: false, mode: current.mode, saved: current.saved,
+  const snapshot = (view) => current && ({
+    ...(view ?? { ...viewGame(current.game, 0), can_finish: canFinish(current.game) }),
+    id: current.id, recording: false, mode: current.mode, saved: current.saved,
   });
+  const commit = async (next) => {
+    if (next.saved && !await save.write(saveRecord(next), current)) {
+      throw new Error("This deal changed in another tab. Resume the latest game.");
+    }
+    current = next;
+    return snapshot();
+  };
   return async (method, body = {}) => {
     if (method === "view") return snapshot();
+    if (method === "replay") {
+      if (!current || body?.id !== current.id) throw new Error("This deal is no longer available.");
+      return snapshot(replayView(current.game, body.turn, body.reveal));
+    }
     if (method === "resume") {
       if (!save || current?.saved === false) return snapshot();
       let stored;
@@ -264,7 +329,7 @@ export function createSoloSession(createPartner, save = null) {
       }
       if (stored?.version !== SAVE_VERSION) {
         current = null;
-      } else if (current?.id !== stored.id || current.game.turn !== stored.game.turn) {
+      } else if (!samePosition(current, stored)) {
         current = { ...stored, saved: true, partner: null };
       }
       return snapshot();
@@ -287,11 +352,15 @@ export function createSoloSession(createPartner, save = null) {
       current = next;
       return snapshot();
     }
-    if (method !== "move") throw new Error("Unknown solo request.");
-    if (!current || body.id !== current.id || body.turn !== current.game.turn) {
+    if (method !== "move" && method !== "finish") throw new Error("Unknown solo request.");
+    if (!current || body?.id !== current.id || body.turn !== current.game.turn) {
       throw new Error("This position has changed. Refresh the table.");
     }
     if (current.game.end || current.game.current !== 0) throw new Error("It is not your turn.");
+    if (method === "finish") {
+      if (!canFinish(current.game)) throw new Error("There are still reachable points.");
+      return commit({ ...current, game: { ...current.game, end: "blocked" } });
+    }
 
     const next = { ...current, game: structuredClone(current.game) };
     applyMove(next.game, body.action);
@@ -302,15 +371,11 @@ export function createSoloSession(createPartner, save = null) {
         applyMove(next.game, await next.partner.choose(viewGame(next.game, 1)));
         next.carry = next.partner.getState();
       }
-      if (next.saved && !await save.write(saveRecord(next), current)) {
-        throw new Error("This deal changed in another tab. Resume the latest game.");
-      }
+      return await commit(next);
     } catch (error) {
       current.partner?.restoreState(current.carry);
       throw error;
     }
-    current = next;
-    return snapshot();
   };
 }
 

@@ -60,6 +60,45 @@ class RoomTests(unittest.TestCase):
             other = (GUEST, HOST)[seat]
             self.assertNotEqual(alternate.view(other)["game"]["partner"], room.view(other)["game"]["partner"])
 
+    def test_replay_uses_the_callers_historical_view_and_only_reveals_after_end(self):
+        room = self.create()
+        room.join(GUEST)
+        people = (HOST, GUEST)
+        initial = [room.view(token)["game"] for token in people]
+        deal = initial[0]["id"]
+        first = f"id={deal}&turn=0&reveal=0"
+        reveal = f"id={deal}&turn=0&reveal=1"
+        self.rejected(403, room.replay, STRANGER, first)
+        self.rejected(409, room.replay, HOST, reveal)
+        self.rejected(409, room.replay, HOST, "id=old-deal&turn=0&reveal=0")
+        self.rejected(409, room.replay, HOST, f"id={deal}&turn=1&reveal=0")
+        self.rejected(400, room.replay, HOST, f"{first}&reveal=1")
+        self.rejected(400, room.replay, HOST, f"id={deal}&turn=-1&reveal=0")
+        self.rejected(400, room.replay, HOST, f"id={deal}&turn=0&reveal=2")
+
+        room.act(HOST, deal, 0, {"type": "hint", "kind": "rank", "value": 2})
+        at_one = [room.view(token)["game"] for token in people]
+        room.act(GUEST, deal, 1, {"type": "discard", "index": 0})
+        stored = room.dump()
+        room = Room.restore(stored)
+        for seat, token in enumerate(people):
+            self.assertEqual(room.replay(token, first), {"game": {**initial[seat], "legal": []}})
+            self.assertEqual(room.replay(token, f"id={deal}&turn=1&reveal=0"),
+                             {"game": {**at_one[seat], "legal": []}})
+        self.assertEqual(room.dump(), stored)
+
+        current = room.view(HOST)["game"]
+        while not current["over"]:
+            room.act(people[current["current"]], deal, current["turn"], {"type": "play", "index": 0})
+            current = room.view(HOST)["game"]
+        finished = room.dump()
+        for seat, token in enumerate(people):
+            expected = [{key: card[key] for key in ("color", "rank")}
+                        for card in initial[1 - seat]["partner"]]
+            plain = room.replay(token, first)["game"]
+            self.assertEqual(room.replay(token, reveal), {"game": {**plain, "revealed_hand": expected}})
+        self.assertEqual(room.dump(), finished)
+
     def test_moves_validate_before_mutation_and_stale_retry_applies_only_once(self):
         room = self.create()
         room.join(GUEST)

@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from copy import deepcopy
 from hashlib import sha256
+import re
 import secrets
+from urllib.parse import parse_qs
 
 from .bots import choose
 from .game import Game, IllegalMove
@@ -19,6 +21,37 @@ def _token_hash(token):
     if not isinstance(token, str) or not 16 <= len(token) <= 256 or not token.isascii():
         raise RoomError(403, "A valid seat credential is required.")
     return sha256(token.encode("ascii")).hexdigest()
+
+
+def replay_frame(current, draw_order, actions, seat, deal_id, query):
+    """Rebuild one read-only frame from the current deal's private record."""
+    try:
+        if len(query) > 512:
+            raise ValueError
+        params = parse_qs(query, strict_parsing=True, max_num_fields=3, keep_blank_values=True)
+        if set(params) != {"id", "turn", "reveal"}:
+            raise ValueError
+        requested_id, = params["id"]
+        turn, = params["turn"]
+        reveal, = params["reveal"]
+        if not (re.fullmatch(r"[A-Za-z0-9_-]{1,128}", requested_id)
+                and re.fullmatch(r"0|[1-9][0-9]{0,4}", turn) and reveal in ("0", "1")):
+            raise ValueError
+    except ValueError:
+        raise RoomError(400, "Invalid replay request.") from None
+    turn = int(turn)
+    if requested_id != deal_id or turn > current.turn:
+        raise RoomError(409, "This replay position is no longer available.")
+    if reveal == "1" and not current.over:
+        raise RoomError(409, "You can reveal your cards after the deal ends.")
+
+    game = Game.from_draw_order(draw_order, empty_clues=current.empty_clues)
+    for action in actions[:turn]:
+        game.apply(action)
+    frame = dict(game.view(seat), id=deal_id, legal=[], recording=False)
+    if reveal == "1":
+        frame["revealed_hand"] = game.training_hand(seat)
+    return frame
 
 
 class Room:
@@ -102,6 +135,16 @@ class Room:
 
     def view(self, token):
         return self._public(self._authenticated_seat(token))
+
+    def replay(self, token, query):
+        seat = self._authenticated_seat(token)
+        if self._waiting:
+            raise RoomError(409, "Waiting for your teammate to join.")
+        frame = replay_frame(self._game, self._record["draw_order"], self._record["actions"],
+                             seat, self._record["deal_id"], query)
+        if "play_style" in self._record:
+            frame["play_style"] = self._record["play_style"]
+        return {"game": frame}
 
     def act(self, token, deal_id, turn, action):
         seat = self._authenticated_seat(token)

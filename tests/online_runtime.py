@@ -85,6 +85,15 @@ class OnlineRuntimeTests(unittest.TestCase):
 
         views = read_both()
         deal_id = views[0]["game"]["id"]
+
+        def replay(turn, reveal=0, replay_id=deal_id):
+            return f"{path}/replay?id={replay_id}&turn={turn}&reveal={reveal}"
+
+        self.status(403, replay(0))
+        self.status(409, replay(0, reveal=1), None, host)
+        self.status(409, replay(1), None, host)
+        self.status(409, replay(0, replay_id="stale-deal"), None, host)
+        self.status(400, replay(-1), None, host)
         draw_order = []
         for pair in zip(views[1]["game"]["partner"], views[0]["game"]["partner"]):
             draw_order.extend(map(face, pair))
@@ -110,6 +119,10 @@ class OnlineRuntimeTests(unittest.TestCase):
                 if self.pause_for_restart:
                     input("Restart the local Worker using the same storage, then press Enter. ")
                 self.assertEqual(read_both(), views)
+                for seat, player in enumerate(players):
+                    replayed, set_cookie = self.status(200, replay(0), None, player)
+                    self.assertIsNone(set_cookie)
+                    self.assertEqual(replayed, {"game": {**positions[0][seat]["game"], "legal": []}})
             actions.append(action)
             positions.append(views)
             if views[actor]["game"]["remaining"] < old_remaining:
@@ -129,6 +142,12 @@ class OnlineRuntimeTests(unittest.TestCase):
                 self.assertEqual(snapshot, {"code": code, "mode": "online", "seat": seat,
                                             "status": "finished" if game.over else "playing",
                                             "game": dict(game.view(seat), id=deal_id, recording=False)})
+                if turn in (0, 1, len(actions)):
+                    replayed, set_cookie = self.status(200, replay(turn, reveal=1), None, players[seat])
+                    self.assertIsNone(set_cookie)
+                    self.assertEqual(replayed, {"game": {**snapshot["game"], "legal": [],
+                                                        "revealed_hand": game.training_hand(seat)}})
+        self.assertEqual(read_both(), positions[-1])
         self.status(409, path + "/move", {"id": deal_id, "turn": game.turn, "action": actions[0]}, host)
 
     def test_solo_trained_partner(self):

@@ -32,7 +32,6 @@ async function checkClueBacks(page, pressed) {
   assert.equal(await partner.locator(".card-back").count(), pressed ? 5 : 0);
   assert.equal(await partner.locator(".card-corner").count(), pressed ? 0 : 5);
   assert.equal(await page.locator("#hand .card-back").count(), 5);
-  assert.equal(await page.locator("#partner-clue-view").getAttribute("aria-pressed"), String(pressed));
   if (pressed) {
     assert.equal(await partner.locator(".card[data-color], .card-last-copy, .card-unusable").count(), 0);
     assert.equal(await page.locator("#clue-choices button").count(), 0);
@@ -93,6 +92,16 @@ async function main() {
     assert.equal(await guest.locator("#clue-given").isVisible(), true);
     assert.equal(await guest.locator("#clue-received").isVisible(), true);
 
+    await button(guest, "Review").click();
+    await button(guest, "Previous clue").click();
+    await guest.waitForFunction(() => document.getElementById("replay-position").textContent === "Turn 1 of 2");
+    assert.match(await text(guest, "#replay-event"), /^Teammate clued /);
+    assert.ok(await guest.locator("#replay-hand .clue-match").count() > 0);
+    assert.equal(await guest.locator("#replay-hand .card-back").count(), 5);
+    assert.equal(await guest.locator("#replay-reveal").isVisible(), false);
+    await button(guest, "Back to table").click();
+    assert.equal((await state(guest, code)).game.turn, 2);
+
     const guestCard = guest.locator("#partner .card").first();
     await guestCard.scrollIntoViewIfNeeded();
     const area = await guestCard.boundingBox();
@@ -138,7 +147,7 @@ async function main() {
     await observer.mouse.up();
     await checkClueBacks(observer, false);
 
-    await observer.locator("#partner-clue-view").focus();
+    await observer.locator("#partner").focus();
     await observer.keyboard.down("Space");
     await checkClueBacks(observer, true);
     await observer.keyboard.up("Space");
@@ -165,6 +174,14 @@ async function main() {
     await button(observer, "Resume solo").click();
     await observer.locator("#table").waitFor();
     assert.deepEqual(await history.allTextContents(), partialDeal);
+    assert.equal(await text(observer, "#teammate-name"), "Computer");
+    await button(observer, "Review").click();
+    await button(observer, "Previous clue").click();
+    await observer.waitForFunction(() => document.getElementById("replay-position").textContent === "Turn 1 of 2");
+    assert.match(await text(observer, "#replay-event"), /^You clued /);
+    assert.ok(await observer.locator("#replay-partner .clue-match").count() > 0);
+    assert.equal(await observer.locator("#replay-reveal").isVisible(), false);
+    await button(observer, "Back to table").click();
     while (!(await observer.locator("#outcome").isVisible())) {
       const turn = await history.count();
       assert.ok(turn < 90, "Solo deal exceeded the turn bound");
@@ -173,6 +190,31 @@ async function main() {
       await observer.waitForFunction((previous) =>
         document.querySelectorAll("#history li").length > previous &&
         !document.getElementById("restart").disabled, turn);
+    }
+    const finalMoves = await history.count();
+    await button(observer, "Review").click();
+    await observer.locator("#replay-slider").fill("0");
+    await observer.waitForFunction(() => document.getElementById("replay-position").textContent === "Start of deal");
+    await observer.getByRole("checkbox", { name: "Show my card faces" }).check();
+    await observer.locator("#replay-hand .card-corner").first().waitFor();
+    assert.equal(await observer.locator("#replay-hand .card-corner").count(), 5);
+    await button(observer, "Next clue").click();
+    await observer.waitForFunction((turn) =>
+      document.getElementById("replay-position").textContent === `Turn 1 of ${turn}`, finalMoves);
+    assert.match(await text(observer, "#replay-event"), /^You clued /);
+    await button(observer, "Back to table").click();
+    assert.equal(await history.count(), finalMoves);
+    await observer.setViewportSize({ width: 390, height: 664 });
+    await observer.evaluate((room) => localStorage.setItem("hanabi.last-table", room), code);
+    await observer.getByRole("link", { name: "Hanabi home" }).click();
+    await button(observer, "Resume solo").waitFor();
+    for (const control of [
+      button(observer, "Resume solo"), button(observer, "New solo game"),
+      button(observer, "Create room"), button(observer, "Join room"), observer.locator("#resume-room"),
+    ]) {
+      const bounds = await control.boundingBox();
+      assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= 664,
+        "The phone welcome screen should show its controls without scrolling");
     }
     assert.equal(downloaded.some((path) => path.includes("/api/")), false);
     assert.deepEqual(errors, []);

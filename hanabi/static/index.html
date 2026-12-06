@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#101d1e">
-  <title>Hanabi · A game of shared sparks</title>
+  <title>Hanabi</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="cards.css">
@@ -27,23 +27,23 @@
       <button id="retry" class="button quiet">Refresh table</button>
     </div>
     <p id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
-    <p id="opening-table" role="status">Opening your table…</p>
+    <p id="opening-table" role="status">Loading game…</p>
 
     <section id="welcome" class="welcome felt" aria-labelledby="welcome-title" hidden>
       <div class="welcome-copy">
-        <h1 id="welcome-title">Light up<br><em>the night.</em></h1>
-        <p id="intro" class="intro">You see {{teammate}}’s cards. {{teammate}} sees yours. Trade clues to build five fireworks together.</p>
+        <h1 id="welcome-title">Play Hanabi</h1>
+        <p id="intro" class="intro">Give clues and play cards to build five stacks together.</p>
         <div id="recording-settings" {{recording_hidden}}>
           <label><input id="save-replay" type="checkbox" checked aria-describedby="recording-details"> Save replays on this server</label>
-          <p id="recording-details" class="muted">Save the deal and both players’ moves for later analysis, including unfinished games.</p>
+          <p id="recording-details" class="muted">The server saves the deal and every move, even if you leave early.</p>
         </div>
         <div id="solo-style" hidden>
-          <label for="play-style">Solo play style</label>
+          <label for="play-style">Solo style</label>
           <select id="play-style" aria-describedby="style-details">
             <option value="casual">Casual</option>
             <option value="competitive">Competitive</option>
           </select>
-          <p id="style-details" class="muted">Casual avoids uncertain plays on the last fuse.</p>
+          <p id="style-details" class="muted">The computer plays it safe with one fuse left.</p>
         </div>
         <button type="button" id="resume-solo" class="button quiet" hidden>Resume solo</button>
         <button id="deal" class="button primary deal-button" disabled>Loading table…</button>
@@ -56,7 +56,7 @@
               <button class="button quiet" id="join-seat">Join room</button>
             </div>
           </form>
-          <a id="resume-room" class="room-link" hidden>Return to last table</a>
+          <a id="resume-room" class="room-link" hidden>Resume last room</a>
         </div>
       </div>
       <div class="cover" aria-hidden="true">
@@ -70,8 +70,8 @@
     </section>
 
     <section id="waiting-room" class="room-lobby felt" aria-labelledby="waiting-title" hidden>
-      <h1 id="waiting-title" tabindex="-1">Invite your teammate</h1>
-      <p>Share this link or room code. The deal starts when your teammate joins.</p>
+      <h1 id="waiting-title" tabindex="-1">Waiting for a player</h1>
+      <p>Send your partner the link or room code.</p>
       <div class="invite-code" id="invite-code"></div>
       <label for="invite-link">Invite link</label>
       <div class="invite-controls">
@@ -87,15 +87,20 @@
         <section class="fireworks-tray" aria-labelledby="table-title">
           <div class="tray-head">
             <h1 id="table-title" tabindex="-1">Fireworks</h1>
+            <button type="button" id="review-game" class="button quiet" hidden>Review</button>
             <div class="score"><span>Score</span><p id="stacks-score" aria-label="Team score"></p></div>
           </div>
           <div id="fireworks" class="fireworks" aria-label="Firework stacks"></div>
           <dl class="resources">
             <div><dt>Clues</dt><dd><span id="clues"></span><span class="muted"> / 8</span><span class="clue-tokens" aria-hidden="true"></span></dd></div>
             <div><dt>Fuses</dt><dd><span id="lives"></span><span class="muted"> / 3</span><span class="fuse-tokens" aria-hidden="true"></span></dd></div>
-            <div class="stock"><dt>Deck</dt><dd><span id="remaining"></span><span class="muted"> left</span></dd></div>
+            <div class="stock"><dt>Cards left</dt><dd><span id="remaining"></span></dd></div>
           </dl>
           <p id="countdown" class="countdown" hidden></p>
+          <div id="blocked-deal" class="finish-deal" hidden>
+            <p>Every unfinished stack is blocked.</p>
+            <button type="button" id="finish-deal" class="button quiet">Finish deal</button>
+          </div>
           <div id="outcome" class="outcome" hidden><h2 id="outcome-title" tabindex="-1"></h2><p id="outcome-body"></p></div>
         </section>
 
@@ -103,15 +108,15 @@
           <div class="seat-head">
             <h2 id="partner-title"><span id="teammate-name">{{teammate}}</span></h2>
             <span class="seat-note" id="partner-type">AI partner</span>
-            <button type="button" id="partner-clue-view" class="button quiet" aria-controls="partner" aria-pressed="false">Hold to see clues</button>
           </div>
-          <ol id="partner" class="hand" aria-label="{{teammate}}'s cards"></ol>
+          <ol id="partner" class="hand" tabindex="0" aria-label="{{teammate}}'s cards" aria-describedby="partner-clue-help"></ol>
+          <span id="partner-clue-help" hidden>Hold Space or Enter to hide the card faces and see only the clues.</span>
         </section>
 
         <section id="table-activity" aria-label="Recent clues and moves" hidden>
           <dl>
-            <div id="clue-given" hidden><dt>You clued</dt><dd></dd></div>
-            <div id="clue-received" hidden><dt>Partner clued</dt><dd></dd></div>
+            <div id="clue-given" hidden><dt>You gave</dt><dd></dd></div>
+            <div id="clue-received" hidden><dt>You got</dt><dd></dd></div>
           </dl>
           <p id="table-last-move" hidden></p>
         </section>
@@ -176,24 +181,53 @@
     </div>
   </main>
 
+  <dialog id="replay-dialog" aria-labelledby="replay-title">
+    <div class="replay-head">
+      <h2 id="replay-title">Game replay</h2>
+      <button type="button" class="button quiet" data-close="replay-dialog">Back to table</button>
+    </div>
+    <div class="replay-turn">
+      <label id="replay-position" for="replay-slider">Start of deal</label>
+      <input id="replay-slider" type="range" min="0" max="0" value="0">
+    </div>
+    <div class="replay-buttons">
+      <button type="button" id="replay-prev-clue" class="button quiet">Previous clue</button>
+      <button type="button" id="replay-next-clue" class="button quiet">Next clue</button>
+      <button type="button" id="replay-prev-turn" class="button quiet">Previous turn</button>
+      <button type="button" id="replay-next-turn" class="button quiet">Next turn</button>
+    </div>
+    <p id="replay-event" role="status"></p>
+    <section id="replay-board" aria-label="Historical table" hidden>
+      <div class="replay-board-status">
+        <ol id="replay-stacks" aria-label="Firework stacks"></ol>
+        <p id="replay-resources"></p>
+      </div>
+      <h3 id="replay-partner-label">Partner’s hand</h3>
+      <ol id="replay-partner" class="hand" aria-labelledby="replay-partner-label"></ol>
+      <h3 id="replay-hand-label">Your hand</h3>
+      <ol id="replay-hand" class="hand" aria-labelledby="replay-hand-label"></ol>
+      <label id="replay-reveal-label" hidden><input id="replay-reveal" type="checkbox"> Show my card faces</label>
+    </section>
+  </dialog>
+
   <dialog id="rules-dialog" aria-labelledby="rules-title">
     <button type="button" class="button quiet close" aria-label="Close rules" data-close="rules-dialog">×</button>
     <h2 id="rules-title">How to play</h2>
-    <p>Build each color from 1 to 5, in order. You and your teammate share a score of up to 25. You only see the other player’s cards.</p>
+    <p>Build five stacks from 1 to 5. You can see your partner's cards, and they can see yours. Each card played correctly earns one point.</p>
     <dl class="rules">
-      <div><dt>Give a clue</dt><dd>Spend one token to mark every card of a color or number in your teammate’s hand. This table allows empty clues. If there are no 1s, “No 1s” rules out 1 for every card currently in that hand. A replacement card starts fresh. <span id="bot-rules">{{teammate_rules}}</span></dd></div>
-      <div><dt>Read your cards</dt><dd>The suit symbols and numbers on each back show what is still possible. Slashes in your partner’s clue badges show what a clue ruled out. Select one of your cards for the odds of each suit and number together. These use clues, cards you can see, and the number of copies left for your whole hand. A dash means the combination is impossible.</dd></div>
-      <div><dt>Card markers</dt><dd>An amber diamond marks the last useful copy. Dimmed artwork means a card can no longer be played. Your own cards show a marker only if it applies to every possibility.</dd></div>
-      <div><dt>Play a card</dt><dd>Pick one of your hidden cards. If it’s the next number in its color, it adds to the stack. A misplaced card goes to the discard pile and costs a fuse. Playing a 5 earns a clue if there’s room.</dd></div>
-      <div><dt>Discard</dt><dd>Reveal and toss a card to regain one clue. You can’t discard when all 8 clue tokens are available. Cards drawn to replace played or discarded cards go on the right.</dd></div>
-      <div><dt>Finish</dt><dd>When the last card is drawn, each player gets one more turn. Completing all five fireworks ends the game early. Lose all 3 fuses and the official score is 0.</dd></div>
+      <div><dt>Give a clue</dt><dd>Spend a token to tell your partner which cards share a color or number. "No 1s" rules out 1 for every card currently in their hand. <span id="bot-rules">{{teammate_rules}}</span></dd></div>
+      <div><dt>Read the card backs</dt><dd>The symbols and numbers show what's still possible. “No” marks what a clue ruled out. Select one of your cards to see the odds, or hold a partner's card to hide their card faces.</dd></div>
+      <div><dt>Card markers</dt><dd>A diamond marks the last useful copy. A dim card can no longer be played. Your hidden cards show a marker when it applies to every possibility.</dd></div>
+      <div><dt>Play</dt><dd>Play the next number in a stack. A misplay costs one fuse. Playing a 5 gives you a clue token if you have fewer than 8.</dd></div>
+      <div><dt>Discard</dt><dd>Discard a card to get one clue token back. You need fewer than 8 tokens to discard. New cards go on the right.</dd></div>
+      <div><dt>Finish</dt><dd>After the last draw, each player gets one more turn. The deal also ends if you finish all five stacks or lose all three fuses. Losing all three fuses scores zero.</dd></div>
     </dl>
     <button type="button" class="button primary" data-close="rules-dialog">Back to table</button>
   </dialog>
 
   <dialog id="restart-dialog" aria-labelledby="restart-title">
     <h2 id="restart-title">Start over?</h2>
-    <p>This replaces the current game with a fresh deck.</p>
+    <p>A new deal replaces this one.</p>
     <div class="moves" id="restart-actions">
       <button type="button" class="button quiet" data-close="restart-dialog" autofocus>Keep playing</button>
       <button id="confirm-restart" type="button" class="button primary">Deal a new game</button>

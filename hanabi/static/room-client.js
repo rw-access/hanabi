@@ -29,7 +29,7 @@ export class RoomClient {
   }
 
   async start() {
-    $("intro").textContent = "You see your teammate’s cards. They see yours. Trade clues to build five fireworks together.";
+    $("intro").textContent = "Play with the computer or invite a friend.";
     $("room-options").hidden = false;
     $("create-room").addEventListener("click", () => this.create("online"));
     $("join-room").addEventListener("submit", (event) => {

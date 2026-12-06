@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
-import { applyMove, createGame, createSoloSession, viewGame } from "../hanabi/static/solo-worker.js";
+import { applyMove, createGame, createSoloSession, legalMoves, viewGame } from "../hanabi/static/solo-worker.js";
 
-test("local engine matches both Python seat views through the final turn", () => {
+test("local play and saved replays match Python from first deal to final turn", async () => {
   const fixture = execFileSync("python3", ["-c", `
 from json import dumps
 from random import Random
@@ -24,9 +24,9 @@ for seed in (42, 79, 163):
             kind = "play" if seed == 163 else ("hint" if game.clues == 8 else "discard")
             choices = [move for move in legal if move["type"] == kind]
             move = choices[0] if kind == "play" else rng.choice(choices)
-            script.append([views, move])
+            script.append([views, move, game.training_hand(0)])
             game.apply(move)
-        suite.append([draw_order, empty, script, [game.view(0), game.view(1)]])
+        suite.append([draw_order, empty, script, [game.view(0), game.view(1)], game.training_hand(0)])
 # Both seats can finish the stacks simply by playing their oldest cards
 # on alternating turns, starting with one useful copy of each rank.
 distinct = [{"color": color, "rank": rank} for color in COLORS for rank in RANKS]
@@ -36,19 +36,35 @@ for empty in (False, True):
     script = []
     while not game.over:
         move = {"type": "play", "index": 0}
-        script.append([[game.view(0), game.view(1)], move])
+        script.append([[game.view(0), game.view(1)], move, game.training_hand(0)])
         game.apply(move)
     assert game.end == "perfect"
-    suite.append([draw_order, empty, script, [game.view(0), game.view(1)]])
+    suite.append([draw_order, empty, script, [game.view(0), game.view(1)], game.training_hand(0)])
 print(dumps(suite))
 `], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
-  for (const [drawOrder, emptyClues, script, ending] of JSON.parse(fixture)) {
+  for (const [drawOrder, emptyClues, script, ending, finalHand] of JSON.parse(fixture)) {
     const game = createGame(drawOrder, { emptyClues });
     for (const [views, move] of script) {
       assert.deepEqual([viewGame(game, 0), viewGame(game, 1)], views);
       applyMove(game, move);
     }
     assert.deepEqual([viewGame(game, 0), viewGame(game, 1)], ending);
+    const id = "existing-saved-deal";
+    const previous = structuredClone(game);
+    const restored = createSoloSession(() => assert.fail("Review should not load AI weights."), {
+      async read() { return { version: 1, id, mode: "casual", game, carry: null }; },
+    });
+    const live = await restored("resume");
+    const frames = [...script, [ending, null, finalHand]];
+    for (const [turn, [[view], , ownHand]] of frames.entries()) {
+      const expected = { ...view, legal: [], id, mode: "casual", recording: false, saved: true };
+      assert.deepEqual(await restored("replay", { id, turn }), expected);
+      assert.deepEqual(await restored("replay", { id, turn, reveal: true }), {
+        ...expected, revealed_hand: ownHand,
+      });
+    }
+    assert.deepEqual(game, previous);
+    assert.deepEqual(await restored("view"), live);
   }
 });
 
@@ -93,6 +109,16 @@ test("solo requests expose just the human view and commit a move pair once", asy
   assert.deepEqual(after.hand.map(Object.keys), Array.from({ length: 5 }, () => ["colors", "ranks"]));
   assert.equal(Object.hasOwn(after, "deck"), false);
   assert.equal(Object.hasOwn(after, "hands"), false);
+  const { can_finish, ...firstFrame } = first;
+  assert.equal(can_finish, false);
+  assert.deepEqual(await request("replay", { id: first.id, turn: 0 }), { ...firstFrame, legal: [] });
+  await assert.rejects(request("finish", { id: after.id, turn: after.turn }), /still reachable/);
+  await assert.rejects(request("replay", { id: first.id, turn: 0, reveal: true }), /Finish the deal/);
+  await assert.rejects(request("replay", { id: "old-deal", turn: 0 }), /no longer available/);
+  for (const turn of [-1, 1.5, "1", 3]) {
+    await assert.rejects(request("replay", { id: first.id, turn }), /valid turn/);
+  }
+  await assert.rejects(request("replay", { id: first.id, turn: 0, reveal: "true" }), /valid turn/);
   await assert.rejects(request("move", choice), /position has changed/);
   assert.deepEqual(await request("view"), after);
 });
@@ -153,4 +179,68 @@ test("saved solo deals resume lazily and preserve carry through writes and failu
   fail = false;
   assert.equal((await second("move", hint(advance))).turn, 6);
   assert.equal(record.carry, 3);
+});
+
+test("a blocked deal banks its score atomically and reviews the same final turn", async () => {
+  const copies = [3, 2, 2, 2, 1];
+  const colors = ["red", "yellow", "green", "blue", "white"];
+  const all = colors.flatMap((color) =>
+    copies.flatMap((count, i) => Array.from({ length: count }, () => ({ color, rank: i + 1 }))));
+  const nextRank = (color) => color === "red" ? 2 : 1;
+  const blockers = all.filter(({ color, rank }) => rank === nextRank(color));
+  const redOne = all.find(({ color, rank }) => color === "red" && rank === 1);
+  const leading = [redOne, ...blockers];
+  const game = createGame([...leading, ...all.filter((card) => !leading.includes(card))]);
+  const hint = () => applyMove(game, legalMoves(game).find(({ type }) => type === "hint"));
+  applyMove(game, { type: "play", index: 0 });
+  while (game.discard.length < blockers.length) {
+    const index = game.hands[game.current].findIndex(({ card }) => card.rank === nextRank(card.color));
+    if (game.clues === 8 || index === -1) hint();
+    else applyMove(game, { type: "discard", index });
+  }
+  // Use a final ordinary discard while the deck is still available. Banking
+  // after that turn must preserve the card drawn by the discard.
+  if (game.current === 1) hint();
+  hint();
+  applyMove(game, { type: "discard", index: 0 });
+  assert.equal(game.current, 0);
+  assert.ok(game.deck.length > 0);
+  const id = "blocked-fixture";
+  const turn = game.turn;
+  let record = { version: 1, id, mode: "casual", game, carry: 0 };
+  let fail = false;
+  const save = {
+    async read() { return structuredClone(record); },
+    async write(next, previous) {
+      if (fail) throw new Error("Storage unavailable");
+      if (record.id !== previous.id || record.game.turn !== previous.game.turn ||
+          record.game.end !== previous.game.end) return false;
+      record = structuredClone(next);
+      return true;
+    },
+  };
+  const newSession = () => createSoloSession(() => assert.fail("Finishing should not load AI weights."), save);
+  const first = newSession();
+  const stale = newSession();
+  const before = await first("resume");
+  assert.equal(before.can_finish, true);
+  assert.deepEqual(await stale("resume"), before);
+  await assert.rejects(first("finish", { id, turn: turn - 1 }), /position has changed/);
+  fail = true;
+  await assert.rejects(first("finish", { id, turn }), /Storage unavailable/);
+  assert.deepEqual(await first("view"), before);
+  fail = false;
+
+  const finished = await first("finish", { id, turn });
+  assert.deepEqual(finished, { ...before, end: "blocked", over: true, legal: [], can_finish: false });
+  assert.equal(finished.score, 1);
+  await assert.rejects(stale("finish", { id, turn }), /changed in another tab/);
+  assert.deepEqual(await stale("resume"), finished);
+  const { can_finish, ...lastFrame } = finished;
+  const revealedHand = game.hands[0].map(({ card }) => card);
+  assert.deepEqual(await first("replay", { id, turn, reveal: true }), {
+    ...lastFrame, revealed_hand: revealedHand,
+  });
+  assert.equal((await first("replay", { id, turn: turn - 1 })).over, false);
+  assert.deepEqual(await first("view"), finished);
 });

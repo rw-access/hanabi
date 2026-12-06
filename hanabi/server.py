@@ -11,7 +11,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import partial
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 from .bots import choose
 from .game import Game, IllegalMove
 from .recordings import RecordingStore
+from .rooms import RoomError, replay_frame
 
 STATIC = Path(__file__).parent / "static"
 ASSETS = {
@@ -51,12 +52,21 @@ class Session:
     touched: float
     recording: bool = False
     describe_slots: Callable[[dict], dict] | None = None
+    draw_order: list[dict] | None = field(default=None, repr=False)
+    actions: list[dict] = field(default_factory=list, init=False, repr=False)
 
     def public(self):
         view = dict(self.game.view(0), id=self.deal_id, recording=self.recording)
         if self.describe_slots is not None:
             view["slot_guide"] = self.describe_slots(view)
         return {"game": view}
+
+    def replay(self, query):
+        if self.draw_order is None:
+            raise RoomError(409, "This replay position is no longer available.")
+        frame = replay_frame(self.game, self.draw_order, self.actions, 0, self.deal_id, query)
+        frame["recording"] = self.recording
+        return {"game": frame}
 
 
 class LocalTable(ThreadingHTTPServer):
@@ -198,6 +208,17 @@ class Handler(BaseHTTPRequestHandler):
                 session = self._session(time.monotonic())
                 result = session.public() if session else {"game": None}
             return self._send(result)
+        path, _, query = self.path.partition("?")
+        if path == "/api/replay":
+            try:
+                with self.server.lock:
+                    session = self.server.sessions.get(self._key())
+                    if session is None or time.monotonic() - session.touched >= TTL:
+                        raise RoomError(403, "A valid table credential is required.")
+                    result = session.replay(query)
+            except RoomError as exc:
+                return self._send({"error": str(exc)}, exc.status)
+            return self._send(result)
         self._send({"error": "Not found."}, 404)
 
     def do_POST(self):
@@ -250,7 +271,8 @@ class Handler(BaseHTTPRequestHandler):
             game = Game(empty_clues=True)
             if replaced is not None:
                 store.mark_replaced(replaced)
-        session = Session(game, deal_id, now, recording=record, describe_slots=self.server.describe_slots)
+        session = Session(game, deal_id, now, recording=record, describe_slots=self.server.describe_slots,
+                          draw_order=game.initial_draw_order())
         cookie = secrets.token_urlsafe(32)
         if previous is not None:
             del self.server.sessions[self._key()]
@@ -265,8 +287,8 @@ class Handler(BaseHTTPRequestHandler):
         if data["id"] != session.deal_id or data["turn"] != session.game.turn or session.game.current != 0:
             return {"error": "This position has changed. Refresh the table."}, 409
 
-        # Publish recorded positions to the browser only after both moves have committed.
-        game = deepcopy(session.game) if session.recording else session.game
+        # A replay frame uses the same committed moves as the current position.
+        game = deepcopy(session.game)
         try:
             game.apply(data["action"])
         except IllegalMove as error:
@@ -278,7 +300,8 @@ class Handler(BaseHTTPRequestHandler):
             moves.append((1, bot_move))
         if session.recording:
             self.server.recordings.append(session.deal_id, data["turn"], moves, game)
-            session.game = game
+        session.game = game
+        session.actions.extend(dict(action) for _, action in moves)
         return session.public(), 200
 
     # Local logs deliberately omit paths, cookies, and request bodies.

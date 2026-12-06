@@ -140,9 +140,7 @@ main { margin-block: clamp(15px, 2vw, 28px) 35px; }
 .seat-head h2 { font-size: clamp(1.32rem, 2vw, 1.7rem); }
 .seat-note, .turn { font-size: .71rem; font-weight: 600; letter-spacing: .02em; }
 .seat-note { padding-left: .65rem; color: #cbd4c4; border-left: 1px solid #8cae9566; }
-#partner .card, #partner-clue-view { -webkit-touch-callout: none; user-select: none; }
-#partner .card { cursor: pointer; }
-#partner-clue-view { margin-left: auto; padding-inline: .65rem; font-size: .78rem; white-space: nowrap; }
+#partner .card { cursor: pointer; -webkit-touch-callout: none; user-select: none; }
 .turn {
   display: inline-flex; align-items: center; gap: .4rem; color: #f2dfae;
   margin-left: auto; white-space: nowrap;
@@ -163,6 +161,7 @@ main { margin-block: clamp(15px, 2vw, 28px) 35px; }
 }
 .tray-head { justify-content: space-between; margin-bottom: .5rem; }
 .tray-head h1 { color: #f4d9a6; font-size: clamp(1.2rem, 1.8vw, 1.5rem); }
+#review-game { min-height: 36px; padding: .3rem .5rem; margin-left: auto; font-size: .75rem; }
 .score { display: flex; align-items: baseline; gap: .4rem; font-weight: 600; }
 .your-seat { padding-top: clamp(12px, 1.5vw, 21px); margin-top: clamp(12px, 1.5vw, 21px); border-top: 1px solid #ebd2a140; }
 .score > span { color: #d3d9c9; font-size: .72rem; }
@@ -221,6 +220,8 @@ main { margin-block: clamp(15px, 2vw, 28px) 35px; }
 .outcome, .countdown { margin-top: .7rem; }
 .countdown { color: var(--gold); }
 .outcome p { color: var(--muted); margin: .35rem 0 0; }
+.finish-deal { display: flex; flex-wrap: wrap; gap: .35rem .65rem; justify-content: space-between; align-items: center; margin-top: .7rem; }
+.finish-deal p { color: #f0dcac; font-size: .86rem; }
 
 dialog {
   color: var(--ink); background: #1b2e2d; border: 1px solid #b89b68; border-radius: 14px;
@@ -230,6 +231,29 @@ dialog {
 dialog::backdrop { background: #091413cf; }
 dialog h2 { font-size: 2rem; margin-bottom: .6rem; }
 dialog p { margin-bottom: 1rem; }
+#replay-dialog { max-width: 36rem; padding: clamp(12px, 3vw, 22px); }
+.replay-head, .replay-turn, .replay-board-status {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .8rem;
+}
+.replay-head h2 { margin: 0; font-size: clamp(1.35rem, 5vw, 1.9rem); }
+.replay-head .button { padding-inline: .55rem; }
+.replay-turn { margin: .45rem 0; font-size: .82rem; }
+#replay-slider { flex: 1; min-width: 6rem; accent-color: var(--gold); }
+.replay-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .28rem; }
+.replay-buttons .button { padding-inline: .32rem; }
+#replay-event { min-height: 1.4em; margin: .48rem 0; color: var(--gold); font-size: .9rem; }
+.replay-board-status { border-block: 1px solid var(--border); padding: .35rem 0; margin-bottom: .45rem; }
+.replay-board-status p { margin: 0; font-size: .78rem; }
+#replay-stacks { display: flex; gap: .24rem; list-style: none; padding: 0; }
+#replay-stacks li {
+  display: flex; align-items: center; gap: .16rem; padding: .1rem .23rem;
+  border-radius: .3rem; background: #101d1e; color: var(--suit-light); font-size: .78rem;
+}
+#replay-board h3 { font-size: .82rem; margin-bottom: .26rem; }
+#replay-board .hand { gap: 6px; margin-bottom: .56rem; }
+#replay-board .hand .card { aspect-ratio: 1; }
+#replay-board .card-index { font-size: clamp(18px, 4.7vw, 26px); }
+#replay-reveal-label { display: inline-flex; gap: .35rem; align-items: center; font-size: .84rem; }
 .close { float: right; padding: .1rem; width: 44px; height: 44px; font-size: 1.6rem; }
 .rules { margin: 0 0 1rem; }
 .rules div { padding: .6rem 0; border-top: 1px solid var(--border); }
@@ -303,6 +327,7 @@ dialog p { margin-bottom: 1rem; }
   .table { padding: 10px 10px 12px; }
   .fireworks-tray { margin-bottom: .42rem; padding: 7px 8px; }
   .tray-head h1 { font-size: 1.06rem; }
+  #review-game { min-height: 30px; padding: .2rem .42rem; }
   .fireworks .firework { height: 34px; }
   .fireworks .stack-suit { margin-top: 0; }
   .fireworks .card-suit { font-size: 7px; }
@@ -311,23 +336,19 @@ dialog p { margin-bottom: 1rem; }
   #table-activity dl { display: flex; flex-wrap: wrap; column-gap: .8rem; row-gap: .2rem; }
   #table-activity dl > div { display: block; flex: 1 1 8rem; }
   #table-activity small { margin-left: .3rem; }
-  #partner-clue-view { min-height: 36px; padding: .3rem .42rem; font-size: .68rem; }
   .tray-head { margin-bottom: .3rem; }
   .resources { gap: .25rem; margin-top: .38rem; }
-  .resources .clue-tokens, .resources .fuse-tokens, .resources .stock::before { display: none; }
-  .resources .stock { grid-template: auto / max-content max-content; gap: 3px 5px; }
-  .resources .stock dt { grid-area: 1 / 1; }
-  .resources .stock #remaining { grid-area: 1 / 2; }
+  .resources .clue-tokens, .resources .fuse-tokens { display: none; }
   .table:has(#mobile-clue-panel[open]:not([hidden])) #table-last-move { display: none; }
   .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
   .discard-pile { order: -1; }
-  .welcome { grid-template-columns: minmax(0, 1fr); padding: 16px clamp(18px, 6vw, 32px) 30px; }
+  .welcome { grid-template-columns: minmax(0, 1fr); gap: .55rem; padding: 12px clamp(15px, 5vw, 25px) 18px; }
   .cover { grid-row: 1; }
-  .cover-fan { min-height: 0; height: clamp(170px, 50vw, 230px); }
-  .cover-card { --card-width: clamp(86px, 25vw, 123px); border-width: 4px; top: 50%; left: 48%; }
-  .cover-card span, .cover-red::after { font-size: 1.48rem; }
-  .welcome h1 { font-size: clamp(3.2rem, 13.8vw, 4.4rem); }
-  .intro { margin: .95rem 0 .8rem; }
+  .cover-fan { min-height: 0; height: clamp(108px, 32vw, 150px); }
+  .cover-card { --card-width: clamp(59px, 17vw, 85px); border-width: 3px; top: 50%; left: 48%; }
+  .cover-card span, .cover-red::after { font-size: 1.15rem; }
+  .welcome h1 { font-size: clamp(2.05rem, 9.2vw, 2.8rem); }
+  .intro { margin: .55rem 0 .65rem; }
   #recording-settings { margin-bottom: 1rem; }
 }
 @media (max-width: 540px) and (max-height: 760px) {
@@ -367,3 +388,8 @@ dialog p { margin-bottom: 1rem; }
 #invite-link { flex: 1 1 13rem; }
 #copy-result:not(:empty) { margin-top: .7rem; }
 #connection-status { margin-top: .7rem; }
+@media (max-width: 540px) {
+  #join-room { margin-top: .6rem; }
+  #style-details { margin-top: .15rem; }
+  #resume-room { margin-top: .45rem; }
+}

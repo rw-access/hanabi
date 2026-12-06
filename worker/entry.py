@@ -15,7 +15,7 @@ BASE = "/play/hanabi"
 API = f"{BASE}/api"
 ROOMS = f"{API}/rooms"
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-ROOM_PATH = re.compile(rf"{ROOMS}/([{ALPHABET}]{{8}})(?:/(join|move|socket))?")
+ROOM_PATH = re.compile(rf"{ROOMS}/([{ALPHABET}]{{8}})(?:/(join|move|socket|replay))?")
 MAX_BODY = 4096
 TTL_SECONDS = 24 * 60 * 60
 COOKIE = "hanabi_seat"
@@ -168,6 +168,8 @@ class GameRoom(DurableObject):
                         return error("Invalid move request.", 400)
                     snapshot = room.act(token, body["id"], body["turn"], body["action"])
                     changed = True
+                elif operation == "replay":
+                    return reply(room.replay(token, url.query))
                 else:
                     snapshot = room.view(token)
         except RoomError as exc:

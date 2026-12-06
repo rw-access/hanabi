@@ -198,18 +198,10 @@
   text-align: center;
   box-shadow: 0 1px 2px #0a201f5e;
 }
-.clue-symbols { display: inline-flex; align-items: center; gap: 3px; }
-.clue-symbol { position: relative; display: inline-grid; place-items: center; min-width: .8em; height: 1em; }
+.clue-symbols { display: inline-flex; align-items: center; gap: 2px; }
+.clue-no { margin-right: 1px; color: #7d2930; }
+.clue-symbol { display: inline-grid; place-items: center; min-width: .8em; height: 1em; }
 .clue-symbol[data-color] { color: var(--print); }
-.clue-symbol.excluded::after {
-  content: "";
-  position: absolute;
-  width: 120%;
-  height: 1.5px;
-  background: #7d2930;
-  outline: .5px solid #fff0c9;
-  transform: rotate(-45deg);
-}
 .possible-slip {
   position: absolute;
   bottom: 0;
@@ -409,6 +401,11 @@
 }
 .resources .stock dt, .resources .stock #remaining { grid-column: 2; }
 .resources .empty-stock::before { background: transparent; border-style: dashed; box-shadow: none; }
+@media (max-width: 540px) {
+  .resources > .stock { grid-template-rows: auto; gap: 3px 5px; }
+  .resources .stock::before { display: none; }
+  .resources .stock dt { grid-column: 1; }
+}
 
 .clue-choices, .clue-group { display: flex; flex-wrap: wrap; }
 .clue-choices { flex-direction: column; gap: .32rem; }

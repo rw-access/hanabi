@@ -84,6 +84,7 @@ async function checkIncomingClue(page) {
   try {
     await page.reload();
     await page.locator("#incoming-clue").waitFor();
+    assert.equal(await content(page, "#clue-received dd"), "1 on cards 2 and 4 Turn 2");
     const instruction = game.slot_guide ? ` ${teammate} asks you to play card 3.` : "";
     assert.equal(await content(page, "#incoming-clue"), `${teammate} clued 1 (cards 2, 4).${instruction}`);
     const marked = page.locator('#hand button[aria-describedby="incoming-clue"]');
@@ -136,9 +137,10 @@ async function checkCardMarkers(page) {
     await page.reload();
     await page.locator("#hand .card").first().waitFor();
     const badge = page.locator("#partner li").first().locator(".clue-slip");
-    assert.deepEqual(await badge.locator(".excluded[data-color]").evaluateAll(
+    assert.deepEqual(await badge.locator(".clue-no").allTextContents(), ["No", "No"]);
+    assert.deepEqual(await badge.locator(".clue-symbol[data-color]").evaluateAll(
       (icons) => icons.map((icon) => icon.dataset.color)), ["yellow", "blue"]);
-    assert.deepEqual(await badge.locator(".excluded:not([data-color])").allTextContents(), ["1", "5"]);
+    assert.deepEqual(await badge.locator(".clue-symbol:not([data-color])").allTextContents(), ["1", "5"]);
     assert.deepEqual(await page.locator("#discard-list li").evaluateAll(
       (rows) => rows.map((row) => row.dataset.color)), ["red", "yellow", "white"]);
     assert.equal(await page.locator('#discard-list [data-color="white"] .discard-card small').textContent(), "×3");
@@ -213,7 +215,7 @@ async function desktop(page) {
   if (teammate === "Slot partner") {
     assert.match(await content(page, "#clue-desc"), /This asks Slot partner to (play|keep|discard) cards? [1-5]/);
   }
-  await page.locator("#partner-clue-view").focus();
+  await page.locator("#partner").focus();
   await page.keyboard.down("Space");
   assert.equal(await page.locator("#partner .card-back").count(), 5);
   assert.equal(await page.locator("#partner .card-corner, #partner .clue-match").count(), 0);
@@ -228,6 +230,13 @@ async function desktop(page) {
   assert.ok(clueMoves[1].startsWith(`You clued ${colorName}`));
   assert.equal(await content(page, "#turn"), "Your turn");
   await checkDeductions(page);
+  await button(page, "Review").click();
+  await button(page, "Previous clue").click();
+  await page.waitForFunction(() => document.getElementById("replay-position").textContent === "Turn 1 of 2");
+  assert.equal(await page.locator("#replay-hand .card-back").count(), 5);
+  assert.match(await content(page, "#replay-event"), /^You clued /);
+  await button(page, "Back to table").click();
+  assert.deepEqual(await page.locator("#history li span").allTextContents(), clueMoves);
 
   const deck = Number(await content(page, "#remaining"));
   const selected = page.getByRole("button", { name: /^Your card 1:/ });
@@ -275,6 +284,12 @@ async function mobile(page) {
   const { viewport, content: width } = await dimensions();
   assert.equal(viewport, 390);
   assert.ok(width <= viewport, `Horizontal overflow: viewport ${viewport}, page ${width}`);
+  const deckLabel = page.locator(".stock dt");
+  const labelBox = await deckLabel.boundingBox();
+  const countBox = await page.locator("#remaining").boundingBox();
+  assert.equal(await deckLabel.textContent(), "Cards left");
+  assert.equal(await content(page, "#remaining"), "40");
+  assert.ok(labelBox.x + labelBox.width <= countBox.x, "The deck label and count must not overlap");
   const ownHand = await page.locator("#hand").boundingBox();
   const play = await button(page, "Play card").boundingBox();
   assert.ok(ownHand.y + ownHand.height <= play.y && play.y + play.height <= page.viewportSize().height,

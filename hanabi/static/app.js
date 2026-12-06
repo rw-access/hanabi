@@ -24,6 +24,7 @@ const ranks = [1, 2, 3, 4, 5];
 const copiesByRank = [3, 2, 2, 2, 1];
 const cap = (value) => value[0].toUpperCase() + value.slice(1);
 const cardName = ({ color, rank }) => `${cap(color)} ${rank}`;
+const cardList = new Intl.ListFormat("en");
 // Each suit has its own printing mark so the deck also reads without color.
 const suitPaths = {
   red: "M12 8C7 1 3 7 7 11C0 11 2 18 8 16C6 23 13 23 14 17C19 22 24 16 18 13C25 10 20 4 15 8C15 1 8 1 12 8Z",
@@ -51,6 +52,7 @@ let online = false;
 let selected = null;
 let clue = null;
 let partnerClueHold = null;
+let replay = null;
 
 function el(tag, text = "", className = "") {
   const elem = document.createElement(tag);
@@ -71,11 +73,11 @@ function sameClue(a, b) {
   return a && b && a.kind === b.kind && a.value === b.value;
 }
 
-function eventsText(event) {
-  const who = event.player === game.seat ? "You" : teammateName;
+function eventsText(event, seat = game.seat) {
+  const who = event.player === seat ? "You" : teammateName;
   if (event.type === "hint") {
     if (event.matched.length === 0) {
-      const receiver = event.player === game.seat ? `${teammateName}’s hand` : "your hand";
+      const receiver = event.player === seat ? `${teammateName}’s hand` : "your hand";
       return `${who} gave “No ${absentValue(event)}”. No cards in ${receiver} matched.`;
     }
     const slots = event.matched.map((i) => i + 1).join(", ");
@@ -97,8 +99,9 @@ function clueSymbols(values, all, isColor) {
   const excluded = all.filter((value) => !values.includes(value));
   const ruledOut = excluded.length < values.length;
   const row = el("span", "", "clue-symbols");
+  if (ruledOut) row.append(el("span", "No", "clue-no"));
   for (const value of ruledOut ? excluded : values) {
-    const symbol = el("span", isColor ? "" : value, `clue-symbol${ruledOut ? " excluded" : ""}`);
+    const symbol = el("span", isColor ? "" : value, "clue-symbol");
     if (isColor) {
       symbol.dataset.color = value;
       symbol.append(suitMark(value));
@@ -343,7 +346,8 @@ function updateControls() {
   $("deal").disabled = busy || !online;
   $("resume-solo").disabled = busy;
   $("restart").disabled = busy || !online;
-  $("partner-clue-view").setAttribute("aria-pressed", String(partnerClueHold !== null));
+  $("review-game").disabled = busy;
+  $("finish-deal").disabled = busy;
   const dealText = roomsEnabled ? (soloSaveAvailable ? "New solo game" : "Play solo") : "Deal me in";
   $("deal").textContent = busy ? "Loading table…" : dealText;
   if (roomsEnabled) {
@@ -422,6 +426,7 @@ function render() {
   $("welcome").hidden = showing || waiting || !online;
   $("restart").hidden = !showing && !waiting;
   $("waiting-room").hidden = !waiting;
+  $("review-game").hidden = !game?.turn;
   if (!showing) {
     updateControls();
     return;
@@ -452,17 +457,20 @@ function render() {
   }
   document.querySelector(".resources .stock").classList.toggle("empty-stock", game.remaining === 0);
   $("countdown").hidden = game.over || game.final_turns === null;
+  $("blocked-deal").hidden = !soloActive || !game.can_finish;
   if (!$("countdown").hidden) {
     const n = game.final_turns;
     $("countdown").textContent = `The deck is empty. ${n} turn${n === 1 ? "" : "s"} left for the team.`;
   }
   $("outcome").hidden = !game.over;
   if (game.over) {
-    $("outcome-title").textContent = game.end === "perfect" ? "A perfect show" : game.end === "fuse" ? "The fuses ran out" : "That’s a wrap";
+    $("outcome-title").textContent = {
+      perfect: "Perfect game", fuse: "Out of fuses", blocked: "No more points available",
+    }[game.end] ?? "Final score";
     const built = Object.values(game.fireworks).reduce((sum, top) => sum + top, 0);
     $("outcome-body").textContent = game.end === "fuse"
-      ? `You built ${built} points of fireworks, but the official team score is 0 of 25.`
-      : `You and ${teammateName} scored ${game.score} out of 25 together.`;
+      ? `Your team played ${built} cards before the last fuse went out. Your final score is 0.`
+      : `You scored ${game.score} out of 25.`;
   }
 
   const latest = game.history.at(-1);
@@ -504,10 +512,11 @@ function renderTableActivity(latest) {
     const hint = game.history.findLast((event) => event.type === "hint" && (event.player === game.seat) === own);
     row.hidden = !hint;
     if (!hint) continue;
-    const text = hint.matched.length
-      ? `${nameClue(hint)} · card${hint.matched.length === 1 ? "" : "s"} ${hint.matched.map((i) => i + 1).join(", ")}`
-      : `No ${absentValue(hint)} · no matches`;
-    row.querySelector("dd").replaceChildren(document.createTextNode(text), el("small", `Turn ${hint.turn}`));
+    const slots = hint.matched.map((index) => String(index + 1));
+    const text = slots.length
+      ? `${nameClue(hint)} on ${slots.length === 1 ? "card" : "cards"} ${cardList.format(slots)}`
+      : `No ${absentValue(hint)}`;
+    row.querySelector("dd").replaceChildren(document.createTextNode(text), el("small", ` Turn ${hint.turn}`));
   }
 }
 
@@ -579,34 +588,30 @@ function setPartnerClueHold(hold) {
   updateControls();
 }
 
-for (const control of [$("partner"), $("partner-clue-view")]) {
-  control.addEventListener("pointerdown", (event) => {
-    if (partnerClueHold !== null || event.button !== 0 ||
-        (control.id === "partner" && !event.target.closest(".card"))) return;
-    control.setPointerCapture(event.pointerId);
-    setPartnerClueHold(event.pointerId);
+const partnerHand = $("partner");
+partnerHand.addEventListener("pointerdown", (event) => {
+  if (partnerClueHold !== null || event.button !== 0 || !event.target.closest(".card")) return;
+  partnerHand.setPointerCapture(event.pointerId);
+  setPartnerClueHold(event.pointerId);
+});
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  partnerHand.addEventListener(type, (event) => {
+    if (partnerClueHold === event.pointerId) setPartnerClueHold(null);
   });
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    control.addEventListener(type, (event) => {
-      if (partnerClueHold === event.pointerId) setPartnerClueHold(null);
-    });
-  }
-  control.addEventListener("contextmenu", (event) => event.preventDefault());
 }
-
-const clueView = $("partner-clue-view");
-clueView.addEventListener("keydown", (event) => {
+partnerHand.addEventListener("contextmenu", (event) => event.preventDefault());
+partnerHand.addEventListener("keydown", (event) => {
   if (event.key !== " " && event.key !== "Enter") return;
   event.preventDefault();
   if (partnerClueHold === null) setPartnerClueHold("keyboard");
 });
-clueView.addEventListener("keyup", (event) => {
+partnerHand.addEventListener("keyup", (event) => {
   if ((event.key === " " || event.key === "Enter") && partnerClueHold === "keyboard") {
     event.preventDefault();
     setPartnerClueHold(null);
   }
 });
-clueView.addEventListener("blur", () => {
+partnerHand.addEventListener("blur", () => {
   if (partnerClueHold === "keyboard") setPartnerClueHold(null);
 });
 window.addEventListener("blur", () => setPartnerClueHold(null));
@@ -653,21 +658,23 @@ async function writeSolo(method, body) {
       if (new URLSearchParams(location.search).has("solo")) history.replaceState(null, "", "./");
       return;
     }
-    const oldTurn = method === "move" ? game.turn : 0;
+    const oldTurn = method === "move" || method === "finish" ? game.turn : 0;
     soloActive = !!next;
     soloSaveAvailable = !!next?.saved;
-    if (next && method !== "move") {
+    if (next && (method === "new" || method === "resume")) {
       history.replaceState(null, "", "?solo=1");
       $("play-style").value = next.mode;
     }
-    setTeammate("Recurrent AI", next ? "On-device · " + cap(next.mode) : "AI partner",
-      "This AI learned by playing both seats. Use clear clues for plays and saves.");
+    setTeammate("Computer", next ? "On-device · " + cap(next.mode) : "AI partner",
+      "The computer may clue a card so you keep it for later.");
     applyGame(next);
     $("solo-save-status").hidden = next?.saved !== false;
     $("solo-save-status").textContent = next?.saved === false
       ? "This browser couldn’t save the deal. Keep this tab open to continue." : "";
     const moves = next?.history.filter((event) => event.turn > oldTurn) ?? [];
-    $("announcement").textContent = [...moves.map(eventsText), next?.over ? "Game over." : "Your turn."].join(" ");
+    $("announcement").textContent = method === "resume"
+      ? (next.over ? "Finished solo deal restored." : "Solo deal resumed. Your turn.")
+      : [...moves.map(eventsText), next?.over ? "Game over." : "Your turn."].join(" ");
     render();
     if (next?.over) $("outcome-title").focus({ preventScroll: true });
     else if (method === "new") $("table-title").focus({ preventScroll: true });
@@ -693,6 +700,111 @@ function setTeammate(name, label, rules) {
   $("bot-rules").hidden = !rules;
   $("bot-rules").textContent = rules;
 }
+
+function renderReplayHand(container, cards, known, visible, matched) {
+  container.replaceChildren(...cards.map((card, i) => {
+    const knowledge = known[i];
+    const item = el("li");
+    const face = el("div", "", visible ? "card" : "card hidden-card");
+    face.setAttribute("role", "img");
+    face.setAttribute("aria-label", [`Card ${i + 1}`, visible ? cardName(card) : null,
+      accessibleKnowledge(knowledge)].filter(Boolean).join(". "));
+    if (visible) printFace(face, card.color, card.rank);
+    else face.append(el("span", "", "card-art card-back"), possibilitySlip(knowledge));
+    if (matched.includes(i)) face.classList.add("clue-match");
+    item.append(face, el("span", String(i + 1), "slot"));
+    if (visible) {
+      const badge = clueSlip(knowledge);
+      if (badge) item.append(badge);
+    }
+    return item;
+  }));
+}
+
+function showReplayFrame(frame) {
+  const latest = frame.history.at(-1);
+  const marks = latest?.type === "hint" ? latest.matched : [];
+  const gaveClue = latest?.player === frame.seat;
+  const ownFaces = frame.revealed_hand;
+  renderReplayHand($("replay-partner"), frame.partner, frame.partner.map((card) => card.knowledge), true,
+    gaveClue ? marks : []);
+  const ownKnowledge = ownFaces ? frame.hand : frame.beliefs?.map((entry) => cardOptions(entry.possible)) ?? frame.hand;
+  renderReplayHand($("replay-hand"), ownFaces ?? frame.hand, ownKnowledge, Boolean(ownFaces), gaveClue ? [] : marks);
+  $("replay-stacks").replaceChildren(...colors.map((color) => {
+    const stack = el("li");
+    stack.dataset.color = color;
+    stack.setAttribute("aria-label", `${cap(color)} stack: ${frame.fireworks[color]}`);
+    stack.append(suitMark(color), document.createTextNode(frame.fireworks[color]));
+    return stack;
+  }));
+  $("replay-resources").textContent = `${frame.score}/25 · ${frame.clues} clues · ${frame.lives} fuses · ${frame.remaining} in deck`;
+  $("replay-event").textContent = latest ? eventsText(latest, frame.seat) : "Before the first move.";
+  $("replay-board").hidden = false;
+}
+
+function updateReplayControls() {
+  if (!replay) return;
+  const { turn, last, clues, loading, finished } = replay;
+  $("replay-position").textContent = turn ? `Turn ${turn} of ${last}` : "Start of deal";
+  const slider = $("replay-slider");
+  slider.max = last;
+  slider.value = turn;
+  slider.disabled = loading;
+  $("replay-prev-turn").disabled = loading || turn === 0;
+  $("replay-next-turn").disabled = loading || turn === last;
+  $("replay-prev-clue").disabled = loading || !clues.some((value) => value < turn);
+  $("replay-next-clue").disabled = loading || !clues.some((value) => value > turn);
+  $("replay-reveal-label").hidden = !finished;
+  $("replay-reveal").disabled = loading;
+}
+
+async function seekReplay(turn) {
+  const review = replay;
+  if (!review || review.loading || !Number.isInteger(turn) || turn < 0 || turn > review.last) return;
+  const reveal = $("replay-reveal").checked;
+  const params = new URLSearchParams({ id: review.id, turn, reveal: reveal ? "1" : "0" });
+  review.loading = true;
+  const previousReveal = review.reveal;
+  updateReplayControls();
+  try {
+    const frame = review.solo
+      ? await askSolo("replay", { id: review.id, turn, reveal })
+      : (await api(`${review.path}?${params}`)).game;
+    if (replay !== review) return;
+    showReplayFrame(frame);
+    review.turn = frame.turn;
+    review.reveal = reveal;
+  } catch (error) {
+    if (replay !== review) return;
+    $("replay-reveal").checked = previousReveal;
+    $("replay-event").textContent = error instanceof ApiError || review.solo
+      ? error.message : "Couldn’t load this turn. Try again.";
+  } finally {
+    review.loading = false;
+    updateReplayControls();
+  }
+}
+
+$("review-game").addEventListener("click", () => {
+  if (!game?.turn) return;
+  replay = {
+    id: game.id, last: game.turn, turn: game.turn, finished: game.over, solo: soloActive, loading: false,
+    path: roomClient ? `api/rooms/${encodeURIComponent(roomClient.code)}/replay` : "api/replay",
+    clues: game.history.filter((event) => event.type === "hint").map((event) => event.turn),
+    reveal: false,
+  };
+  $("replay-reveal").checked = false;
+  showReplayFrame(game);
+  updateReplayControls();
+  $("replay-dialog").showModal();
+});
+$("replay-dialog").addEventListener("close", () => { replay = null; });
+$("replay-slider").addEventListener("change", (event) => void seekReplay(Number(event.target.value)));
+$("replay-prev-turn").addEventListener("click", () => void seekReplay(replay?.turn - 1));
+$("replay-next-turn").addEventListener("click", () => void seekReplay(replay?.turn + 1));
+$("replay-prev-clue").addEventListener("click", () => void seekReplay(replay?.clues.findLast((turn) => turn < replay.turn)));
+$("replay-next-clue").addEventListener("click", () => void seekReplay(replay?.clues.find((turn) => turn > replay.turn)));
+$("replay-reveal").addEventListener("change", () => void seekReplay(replay?.turn));
 
 async function refresh() {
   if (soloActive) {
@@ -786,11 +898,14 @@ $("deal").addEventListener("click", () => {
   if (roomClient && soloSaveAvailable) openNewGameDialog();
   else newDeal();
 });
+$("finish-deal").addEventListener("click", () => {
+  if (soloActive && game?.can_finish) void writeSolo("finish", { id: game.id, turn: game.turn });
+});
 $("resume-solo").addEventListener("click", () => void writeSolo("resume"));
 $("play-style").addEventListener("change", () => {
   $("style-details").textContent = $("play-style").value === "casual"
-    ? "Casual avoids uncertain plays on the last fuse."
-    : "Competitive lets the model weigh risk against score.";
+    ? "The computer plays it safe with one fuse left."
+    : "The computer can risk a fuse to score more points.";
 });
 function openNewGameDialog() {
   $("restart-actions").before(roomsEnabled ? $("solo-style") : recordingSettings);
