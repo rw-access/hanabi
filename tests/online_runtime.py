@@ -131,13 +131,16 @@ class OnlineRuntimeTests(unittest.TestCase):
                                             "game": dict(game.view(seat), id=deal_id, recording=False)})
         self.status(409, path + "/move", {"id": deal_id, "turn": game.turn, "action": actions[0]}, host)
 
-    def test_solo_adaptive(self):
-        solo, header = self.status(201, "", {"mode": "solo"})
+    def test_solo_trained_partner(self):
+        self.status(400, "", {"mode": "online", "style": "casual"})
+        self.status(400, "", {"mode": "solo", "style": "unknown"})
+        solo, header = self.status(201, "", {"mode": "solo", "style": "competitive"})
         path = "/" + solo["code"]
         cookie = self.cookie(header, solo["code"])
         self.assertEqual((solo["mode"], solo["status"], solo["seat"]), ("solo", "playing", 0))
         self.status(409, path + "/join", {})
         game = solo["game"]
+        self.assertEqual(game["play_style"], "competitive")
         stated_move = {"id": game["id"], "turn": 0, "action": {"type": "hint", "kind": "color", "value": "red"}}
         result, _ = self.status(200, path + "/move", stated_move, cookie)
         self.assertEqual((result["game"]["turn"], result["game"]["current"]), (2, 0))

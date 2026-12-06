@@ -106,3 +106,25 @@ class RoomTests(unittest.TestCase):
         self.assertEqual([entry["player"] for entry in result["game"]["history"]], [0, 1])
         with patch("hanabi.rooms.choose", side_effect=AssertionError("Restore must use the saved reply")):
             self.assertEqual(Room.restore(room.dump()).view(HOST), result)
+
+    def test_hosted_policy_failure_leaves_the_same_turn_available(self):
+        room = Room.create(CODE, "solo", HOST, "competitive")
+        start = room.view(HOST)["game"]
+        action = {"type": "hint", "kind": "rank", "value": 2}
+        with patch("hanabi.hosted_partner.choose_hosted", side_effect=RuntimeError("model unavailable")):
+            with self.assertRaises(RuntimeError):
+                room.act(HOST, start["id"], 0, action)
+        self.assertEqual(room.view(HOST)["game"], start)
+        self.assertEqual(room.dump()["actions"], [])
+
+        def reply(view, style):
+            self.assertEqual(style, "competitive")
+            self.assertEqual((view["seat"], view["current"]), (1, 1))
+            self.assertNotIn("draw_order", view)
+            self.assertTrue(all(set(slot) == {"colors", "ranks"} for slot in view["hand"]))
+            return view["legal"][0]
+
+        with patch("hanabi.hosted_partner.choose_hosted", side_effect=reply):
+            result = room.act(HOST, start["id"], 0, action)
+        self.assertEqual(result["game"]["turn"], 2)
+        self.assertEqual(result, Room.restore(room.dump()).view(HOST))

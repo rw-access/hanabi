@@ -74,7 +74,7 @@ class LocalTable(ThreadingHTTPServer):
             kind, sep, path = model.partition("=")
             if not sep or kind not in (
                 "ranker", "distill", "advantage", "team", "late", "action", "search", "discard",
-                "endgame", "specialist", "specialist-mixed", "protocol", "protocolvalue", "belief",
+                "endgame", "specialist", "specialist-mixed", "protocol", "protocolvalue", "belief", "curriculum",
             ):
                 raise ValueError("Use a trained stateless model in the form KIND=CHECKPOINT")
             spec = parse_candidate(f"{kind}:player={path}")
@@ -85,7 +85,7 @@ class LocalTable(ThreadingHTTPServer):
             self.teammate_display = ("Trained partner", "This model learned in simulated two-player games. "
                                     "A rank clue touching your oldest untouched card can ask you to save it. "
                                     "Other clues can point to the newest matching card as a play.")
-            if kind == "specialist-mixed":
+            if kind in ("specialist-mixed", "curriculum"):
                 self.teammate_display = ("Trained partner", "This partner watches how you give and act on clues. "
                                          "It can use Group play and save signals or look for a clue that "
                                          "makes a playable card clear from its color and rank possibilities.")

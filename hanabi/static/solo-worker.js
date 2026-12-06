@@ -1,0 +1,252 @@
+const COLORS = ["red", "yellow", "green", "blue", "white"];
+const RANKS = [1, 2, 3, 4, 5];
+const COPIES = [3, 2, 2, 2, 1];
+const COUNTS = COLORS.flatMap(() => COPIES);
+const MAX_CLUES = 8;
+
+const cardId = ({ color, rank }) => COLORS.indexOf(color) * RANKS.length + rank - 1;
+
+function randomBelow(limit) {
+  const sample = new Uint32Array(1);
+  const ceiling = 2 ** 32 - (2 ** 32 % limit);
+  do globalThis.crypto.getRandomValues(sample); while (sample[0] >= ceiling);
+  return sample[0] % limit;
+}
+
+function shuffledDeal() {
+  const cards = COLORS.flatMap((color) => RANKS.flatMap((rank) =>
+    Array.from({ length: COPIES[rank - 1] }, () => ({ color, rank }))));
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = randomBelow(i + 1);
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  return cards;
+}
+
+function slot(card) {
+  return { card, colors: COLORS.slice(), ranks: RANKS.slice() };
+}
+
+export function createGame(drawOrder = shuffledDeal(), { emptyClues = true } = {}) {
+  const counts = COUNTS.slice();
+  if (drawOrder.length !== 50) throw new Error("Expected a 50-card draw order.");
+  const deck = Array.from(drawOrder, (card) => {
+    if (!COLORS.includes(card?.color) || !RANKS.includes(card.rank) || --counts[cardId(card)] < 0) {
+      throw new Error("Invalid card in draw order.");
+    }
+    return { color: card.color, rank: card.rank };
+  }).reverse();
+  const hands = [[], []];
+  for (let i = 0; i < 5; i++) {
+    for (const hand of hands) hand.push(slot(deck.pop()));
+  }
+  return {
+    deck, hands, emptyClues,
+    fireworks: Object.fromEntries(COLORS.map((color) => [color, 0])),
+    discard: [], history: [], clues: MAX_CLUES, lives: 3, current: 0, turn: 0,
+    finalTurns: null, end: null,
+  };
+}
+
+export function legalMoves(game) {
+  if (game.end) return [];
+  const hand = game.hands[game.current];
+  const partner = game.hands[1 - game.current];
+  const moves = hand.map((_, index) => ({ type: "play", index }));
+  if (game.clues < MAX_CLUES) {
+    moves.push(...hand.map((_, index) => ({ type: "discard", index })));
+  }
+  if (game.clues) {
+    for (const [kind, values] of [["rank", RANKS], ["color", COLORS]]) {
+      for (const value of values) {
+        if (game.emptyClues || partner.some(({ card }) => card[kind] === value)) {
+          moves.push({ type: "hint", kind, value });
+        }
+      }
+    }
+  }
+  return moves;
+}
+
+function score(game) {
+  return game.end === "fuse" ? 0 : Object.values(game.fireworks).reduce((sum, rank) => sum + rank, 0);
+}
+
+function knowledge({ colors, ranks }) {
+  return { colors: colors.slice(), ranks: ranks.slice() };
+}
+
+export function viewGame(game, seat) {
+  if (seat !== 0 && seat !== 1) throw new Error("Invalid seat.");
+  const view = {
+    seat, current: game.current, turn: game.turn, score: score(game), fireworks: { ...game.fireworks },
+    clues: game.clues, lives: game.lives, remaining: game.deck.length, final_turns: game.finalTurns,
+    over: game.end !== null, end: game.end, hand: game.hands[seat].map(knowledge),
+    partner: game.hands[1 - seat].map((s) => ({ ...s.card, knowledge: knowledge(s) })),
+    discard: game.discard.map((card) => ({ ...card })), history: structuredClone(game.history),
+    legal: game.current === seat ? legalMoves(game) : [],
+  };
+  if (game.emptyClues) {
+    view.empty_clues = true;
+    view.beliefs = handBeliefs(view);
+  }
+  return view;
+}
+
+function handBeliefs(view) {
+  const handSize = view.hand.length;
+  if (!handSize) return [];
+  const counts = COUNTS.slice();
+  for (const [color, height] of Object.entries(view.fireworks)) {
+    for (let rank = 1; rank <= height; rank++) counts[cardId({ color, rank })]--;
+  }
+  for (const card of [...view.partner, ...view.discard]) counts[cardId(card)]--;
+  const masks = COUNTS.map(() => 0);
+  view.hand.forEach(({ colors, ranks }, i) => {
+    for (const color of colors) {
+      for (const rank of ranks) masks[cardId({ color, rank })] |= 1 << i;
+    }
+  });
+
+  // Count assignments of distinct physical cards to subsets of the hand.
+  const full = (1 << handSize) - 1;
+  const ways = new Float64Array(full + 1);
+  ways[0] = 1;
+  counts.forEach((count, id) => {
+    for (let copy = 0; copy < count; copy++) {
+      for (let filled = full; filled > 0; filled--) {
+        let slots = filled & masks[id];
+        while (slots) {
+          const bit = slots & -slots;
+          ways[filled] += ways[filled ^ bit];
+          slots ^= bit;
+        }
+      }
+    }
+  });
+  if (!ways[full]) throw new Error("No hand is consistent with the visible cards and clues.");
+
+  // Count compatible completions after reserving one physical copy for a slot.
+  const beliefs = view.hand.map(() => ({ possible: [], probabilities: [] }));
+  counts.forEach((count, id) => {
+    if (!count || !masks[id]) return;
+    const without = ways.slice();
+    for (let filled = 1; filled < full; filled++) {
+      let slots = filled & masks[id];
+      while (slots) {
+        const bit = slots & -slots;
+        without[filled] -= without[filled ^ bit];
+        slots ^= bit;
+      }
+    }
+    beliefs.forEach(({ possible, probabilities }, i) => {
+      const bit = 1 << i;
+      const weight = masks[id] & bit ? count * without[full ^ bit] : 0;
+      if (weight) {
+        possible.push(id);
+        probabilities.push(weight / ways[full]);
+      }
+    });
+  });
+  return beliefs;
+}
+
+export function applyMove(game, action) {
+  const move = action && typeof action === "object" && !Array.isArray(action)
+    && legalMoves(game).find((legal) => {
+      const keys = Object.keys(legal);
+      return keys.length === Object.keys(action).length
+        && keys.every((key) => Object.hasOwn(action, key) && action[key] === legal[key]);
+    });
+  if (!move) throw new Error("That action is not legal now.");
+
+  const wasFinal = game.finalTurns !== null;
+  const event = { ...move, player: game.current, turn: game.turn + 1 };
+  if (move.type === "hint") {
+    game.clues--;
+    event.matched = [];
+    const field = move.kind === "rank" ? "ranks" : "colors";
+    game.hands[1 - game.current].forEach((s, i) => {
+      const matches = s.card[move.kind] === move.value;
+      s[field] = s[field].filter((value) => (value === move.value) === matches);
+      if (matches) event.matched.push(i);
+    });
+  } else {
+    const hand = game.hands[game.current];
+    const { card } = hand.splice(move.index, 1)[0];
+    event.card = card;
+    if (move.type === "discard") {
+      game.clues++;
+      game.discard.push(card);
+    } else {
+      event.success = card.rank === game.fireworks[card.color] + 1;
+      if (event.success) {
+        game.fireworks[card.color] = card.rank;
+        if (card.rank === 5) game.clues = Math.min(MAX_CLUES, game.clues + 1);
+      } else {
+        game.lives--;
+        game.discard.push(card);
+      }
+    }
+    if (!game.lives) game.end = "fuse";
+    else if (score(game) === 25) game.end = "perfect";
+    else if (game.deck.length) {
+      hand.push(slot(game.deck.pop()));
+      if (!game.deck.length) game.finalTurns = 2;
+    }
+  }
+  if (wasFinal && --game.finalTurns === 0 && !game.end) game.end = "deck";
+  game.turn++;
+  game.current = 1 - game.current;
+  game.history.push(event);
+}
+
+export function createSoloSession(createPartner) {
+  let current = null;
+  const snapshot = () => current && ({
+    ...viewGame(current.game, 0), id: current.id, recording: false, mode: current.mode,
+  });
+  return async (method, body = {}) => {
+    if (method === "view") return snapshot();
+    if (method === "new") {
+      const mode = body.mode ?? "casual";
+      if (mode !== "casual" && mode !== "competitive") throw new Error("Choose a solo play style.");
+      const partner = await createPartner(mode);
+      current = { game: createGame(), partner, id: globalThis.crypto.randomUUID(), mode };
+      return snapshot();
+    }
+    if (method !== "move") throw new Error("Unknown solo request.");
+    if (!current || body.id !== current.id || body.turn !== current.game.turn) {
+      throw new Error("This position has changed. Refresh the table.");
+    }
+    if (current.game.end || current.game.current !== 0) throw new Error("It is not your turn.");
+
+    const game = structuredClone(current.game);
+    applyMove(game, body.action);
+    if (!game.end) {
+      const partnerView = viewGame(game, 1);
+      applyMove(game, await current.partner.choose(partnerView));
+    }
+    current.game = game;
+    return snapshot();
+  };
+}
+
+// A request pair advances the table in one operation, even if loading the model
+// or choosing a move is asynchronous.
+if (typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope) {
+  const request = createSoloSession(async (mode) => {
+    const { createPartner } = await import("./solo-policy.js");
+    return createPartner(mode);
+  });
+  let queue = Promise.resolve();
+  globalThis.addEventListener("message", ({ data: { id, method, body } }) => {
+    queue = queue.then(async () => {
+      try {
+        globalThis.postMessage({ id, game: await request(method, body) });
+      } catch (error) {
+        globalThis.postMessage({ id, error: error.message });
+      }
+    });
+  });
+}

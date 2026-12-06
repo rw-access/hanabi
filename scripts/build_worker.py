@@ -1,4 +1,6 @@
 """Stage the public board and the Python modules used by online games."""
+from base64 import b85encode
+from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile, rmtree
 import sys
@@ -8,8 +10,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from hanabi.server import TEAMMATES
 
-MODULES = ("__init__.py", "rooms.py", "game.py", "beliefs.py", "bots.py", "group_policy.py")
-ASSETS = ("index.html", "app.js", "room-client.js", "styles.css", "cards.css", "deck.webp", "icon.png")
+MODULES = (
+    "__init__.py", "rooms.py", "game.py", "beliefs.py", "bots.py", "group_policy.py", "hosted_partner.py",
+    "team_curriculum.py", "team_distill.py", "arena.py", "conventions.py", "evaluate.py", "train.py",
+    "learner.py", "literal_specialist.py", "distill_ranker.py", "action_student.py", "clue_ranker.py",
+    "discard_policy.py", "partner_model.py", "pragmatic_belief.py",
+)
+ASSETS = (
+    "index.html", "app.js", "room-client.js", "styles.css", "cards.css", "deck.webp", "icon.png",
+    "solo-worker.js", "solo-policy.js", "recurrent.weights",
+)
+CURRICULUM = ROOT / "docs/training-20261205-evening/mixed/curriculum.npz"
+CURRICULUM_SHA256 = "2ed2bbc36c1b091f0853b80295c255ef58595eacecacc499bebc8030feb8be01"
 
 
 def build():
@@ -25,6 +37,10 @@ def build():
         copyfile(ROOT / "worker" / "entry.py", package.parent / "entry.py")
         for name in MODULES:
             copyfile(ROOT / "hanabi" / name, package / name)
+        checkpoint = CURRICULUM.read_bytes()
+        if sha256(checkpoint).hexdigest() != CURRICULUM_SHA256:
+            raise ValueError("The hosted model differs from the published checkpoint")
+        (package / "hosted_weights.py").write_text(f"CHECKPOINT = {b85encode(checkpoint)!r}\n")
 
         board = stage / "assets" / "play" / "hanabi"
         board.mkdir(parents=True)

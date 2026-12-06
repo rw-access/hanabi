@@ -93,17 +93,34 @@ async function main() {
     assert.equal(await text(host, "#outcome-body"), await text(guest, "#outcome-body"));
 
     await observer.goto(base);
-    await button(observer, "Play with Adaptive").click();
+    await button(observer, "Play with AI online").click();
     await observer.locator("#table").waitFor();
-    assert.equal(await text(observer, "#teammate-name"), "Adaptive");
+    assert.equal(await text(observer, "#teammate-name"), "Trained AI");
     await observer.locator("#hand button").first().click();
     await button(observer, "Play card").click();
     await waitMoves(observer, 2);
     await observer.reload();
     await observer.locator("#table").waitFor();
     assert.equal(await observer.locator("#history li").count(), 2);
+
+    await observer.context().clearCookies();
+    const downloaded = [];
+    observer.context().on("request", (request) => downloaded.push(new URL(request.url()).pathname));
+    await observer.goto(base);
+    await button(observer, "Play solo on this device").waitFor();
+    assert.equal(downloaded.some((path) => path.endsWith(".weights")), false);
+    await observer.locator("#play-style").selectOption("competitive");
+    await button(observer, "Play solo on this device").click();
+    await observer.locator("#table").waitFor();
+    assert.equal(await text(observer, "#partner-type"), "On-device · Competitive");
+    assert.equal(downloaded.filter((path) => path.endsWith("recurrent.weights")).length, 1);
+    await observer.context().setOffline(true);
+    await observer.locator("#hand button").first().click();
+    await button(observer, "Play card").click();
+    await waitMoves(observer, 2);
+    assert.equal(downloaded.some((path) => path.includes("/api/")), false);
     assert.deepEqual(errors, []);
-    console.log("Passed two-seat room creation, explicit join, privacy, reconnect, full deal and Adaptive solo play");
+    console.log("Passed room privacy, reconnect, full deal, hosted model and offline local inference");
   } finally {
     await browser.close();
   }

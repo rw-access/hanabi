@@ -93,7 +93,9 @@ class Default(WorkerEntrypoint):
                 body = await read_body(request)
             except ValueError as exc:
                 return error(str(exc), 400)
-            if set(body) != {"mode"} or body["mode"] not in ("online", "solo"):
+            mode = body.get("mode")
+            if (mode not in ("online", "solo") or set(body) - {"mode", "style"} or
+                    ("style" in body and (mode != "solo" or body["style"] not in ("casual", "competitive")))):
                 return error("Choose online or solo play.", 400)
             for _ in range(8):
                 code = "".join(secrets.choice(ALPHABET) for _ in range(8))
@@ -146,7 +148,8 @@ class GameRoom(DurableObject):
                 if saved:
                     return error("Room code in use.", 409)
                 token = secrets.token_urlsafe(32)
-                room = Room.create(code, body["mode"], token)
+                style = body.get("style", "casual") if body["mode"] == "solo" else None
+                room = Room.create(code, body["mode"], token, style)
                 snapshot = room.view(token)
                 changed = True
             else:

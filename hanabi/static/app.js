@@ -5,6 +5,9 @@ const roomsEnabled = document.documentElement.dataset.rooms === "enabled";
 const botName = $("teammate-name").textContent;
 let teammateName = botName;
 let roomClient = null;
+let soloWorker = null;
+let soloActive = false;
+let soloRequestId = 0;
 const recordingSettings = $("recording-settings");
 const saveReplay = $("save-replay");
 const recordingEnabled = !recordingSettings.hidden;
@@ -306,8 +309,10 @@ function updateControls() {
   $("retry").disabled = busy;
   $("deal").disabled = busy || !online;
   $("restart").disabled = busy || !online;
-  $("deal").textContent = busy ? "Loading table…" : roomsEnabled ? "Play with Adaptive" : "Deal me in";
+  $("deal").textContent = busy ? "Loading table…" : roomsEnabled ? "Play solo on this device" : "Deal me in";
   if (roomsEnabled) {
+    $("hosted-solo").disabled = busy;
+    $("play-style").disabled = busy;
     $("create-room").disabled = busy;
     $("join-seat").disabled = busy;
   }
@@ -485,7 +490,79 @@ function applyGame(next) {
   online = true;
 }
 
+function askSolo(method, body) {
+  if (!soloWorker) soloWorker = new Worker(new URL("solo-worker.js", location.href), { type: "module" });
+  const worker = soloWorker;
+  const id = ++soloRequestId;
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => fail(), 20000);
+    const cleanup = () => {
+      clearTimeout(timeout);
+      worker.removeEventListener("message", read);
+      worker.removeEventListener("error", fail);
+    };
+    const fail = () => {
+      cleanup();
+      worker.terminate();
+      soloWorker = null;
+      reject(new Error("The local game stopped. Start a new deal to reconnect."));
+    };
+    const read = ({ data }) => {
+      if (data.id !== id) return;
+      cleanup();
+      if (data.error) reject(new Error(data.error));
+      else resolve(data.game);
+    };
+    worker.addEventListener("message", read);
+    worker.addEventListener("error", fail);
+    worker.postMessage({ id, method, body });
+  });
+}
+
+async function writeSolo(method, body) {
+  if (busy) return;
+  busy = true;
+  notice();
+  updateControls();
+  try {
+    const next = await askSolo(method, body);
+    const oldTurn = method === "move" ? game.turn : 0;
+    soloActive = !!next;
+    setTeammate("Recurrent AI", next ? "On-device · " + cap(next.mode) : "AI partner",
+      "This AI learned by playing both seats. Use clear clues for plays and saves.");
+    applyGame(next);
+    const moves = next?.history.filter((event) => event.turn > oldTurn) ?? [];
+    $("announcement").textContent = [...moves.map(eventsText), next?.over ? "Game over." : "Your turn."].join(" ");
+    render();
+    if (next?.over) $("outcome-title").focus({ preventScroll: true });
+    else if (method === "new") $("table-title").focus({ preventScroll: true });
+  } catch (error) {
+    if (!soloWorker && soloActive) {
+      soloActive = false;
+      applyGame(null);
+      render();
+    }
+    notice(error.message);
+  } finally {
+    busy = false;
+    updateControls();
+  }
+}
+
+function setTeammate(name, label, rules) {
+  teammateName = name;
+  $("teammate-name").textContent = name;
+  $("partner-type").textContent = label;
+  $("partner").setAttribute("aria-label", `${name}’s cards`);
+  $("bot-rules").hidden = !rules;
+  $("bot-rules").textContent = rules;
+}
+
 async function refresh() {
+  if (soloActive) {
+    await writeSolo("view");
+    return;
+  }
   if (roomsEnabled) {
     if (roomClient) await roomClient.refresh();
     else window.location.reload();
@@ -548,13 +625,14 @@ async function write(path, body) {
 function submit(action) {
   if (!game || !action) return;
   const move = { id: game.id, turn: game.turn, action };
-  if (roomClient) void roomClient.move(move);
+  if (soloActive) void writeSolo("move", move);
+  else if (roomClient) void roomClient.move(move);
   else void write("api/action", move);
 }
 
 function newDeal() {
   if (roomClient) {
-    void roomClient.create("solo");
+    void writeSolo("new", { mode: $("play-style").value });
     return;
   }
   const options = recordingEnabled ? { record: saveReplay.checked } : {};
@@ -569,6 +647,14 @@ function newDeal() {
 }
 
 $("deal").addEventListener("click", newDeal);
+$("play-style").addEventListener("change", () => {
+  $("style-details").textContent = $("play-style").value === "casual"
+    ? "Casual avoids uncertain plays on the last fuse."
+    : "Competitive lets the model weigh risk against score.";
+});
+$("hosted-solo").addEventListener("click", () => {
+  void roomClient?.create("solo", $("play-style").value);
+});
 $("restart").addEventListener("click", () => {
   if (roomsEnabled) {
     window.location.assign("./");
@@ -596,13 +682,15 @@ if (roomsEnabled) {
       api, notice,
       setBusy(value) { busy = value; updateControls(); },
       show(next) {
+        if (soloActive) return;
         const oldGame = game;
         const human = next?.mode === "online";
-        teammateName = human ? "Teammate" : botName;
-        $("teammate-name").textContent = teammateName;
-        $("partner-type").textContent = human ? "Online partner" : "AI partner";
-        $("partner").setAttribute("aria-label", `${teammateName}’s cards`);
-        $("bot-rules").hidden = human || !next;
+        const style = next?.game?.play_style;
+        const rules = style ? "This AI adapts its clues to patterns in your play."
+          : "Adaptive looks for a clear play or an urgent save.";
+        setTeammate(human ? "Teammate" : style ? "Trained AI" : botName,
+          human ? "Online partner" : style ? "Hosted AI · " + cap(style) : "AI partner",
+          next && !human ? rules : "");
         applyGame(next?.game ?? null);
         render();
         if (game) {
@@ -616,6 +704,7 @@ if (roomsEnabled) {
         }
       },
     });
+    $("solo-style").hidden = false;
     return roomClient.start();
   }).catch(() => {
     $("opening-table").hidden = true;

@@ -1,14 +1,19 @@
 # Hanabi online
 
-The public board offers solo play with Adaptive and invite-only games for two people. Create a room and send the link or eight-character code to a teammate. Opening the link previews the invite. **Join room** claims the second seat. Reloading in the same browser restores your seat. An idle room expires after 24 hours.
+The public board offers on-device solo, hosted solo with a trained partner, and invite-only games for two people. On-device solo downloads the recurrent model when the first deal starts. After loading, the game runs without a connection for the life of the tab. Hosted solo stores the game in a room so a reload can resume the deal. In either solo mode Casual avoids uncertain plays with one fuse left, and Competitive uses the model's own move selection.
+
+Create a room and send the link or eight-character code to a teammate. Opening the link previews the invite. **Join room** claims the second seat. Reloading in the same browser restores your seat. An idle room expires after 24 hours.
 
 ## Local development
 
-Use Node.js 22.18+ and Python 3.13 with pip. Run these commands from the project root.
+Use Node.js 22.18+ and Python with pip. The Worker uses Pyodide's Python 3.14 NumPy wheel. Run these commands from the project root.
 
 ```sh
 npm ci
 python3 -m pip install --target python_modules --no-deps --no-compile --require-hashes -r worker/requirements.txt
+python3 -m pip install --target python_modules --no-deps --no-compile --only-binary=:all: \
+  --platform pyemscripten_2026_0_wasm32 --python-version 3.14 --implementation cp --abi cp314 \
+  --require-hashes -r worker/requirements-wasm.txt
 npm run dev:worker
 ```
 
@@ -21,6 +26,7 @@ python3 -m unittest discover
 python3 -m tests.online_runtime http://localhost:8787/play/hanabi/
 npx playwright install chromium
 npm run test:online
+node --test tests/solo-engine.test.mjs tests/solo-policy.mjs
 npm run check:worker
 ```
 

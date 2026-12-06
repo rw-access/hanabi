@@ -29,12 +29,12 @@ class Room:
         self._game = game
 
     @classmethod
-    def create(cls, code, mode, token):
+    def create(cls, code, mode, token, style=None):
         if mode not in ("solo", "online"):
             raise RoomError(400, "Unknown table mode.")
         digest = _token_hash(token)
         game = Game(empty_clues=True)
-        return cls({
+        record = {
             "format": 1,
             "code": code,
             "mode": mode,
@@ -42,7 +42,12 @@ class Room:
             "seats": [digest, None],
             "draw_order": game.initial_draw_order(),
             "actions": [],
-        }, game)
+        }
+        if style is not None:
+            if mode != "solo" or style not in ("casual", "competitive"):
+                raise RoomError(400, "Choose a solo play style.")
+            record["play_style"] = style
+        return cls(record, game)
 
     @classmethod
     def restore(cls, record):
@@ -90,6 +95,8 @@ class Room:
         if not self._waiting:
             status = "finished" if self._game.over else "playing"
             game = dict(self._game.view(seat), id=self._record["deal_id"], recording=False)
+            if "play_style" in self._record:
+                game["play_style"] = self._record["play_style"]
         return {"code": self._record["code"], "mode": self._record["mode"],
                 "seat": seat, "status": status, "game": game}
 
@@ -107,13 +114,24 @@ class Room:
             raise RoomError(409, "This position has changed. Refresh the table.")
         if game.over or seat != game.current:
             raise RoomError(409, "It is not your turn.")
+        solo = self._record["mode"] == "solo"
+        if solo:
+            game = deepcopy(game)
         try:
             game.apply(action)
         except IllegalMove as error:
             raise RoomError(422, str(error)) from error
-        self._record["actions"].append(dict(action))
-        if self._record["mode"] == "solo" and not game.over:
-            reply = choose(game.view(1), "adaptive")
+        actions = [dict(action)]
+        if solo and not game.over:
+            style = self._record.get("play_style")
+            if style is None:
+                reply = choose(game.view(1), "adaptive")
+            else:
+                from .hosted_partner import choose_hosted
+
+                reply = choose_hosted(game.view(1), style)
             game.apply(reply)
-            self._record["actions"].append(reply)
+            actions.append(reply)
+        self._game = game
+        self._record["actions"].extend(actions)
         return self._public(seat)
