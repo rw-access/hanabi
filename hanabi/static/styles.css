@@ -259,6 +259,16 @@ dialog p { margin-bottom: 1rem; }
 }
 #replay-prev-turn .replay-chevron { margin: 0 0 0 3px; transform: rotate(225deg); }
 #replay-event { min-height: 1.4em; margin: .48rem 0; color: var(--gold); font-size: .9rem; }
+#replay-notes { margin-bottom: .55rem; border: 1px solid var(--border); border-radius: 8px; padding: .5rem .58rem; background: #152625; }
+#replay-notes h3 { margin-bottom: .3rem; font-size: .83rem; }
+#replay-notes p { margin: 0; font-size: .82rem; }
+#replay-notes-status, #replay-note-odds { color: var(--muted); }
+#replay-note-turns { display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; list-style: none; }
+#replay-note-turns .button { min-height: 38px; padding: .26rem .48rem; font-size: .76rem; }
+#replay-note-turns [aria-current="step"] { background: #374137; border-color: var(--gold); color: #ffe0a4; }
+#replay-note { display: grid; gap: .22rem; margin-top: .48rem; border-left: 2px solid var(--gold); padding-left: .55rem; }
+#replay-note-coach { color: var(--gold); }
+#replay-note-compare { justify-self: start; min-height: 36px; padding: .2rem .4rem; font-size: .76rem; }
 .replay-board-status { border-block: 1px solid var(--border); padding: .35rem 0; margin-bottom: .45rem; }
 .replay-board-status p { margin: 0; font-size: .78rem; }
 #replay-stacks { display: flex; gap: .24rem; list-style: none; padding: 0; }

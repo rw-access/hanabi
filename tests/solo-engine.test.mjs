@@ -112,6 +112,7 @@ test("solo requests expose just the human view and commit a move pair once", asy
   const { can_finish, ...firstFrame } = first;
   assert.equal(can_finish, false);
   assert.deepEqual(await request("replay", { id: first.id, turn: 0 }), { ...firstFrame, legal: [] });
+  await assert.rejects(request("review-notes", { id: first.id }), /Finish the deal/);
   await assert.rejects(request("finish", { id: after.id, turn: after.turn }), /still reachable/);
   await assert.rejects(request("replay", { id: first.id, turn: 0, reveal: true }), /Finish the deal/);
   await assert.rejects(request("replay", { id: "old-deal", turn: 0 }), /no longer available/);
@@ -243,4 +244,92 @@ test("a blocked deal banks its score atomically and reviews the same final turn"
   });
   assert.equal((await first("replay", { id, turn: turn - 1 })).over, false);
   assert.deepEqual(await first("view"), finished);
+});
+
+test("review notes explain only the seat's mistakes using observations before each move", async () => {
+  const counts = [3, 2, 2, 2, 1];
+  const cards = ["red", "yellow", "green", "blue", "white"].flatMap((color) =>
+    counts.flatMap((count, i) => Array.from({ length: count }, () => ({ color, rank: i + 1 }))));
+  const initial = [
+    ["red", 1], ["red", 4], ["red", 2], ["red", 4], ["red", 5], ["blue", 5],
+    ["red", 2], ["white", 2], ["red", 3], ["green", 4], ["yellow", 5],
+  ].map(([color, rank]) => cards.splice(cards.findIndex((c) => c.color === color && c.rank === rank), 1)[0]);
+  const game = createGame([...initial, ...cards]);
+  const play = (index) => ({ type: "play", index });
+  const discard = (index) => ({ type: "discard", index });
+  const hint = (kind, value) => ({ type: "hint", kind, value });
+  const red = hint("color", "red");
+  const two = hint("rank", 2);
+  const observations = [[], []];
+  const actions = [
+    play(0), hint("rank", 4), discard(0), two, red, discard(0), red, discard(0),
+    discard(0), red, play(1), two, discard(0), play(0), play(0),
+  ];
+  for (const action of actions) {
+    observations[game.current].push(viewGame(game, game.current));
+    applyMove(game, action);
+  }
+  assert.equal(game.end, "fuse");
+  assert.equal(game.history[14].card.color, "yellow");
+
+  let reviewMode;
+  let views;
+  const newPartner = async (mode) => {
+    reviewMode = mode;
+    views = [];
+    return {
+      choose(view) {
+        views.push(view);
+        assert.equal(view.history.length, view.turn);
+        assert.ok(view.hand.every((slot) => Object.keys(slot).join() === "colors,ranks"));
+        assert.equal(Object.hasOwn(view, "revealed_hand"), false);
+        // A recommendation for a later mistake will depend on earlier calls.
+        return views.length > 1 ? view.legal.find((move) => move.type === "hint" &&
+          move.kind === "color" && move.value === "red") : view.legal[0];
+      },
+    };
+  };
+  const id = "terminal-review";
+  const record = { version: 1, id, mode: "competitive", game, carry: new Float32Array(128).fill(1) };
+  const store = {
+    async read() { return structuredClone(record); },
+    async write() { assert.fail("Reading notes must not save a game."); },
+  };
+  const local = createSoloSession(newPartner, store);
+  const before = await local("resume");
+  await assert.rejects(local("review-notes", { id: "wrong-id" }), /no longer available/);
+  const result = await local("review-notes", { id });
+  assert.deepEqual(views, observations[0]);
+  assert.equal(reviewMode, "competitive");
+  assert.deepEqual(result.notes.map((note) => [note.turn, note.fuseLost, note.lastFuse,
+    note.previousScore, note.blockedPoints, note.playChance === null]), [
+    [11, true, false, 1, 0, false],
+    [13, false, false, 1, 2, true],
+    [15, true, true, 1, 1, false],
+  ]);
+  assert.equal(result.notes[0].playChance, 0);
+  assert.ok(result.notes[2].playChance > 0 && result.notes[2].playChance < 1);
+  for (const note of result.notes) {
+    const { partner } = observations[0].find((frame) => frame.turn === note.turn - 1);
+    assert.deepEqual(note.recommendation, {
+      ...red, matched: partner.flatMap((card, i) => card.color === "red" ? [i] : []),
+    });
+  }
+  assert.deepEqual(await local("view"), before);
+
+  const hosted = createSoloSession(newPartner);
+  const report = (seat) => ({
+    seat, history: game.history.map((event) => ({ ...event, hidden_deck: initial })),
+    observations: observations[seat].map((frame) => ({
+      ...frame, history: game.history, revealed_hand: [{ color: "red", rank: 5 }],
+      hand: frame.hand.map((slot) => ({ ...slot, color: "red", rank: 5 })),
+    })),
+  });
+  assert.deepEqual(await hosted("review-notes", { report: report(0) }), result);
+  assert.equal(reviewMode, "casual");
+  assert.deepEqual(views, observations[0].map(({ over, end, ...frame }) => frame));
+  const second = await hosted("review-notes", { report: report(1) });
+  assert.deepEqual(second.notes.map(({ turn, blockedPoints }) => [turn, blockedPoints]), [[8, 2], [14, 1]]);
+  assert.deepEqual(views, observations[1].map(({ over, end, ...frame }) => frame));
+  await assert.rejects(hosted("review-notes", { report: { ...report(0), observations: [] } }), /Invalid game review/);
 });

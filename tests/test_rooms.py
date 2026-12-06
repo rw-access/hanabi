@@ -99,6 +99,38 @@ class RoomTests(unittest.TestCase):
             self.assertEqual(room.replay(token, reveal), {"game": {**plain, "revealed_hand": expected}})
         self.assertEqual(room.dump(), finished)
 
+    def test_post_game_review_contains_only_the_callers_pre_move_views(self):
+        room = self.create()
+        room.join(GUEST)
+        people = (HOST, GUEST)
+        current = room.view(HOST)["game"]
+        deal = current["id"]
+        query = f"id={deal}"
+        self.rejected(403, room.review, STRANGER, query)
+        self.rejected(409, room.review, HOST, query)
+        self.rejected(409, room.review, HOST, "id=old-deal")
+        self.rejected(400, room.review, HOST, f"{query}&seat=1")
+        self.rejected(400, room.review, HOST, f"{query}&id=other")
+
+        expected = ([], [])
+        while not current["over"]:
+            self.assertLess(current["turn"], 150)
+            seat = current["current"]
+            before = room.view(people[seat])["game"]
+            expected[seat].append({key: value for key, value in before.items()
+                                   if key not in ("id", "recording", "history")})
+            move = next(action for action in before["legal"]
+                        if action["type"] == ("hint" if not before["turn"] else "play"))
+            current = room.act(people[seat], deal, before["turn"], move)["game"]
+
+        final = room.dump()
+        restored = Room.restore(final)
+        for seat, token in enumerate(people):
+            self.assertEqual(restored.review(token, query),
+                             {"game": {"seat": seat, "history": current["history"],
+                                       "observations": expected[seat]}})
+        self.assertEqual(restored.dump(), final)
+
     def test_moves_validate_before_mutation_and_stale_retry_applies_only_once(self):
         room = self.create()
         room.join(GUEST)

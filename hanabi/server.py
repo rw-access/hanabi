@@ -21,12 +21,15 @@ from urllib.parse import urlsplit
 from .bots import choose
 from .game import Game, IllegalMove
 from .recordings import RecordingStore
-from .rooms import RoomError, replay_frame
+from .rooms import RoomError, replay_frame, review_game
 
 STATIC = Path(__file__).parent / "static"
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/solo-worker.js": ("solo-worker.js", "text/javascript; charset=utf-8"),
+    "/solo-policy.js": ("solo-policy.js", "text/javascript; charset=utf-8"),
+    "/recurrent.weights": ("recurrent.weights", "application/octet-stream"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
     "/cards.css": ("cards.css", "text/css; charset=utf-8"),
     "/deck.webp": ("deck.webp", "image/webp"),
@@ -67,6 +70,11 @@ class Session:
         frame = replay_frame(self.game, self.draw_order, self.actions, 0, self.deal_id, query)
         frame["recording"] = self.recording
         return {"game": frame}
+
+    def review(self, query):
+        if self.draw_order is None:
+            raise RoomError(409, "This deal is no longer available.")
+        return {"game": review_game(self.game, self.draw_order, self.actions, 0, self.deal_id, query)}
 
 
 class LocalTable(ThreadingHTTPServer):
@@ -209,13 +217,13 @@ class Handler(BaseHTTPRequestHandler):
                 result = session.public() if session else {"game": None}
             return self._send(result)
         path, _, query = self.path.partition("?")
-        if path == "/api/replay":
+        if path in ("/api/replay", "/api/review"):
             try:
                 with self.server.lock:
                     session = self.server.sessions.get(self._key())
                     if session is None or time.monotonic() - session.touched >= TTL:
                         raise RoomError(403, "A valid table credential is required.")
-                    result = session.replay(query)
+                    result = session.replay(query) if path == "/api/replay" else session.review(query)
             except RoomError as exc:
                 return self._send({"error": str(exc)}, exc.status)
             return self._send(result)

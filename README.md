@@ -9,7 +9,7 @@ Play a two-seat game of Hanabi. You see your teammate’s cards, they see yours,
 
 Solo offers **Casual**, which protects the last fuse against uncertain plays, and **Competitive**, which uses the chosen model’s usual ranking. [Online game guide](worker/README.md)
 
-**Review** lets you step through a deal or drag the slider to any turn. During play, replay shows what your seat could see at the time. You can reveal your old card faces once the deal ends. In on-device solo, **Finish deal** banks your score when no more points are reachable.
+**Review** lets you step through a deal or drag the slider to any turn. During play, replay shows what your seat could see at the time. Once the deal ends, **Key moves** explains your misplays and last-copy losses and shows what the computer would have chosen with the information you had. You can also reveal your old card faces. In on-device solo, **Finish deal** banks your score when no more points are reachable.
 
 ## Play on a self-hosted server
 

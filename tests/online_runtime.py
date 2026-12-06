@@ -89,6 +89,11 @@ class OnlineRuntimeTests(unittest.TestCase):
         def replay(turn, reveal=0, replay_id=deal_id):
             return f"{path}/replay?id={replay_id}&turn={turn}&reveal={reveal}"
 
+        review = f"{path}/review?id={deal_id}"
+        self.status(403, review)
+        self.status(409, review, None, host)
+        self.status(409, f"{path}/review?id=stale-deal", None, host)
+        self.status(400, f"{review}&seat=1", None, host)
         self.status(403, replay(0))
         self.status(409, replay(0, reveal=1), None, host)
         self.status(409, replay(1), None, host)
@@ -147,6 +152,15 @@ class OnlineRuntimeTests(unittest.TestCase):
                     self.assertIsNone(set_cookie)
                     self.assertEqual(replayed, {"game": {**snapshot["game"], "legal": [],
                                                         "revealed_hand": game.training_hand(seat)}})
+        self.assertEqual(read_both(), positions[-1])
+        for seat, player in enumerate(players):
+            reviewed, set_cookie = self.status(200, review, None, player)
+            self.assertIsNone(set_cookie)
+            expected = [{k: v for k, v in views[seat]["game"].items()
+                         if k not in ("id", "recording", "history")}
+                        for views in positions[:-1] if views[seat]["game"]["current"] == seat]
+            self.assertEqual(reviewed, {"game": {"seat": seat, "history": positions[-1][seat]["game"]["history"],
+                                                  "observations": expected}})
         self.assertEqual(read_both(), positions[-1])
         self.status(409, path + "/move", {"id": deal_id, "turn": game.turn, "action": actions[0]}, host)
 

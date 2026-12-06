@@ -108,6 +108,7 @@ async function main() {
     assert.ok(await guest.locator("#replay-hand .clue-match").count() > 0);
     assert.equal(await guest.locator("#replay-hand .card-back").count(), 5);
     assert.equal(await guest.locator("#replay-reveal").isVisible(), false);
+    assert.equal(await guest.locator("#replay-notes").isVisible(), false);
     await nextTurn.focus();
     await guest.keyboard.press("Enter");
     await guest.waitForFunction(() => document.getElementById("replay-position").textContent === "Turn 2 of 2");
@@ -134,12 +135,34 @@ async function main() {
       const actor = turn % 2 ? guest : host;
       if (await actor.locator("#outcome").isVisible()) break;
       await waitTurn(actor, "Your turn");
-      await actor.locator("#hand button").first().click();
+      const { game } = await state(actor === host ? guest : host, code);
+      const unplayable = game.partner.findIndex((card) => card.rank !== game.fireworks[card.color] + 1);
+      await actor.locator("#hand button").nth(Math.max(0, unplayable)).click();
       await button(actor, "Play card").click();
       await Promise.all([waitMoves(host, turn + 1), waitMoves(guest, turn + 1)]);
     }
     await Promise.all([host.locator("#outcome").waitFor(), guest.locator("#outcome").waitFor()]);
     assert.equal(await text(host, "#outcome-body"), await text(guest, "#outcome-body"));
+    const completed = (await state(host, code)).game;
+    assert.equal(completed.score, 0);
+    const finalPlayer = completed.history.at(-1).player === 0 ? host : guest;
+    await button(finalPlayer, "Review").click();
+    const finalNote = button(finalPlayer, `Turn ${completed.turn} · Last fuse`);
+    await finalNote.waitFor();
+    assert.match(await text(finalPlayer, "#replay-note-impact"), /last fuse.*0/i);
+    assert.match(await text(finalPlayer, "#replay-note-coach"), /The computer would/);
+    await button(finalPlayer, "Previous turn").click();
+    await finalPlayer.waitForFunction(() => document.querySelector("#replay-note").hidden);
+    await finalNote.click();
+    await finalPlayer.locator('#replay-note-turns [aria-current="step"]').waitFor();
+    assert.match(await text(finalPlayer, "#replay-event"), /^You misplayed /);
+    await button(finalPlayer, "See hand before move").click();
+    await button(finalPlayer, "See result").waitFor();
+    assert.equal(await text(finalPlayer, "#replay-position"), `Turn ${completed.turn - 1} of ${completed.turn}`);
+    assert.equal(await finalNote.getAttribute("aria-current"), "step");
+    await button(finalPlayer, "See result").click();
+    await finalPlayer.waitForFunction((turn) => document.querySelector("#replay-position").textContent === `Turn ${turn} of ${turn}`, completed.turn);
+    await button(finalPlayer, "Back to table").click();
 
     const downloaded = [];
     observer.context().on("request", (request) => downloaded.push(new URL(request.url()).pathname));
@@ -207,6 +230,9 @@ async function main() {
     }
     const finalMoves = await history.count();
     await button(observer, "Review").click();
+    await observer.locator("#replay-notes").waitFor();
+    await observer.waitForFunction(() => document.querySelector("#replay-notes-status").hidden ||
+      document.querySelector("#replay-notes-status").textContent.startsWith("No misplays"));
     await observer.locator("#replay-slider").fill("0");
     await observer.waitForFunction(() => document.getElementById("replay-position").textContent === "Start of deal");
     await observer.getByRole("checkbox", { name: "Show my card faces" }).check();
@@ -233,7 +259,7 @@ async function main() {
     }
     assert.equal(downloaded.some((path) => path.includes("/api/")), false);
     assert.deepEqual(errors, []);
-    console.log("Passed room privacy, replay navigation, reconnect, offline solo, and hold-to-peek");
+    console.log("Passed room privacy, post-game model notes, replay navigation, reconnect, offline solo, and hold-to-peek");
   } finally {
     await browser.close();
   }

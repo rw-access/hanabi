@@ -54,6 +54,7 @@ let clue = null;
 let mobileCluesOpen = false;
 let partnerClueHold = null;
 let replay = null;
+let replayNotesCache = null;
 
 function el(tag, text = "", className = "") {
   const elem = document.createElement(tag);
@@ -748,6 +749,84 @@ function showReplayFrame(frame) {
   $("replay-board").hidden = false;
 }
 
+function reviewRecommendation(move) {
+  if (move.type !== "hint") return `${move.type} card ${move.index + 1}`;
+  if (!move.matched.length) return `give “No ${absentValue(move)}”`;
+  const cards = move.matched.map((index) => String(index + 1));
+  return `clue ${nameClue(move)} on ${cards.length === 1 ? "card" : "cards"} ${cardList.format(cards)}`;
+}
+
+function renderReplayNote() {
+  const notedTurn = replay?.beforeNote ?? replay?.turn;
+  const note = replay?.notes?.find(({ turn }) => turn === notedTurn);
+  $("replay-note").hidden = !note;
+  for (const button of $("replay-note-turns").querySelectorAll("button")) {
+    button.setAttribute("aria-current", Number(button.dataset.turn) === notedTurn ? "step" : "false");
+    button.setAttribute("aria-disabled", String(Boolean(replay?.loading)));
+  }
+  if (!note) return;
+
+  const event = replay.history[note.turn - 1];
+  const impact = [];
+  if (note.lastFuse) {
+    impact.push(note.previousScore ? `The last fuse took the score from ${note.previousScore} to 0.`
+      : "That was the last fuse. The deal ended at 0.");
+  }
+  if (note.blockedPoints) {
+    impact.push(`Losing the last ${cardName(event.card)} blocked ${note.blockedPoints} ${note.blockedPoints === 1 ? "point" : "points"}.`);
+  }
+  $("replay-note-impact").textContent = impact.join(" ");
+  $("replay-note-impact").hidden = impact.length === 0;
+  $("replay-note-odds").hidden = note.playChance === null;
+  if (note.playChance !== null) {
+    const card = `Card ${event.index + 1}`;
+    $("replay-note-odds").textContent = note.playChance === 0
+      ? `${card} couldn’t play based on your clues and visible cards.`
+      : `${card} had a ${percent(note.playChance)} chance of playing based on your clues and visible cards.`;
+  }
+  const move = note.recommendation;
+  const agrees = ["type", "index", "kind", "value"].every((key) => event[key] === move[key]);
+  $("replay-note-coach").textContent = agrees ? "The computer would have made the same move."
+    : `The computer would ${reviewRecommendation(move)}.`;
+  const compare = $("replay-note-compare");
+  compare.textContent = replay.beforeNote ? "See result" : "See hand before move";
+  compare.setAttribute("aria-disabled", String(replay.loading));
+}
+
+async function loadReplayNotes(review) {
+  $("replay-notes-status").textContent = "Checking your moves…";
+  $("replay-notes-status").hidden = false;
+  if (replayNotesCache?.id !== review.id) {
+    const result = review.solo ? askSolo("review-notes", { id: review.id })
+      : api(`${review.path}/review?${new URLSearchParams({ id: review.id })}`).then(({ game: report }) =>
+        askSolo("review-notes", { report }));
+    replayNotesCache = { id: review.id, result };
+  }
+  const cached = replayNotesCache;
+  try {
+    const { notes } = await cached.result;
+    if (replay !== review) return;
+    review.notes = notes;
+    $("replay-notes-status").hidden = notes.length > 0;
+    $("replay-notes-status").textContent = notes.length ? "" : "No misplays or last-copy losses on your turns.";
+    $("replay-note-turns").replaceChildren(...notes.map((note) => {
+      const kind = note.lastFuse ? "Last fuse" : note.fuseLost ? "Fuse lost" : "Last copy";
+      const item = el("li");
+      const button = el("button", `${note.turn} · ${kind}`, "button quiet");
+      button.type = "button";
+      button.setAttribute("aria-label", `Turn ${note.turn} · ${kind}`);
+      button.dataset.turn = note.turn;
+      button.addEventListener("click", () => void seekReplay(note.turn));
+      item.append(button);
+      return item;
+    }));
+    renderReplayNote();
+  } catch {
+    if (replayNotesCache === cached) replayNotesCache = null;
+    if (replay === review) $("replay-notes-status").textContent = "Couldn’t load move notes. Reopen the replay to try again.";
+  }
+}
+
 function updateReplayControls() {
   if (!replay) return;
   const { turn, last, loading, finished } = replay;
@@ -762,9 +841,10 @@ function updateReplayControls() {
   $("replay-next-turn").setAttribute("aria-disabled", String(loading || turn === last));
   $("replay-reveal-label").hidden = !finished;
   $("replay-reveal").disabled = loading;
+  renderReplayNote();
 }
 
-async function seekReplay(turn) {
+async function seekReplay(turn, beforeNote = null) {
   const review = replay;
   if (!review || review.loading || !Number.isInteger(turn) || turn < 0 || turn > review.last) return;
   const reveal = $("replay-reveal").checked;
@@ -775,10 +855,11 @@ async function seekReplay(turn) {
   try {
     const frame = review.solo
       ? await askSolo("replay", { id: review.id, turn, reveal })
-      : (await api(`${review.path}?${params}`)).game;
+      : (await api(`${review.path}/replay?${params}`)).game;
     if (replay !== review) return;
     showReplayFrame(frame);
     review.turn = frame.turn;
+    review.beforeNote = beforeNote;
     review.reveal = reveal;
   } catch (error) {
     if (replay !== review) return;
@@ -795,19 +876,26 @@ $("review-game").addEventListener("click", () => {
   if (!game?.turn) return;
   replay = {
     id: game.id, last: game.turn, turn: game.turn, finished: game.over, solo: soloActive, loading: false,
-    path: roomClient ? `api/rooms/${encodeURIComponent(roomClient.code)}/replay` : "api/replay",
-    reveal: false,
+    path: roomClient ? `api/rooms/${encodeURIComponent(roomClient.code)}` : "api", history: game.history,
+    reveal: false, beforeNote: null,
   };
+  $("replay-notes").hidden = !replay.finished;
+  $("replay-note-turns").replaceChildren();
   $("replay-reveal").checked = false;
   showReplayFrame(game);
   updateReplayControls();
   $("replay-dialog").showModal();
+  if (replay.finished) void loadReplayNotes(replay);
 });
 $("replay-dialog").addEventListener("close", () => { replay = null; });
 $("replay-slider").addEventListener("change", (event) => void seekReplay(Number(event.target.value)));
 $("replay-prev-turn").addEventListener("click", () => void seekReplay(replay?.turn - 1));
 $("replay-next-turn").addEventListener("click", () => void seekReplay(replay?.turn + 1));
-$("replay-reveal").addEventListener("change", () => void seekReplay(replay?.turn));
+$("replay-reveal").addEventListener("change", () => void seekReplay(replay?.turn, replay?.beforeNote));
+$("replay-note-compare").addEventListener("click", () => {
+  if (replay?.beforeNote) void seekReplay(replay.beforeNote);
+  else if (replay) void seekReplay(replay.turn - 1, replay.turn);
+});
 
 async function refresh() {
   if (soloActive) {

@@ -15,7 +15,7 @@ BASE = "/play/hanabi"
 API = f"{BASE}/api"
 ROOMS = f"{API}/rooms"
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-ROOM_PATH = re.compile(rf"{ROOMS}/([{ALPHABET}]{{8}})(?:/(join|move|socket|replay))?")
+ROOM_PATH = re.compile(rf"{ROOMS}/([{ALPHABET}]{{8}})(?:/(join|move|socket|replay|review))?")
 MAX_BODY = 4096
 TTL_SECONDS = 24 * 60 * 60
 COOKIE = "hanabi_seat"
@@ -170,6 +170,8 @@ class GameRoom(DurableObject):
                     changed = True
                 elif operation == "replay":
                     return reply(room.replay(token, url.query))
+                elif operation == "review":
+                    return reply(room.review(token, url.query))
                 else:
                     snapshot = room.view(token)
         except RoomError as exc:

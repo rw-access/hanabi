@@ -54,6 +54,35 @@ def replay_frame(current, draw_order, actions, seat, deal_id, query):
     return frame
 
 
+def review_game(current, draw_order, actions, seat, deal_id, query):
+    """Return pre-move observations for the authenticated seat's played turns."""
+    try:
+        if len(query) > 512:
+            raise ValueError
+        params = parse_qs(query, strict_parsing=True, max_num_fields=1, keep_blank_values=True)
+        if set(params) != {"id"}:
+            raise ValueError
+        requested_id, = params["id"]
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", requested_id):
+            raise ValueError
+    except ValueError:
+        raise RoomError(400, "Invalid review request.") from None
+    if requested_id != deal_id:
+        raise RoomError(409, "This deal is no longer available.")
+    if not current.over:
+        raise RoomError(409, "You can review your moves after the deal ends.")
+
+    game = Game.from_draw_order(draw_order, empty_clues=current.empty_clues)
+    observations = []
+    for action in actions:
+        if game.current == seat:
+            view = game.view(seat)
+            del view["history"]
+            observations.append(view)
+        game.apply(action)
+    return {"seat": seat, "history": current.view(seat)["history"], "observations": observations}
+
+
 class Room:
     """A private record and its reconstituted game, owned by one room transaction."""
 
@@ -145,6 +174,12 @@ class Room:
         if "play_style" in self._record:
             frame["play_style"] = self._record["play_style"]
         return {"game": frame}
+
+    def review(self, token, query):
+        seat = self._authenticated_seat(token)
+        game = review_game(self._game, self._record["draw_order"], self._record["actions"],
+                           seat, self._record["deal_id"], query)
+        return {"game": game}
 
     def act(self, token, deal_id, turn, action):
         seat = self._authenticated_seat(token)

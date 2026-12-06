@@ -235,19 +235,116 @@ function recoverDrawOrder(game) {
   return cards;
 }
 
+const moveFromEvent = ({ type, index, kind, value }) =>
+  type === "hint" ? { type, kind, value } : { type, index };
+
 function replayView(game, turn, reveal = false) {
   if (!Number.isInteger(turn) || turn < 0 || turn > game.turn || typeof reveal !== "boolean") {
     throw new Error("Choose a valid turn to review.");
   }
   if (reveal && !game.end) throw new Error("Finish the deal before revealing your cards.");
   const historical = createGame(recoverDrawOrder(game), { emptyClues: game.emptyClues });
-  for (const { type, index, kind, value } of game.history.slice(0, turn)) {
-    applyMove(historical, type === "hint" ? { type, kind, value } : { type, index });
-  }
+  for (const event of game.history.slice(0, turn)) applyMove(historical, moveFromEvent(event));
   if (turn === game.turn && game.end === "blocked") historical.end = "blocked";
   const view = { ...viewGame(historical, 0), legal: [] };
   if (reveal) view.revealed_hand = historical.hands[0].map(({ card }) => ({ ...card }));
   return view;
+}
+
+function newlyBlockedPoints(view, card) {
+  const height = view.fireworks[card.color];
+  if (card.rank <= height) return 0;
+  const discarded = new Array(RANKS.length).fill(0);
+  for (const item of view.discard) {
+    if (item.color === card.color) discarded[item.rank - 1]++;
+  }
+  const firstMissing = RANKS.find((rank) => rank > height && discarded[rank - 1] === COPIES[rank - 1])
+    ?? RANKS.length + 1;
+  return card.rank < firstMissing && discarded[card.rank - 1] === COPIES[card.rank - 1] - 1
+    ? firstMissing - card.rank
+    : 0;
+}
+
+function chanceOfPlay(view, index) {
+  const belief = view.beliefs?.[index];
+  if (!belief) return null;
+  const probability = belief.possible.reduce((total, identity, i) => {
+    const color = COLORS[Math.floor(identity / RANKS.length)];
+    const height = identity % RANKS.length;
+    return total + (view.fireworks[color] === height ? belief.probabilities[i] : 0);
+  }, 0);
+  return Math.min(probability, 1);
+}
+
+async function reviewNotes(positions, createPartner, mode) {
+  if (mode !== "casual" && mode !== "competitive") throw new Error("Choose a solo play style.");
+  const partner = await createPartner(mode);
+  const notes = [];
+  for (const [view, event] of positions) {
+    const move = await partner.choose(view);
+    const fuseLost = event.type === "play" && event.success === false;
+    const blockedPoints = fuseLost || event.type === "discard" ? newlyBlockedPoints(view, event.card) : 0;
+    if (!fuseLost && !blockedPoints) continue;
+    const recommendation = moveFromEvent(move);
+    if (move.type === "hint") {
+      recommendation.matched = [];
+      view.partner.forEach((card, index) => {
+        if (card[move.kind] === move.value) recommendation.matched.push(index);
+      });
+    }
+    notes.push({
+      turn: event.turn, fuseLost, lastFuse: fuseLost && view.lives === 1,
+      previousScore: view.score, blockedPoints, playChance: fuseLost ? chanceOfPlay(view, event.index) : null,
+      recommendation,
+    });
+  }
+  return { notes };
+}
+
+function* localReviewPositions(game) {
+  const historical = createGame(recoverDrawOrder(game), { emptyClues: game.emptyClues });
+  for (const event of game.history) {
+    if (historical.current === 0) yield [viewGame(historical, 0), event];
+    applyMove(historical, moveFromEvent(event));
+  }
+}
+
+const cardFace = ({ color, rank }) => ({ color, rank });
+
+function publicEvent(event) {
+  const view = { ...moveFromEvent(event), player: event.player, turn: event.turn };
+  if (event.type === "hint") view.matched = event.matched.slice();
+  else view.card = cardFace(event.card);
+  if (event.type === "play") view.success = event.success;
+  return view;
+}
+
+function hostedReviewPositions({ seat, history, observations }) {
+  if ((seat !== 0 && seat !== 1) || !Array.isArray(history) || !Array.isArray(observations)
+      || history.some((event, i) => event.turn !== i + 1 || (event.player !== 0 && event.player !== 1))) {
+    throw new Error("Invalid game review.");
+  }
+  const events = history.map(publicEvent);
+  const own = events.filter((event) => event.player === seat);
+  if (own.length !== observations.length) throw new Error("Invalid game review.");
+  return observations.map((frame, i) => {
+    const { current, turn, score, fireworks, clues, lives, remaining, final_turns, empty_clues } = frame;
+    if (current !== seat || frame.seat !== seat || turn !== own[i].turn - 1) {
+      throw new Error("Invalid game review.");
+    }
+    // Only the acting seat's card knowledge and the history before this action
+    // enter the model, even though the report also carries actual outcomes.
+    const view = {
+      seat, current, turn, score, fireworks, clues, lives, remaining, final_turns, empty_clues,
+      hand: frame.hand.map(knowledge),
+      partner: frame.partner.map((card) => ({ ...cardFace(card), knowledge: knowledge(card.knowledge) })),
+      discard: frame.discard.map(cardFace),
+      history: events.slice(0, turn),
+      legal: frame.legal.map(moveFromEvent),
+      beliefs: frame.beliefs?.map(({ possible, probabilities }) => ({ possible, probabilities })),
+    };
+    return [view, own[i]];
+  });
 }
 
 function openSaveDatabase() {
@@ -318,6 +415,14 @@ export function createSoloSession(createPartner, save = null) {
     if (method === "replay") {
       if (!current || body?.id !== current.id) throw new Error("This deal is no longer available.");
       return snapshot(replayView(current.game, body.turn, body.reveal));
+    }
+    if (method === "review-notes") {
+      if (body?.report) {
+        return reviewNotes(hostedReviewPositions(body.report), createPartner, body.mode ?? "casual");
+      }
+      if (!current || body?.id !== current.id) throw new Error("This deal is no longer available.");
+      if (!current.game.end) throw new Error("Finish the deal before asking for review notes.");
+      return reviewNotes(localReviewPositions(current.game), createPartner, current.mode);
     }
     if (method === "resume") {
       if (!save || current?.saved === false) return snapshot();

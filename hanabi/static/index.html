@@ -196,6 +196,17 @@
       <button type="button" id="replay-next-turn" class="button quiet replay-icon-button replay-step" aria-label="Next turn" title="Next turn"><span class="replay-chevron" aria-hidden="true"></span></button>
     </div>
     <p id="replay-event" role="status"></p>
+    <section id="replay-notes" aria-labelledby="replay-notes-title" hidden>
+      <h3 id="replay-notes-title">Key moves</h3>
+      <p id="replay-notes-status" role="status"></p>
+      <ol id="replay-note-turns" aria-label="Key turns"></ol>
+      <div id="replay-note" hidden>
+        <p id="replay-note-impact"></p>
+        <p id="replay-note-odds" hidden></p>
+        <p id="replay-note-coach"></p>
+        <button id="replay-note-compare" type="button" class="button quiet">See hand before move</button>
+      </div>
+    </section>
     <section id="replay-board" aria-label="Historical table" hidden>
       <div class="replay-board-status">
         <ol id="replay-stacks" aria-label="Firework stacks"></ol>
