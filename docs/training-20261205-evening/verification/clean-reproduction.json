@@ -1,0 +1,31 @@
+{
+  "freeze_commit": "157ccd1276702286668e6477ffa669cab65df8ce",
+  "freeze_sha256": "08cca530b193b29f8a05f96f0451e66f8b6f564d0a368c4eb72449650b218aca",
+  "method": "Fresh export of the frozen source and weights, empty result and batch directories, independent native rerun. Canonical JSON uses sorted object keys and compact separators.",
+  "panels": {
+    "selfplay": {
+      "archived_gzip_sha256": "f1312cf221bdea2d0adcc9a3bdce210e32ff9f07df786a7986d181eecfb79ee9",
+      "reproduction_gzip_sha256": "f1312cf221bdea2d0adcc9a3bdce210e32ff9f07df786a7986d181eecfb79ee9",
+      "canonical_json_sha256": "04a9a4ab160b861f9f4e9b53ead415e68342286bb96cc7b5b5d64840cb475a65",
+      "orders": 5,
+      "game_records": 5120,
+      "result": "Compressed report reproduced byte for byte."
+    },
+    "mixed": {
+      "archived_gzip_sha256": "7559fdb74d5e69bc378168d5d89e7de890ca8a248bad84b213259eae671b38c1",
+      "reproduction_gzip_sha256": "e572873e587126992afd28dff63102518c0eb91aab1f94af2341b0fed8e3b1b2",
+      "canonical_json_sha256": "a573a72e8d59c4e83d813f14c898e8f193c16c53ac83d6f78e8f1050238ed4c6",
+      "orders": 43,
+      "game_records": 44032,
+      "result": "Only object key order in participant metadata changed. Reordering this object reproduced the original uncompressed bytes."
+    },
+    "compatibility": {
+      "archived_gzip_sha256": "311593ecf130e79ed33241ce8c39b578ba88d4b0b4abcfcaa129a88979cc8d09",
+      "reproduction_gzip_sha256": "311593ecf130e79ed33241ce8c39b578ba88d4b0b4abcfcaa129a88979cc8d09",
+      "canonical_json_sha256": "a1278f267170a2540a6d22058b201da56033786bde3e460d332eb030ae3c8629",
+      "orders": 16,
+      "game_records": 16384,
+      "result": "Compressed report reproduced byte for byte."
+    }
+  }
+}

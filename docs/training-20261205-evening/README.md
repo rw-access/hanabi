@@ -80,6 +80,8 @@ Two errors have measurable targets. To improve self-play, train alternatives at 
 
 The freeze at commit `157ccd1` records every participant, checkpoint hash, native policy and simulator source hash, panel, and deck root before the held-out scores were opened. The common validation root was 8612052. The test root was 8612053. Paired intervals use 2,000 bootstrap samples of whole deals, keeping both seats together. The three panels contain 65,536 game records, including intentional repeats across panels. The verifier checks that repeated seat assignments produce identical outcomes. [Freeze manifest](freeze.json) · [Independent verifier](verify.py)
 
+A clean export of the freeze commit replayed all 65,536 game records. Every outcome, summary and metadata value matched. The self-play and compatibility files reproduced byte for byte. The mixed-team file serialized the participants in a different key order. Restoring their original order reproduced the uncompressed file exactly. [Clean-run fingerprints](verification/clean-reproduction.json)
+
 Check the three official panels from the repository root with Python 3.
 
 ```sh
