@@ -1,0 +1,40 @@
+{
+  "status": "frozen before final test",
+  "selected_at_utc": "2026-12-06T02:55:49+00:00",
+  "policy": "hanabi.team_curriculum.CurriculumPolicy",
+  "checkpoint": "curriculum.npz",
+  "checkpoint_sha256": "2ed2bbc36c1b091f0853b80295c255ef58595eacecacc499bebc8030feb8be01",
+  "frozen_router_sha256": "f1d76e7806ab900e752a9093e7c66ceac4cd143ba19fb3fcbd02a8637ef894bf",
+  "inference_margin": 0.1,
+  "selection_metric": "minimum mean official score across Group, Lantern and Spark",
+  "validation": {
+    "common_root": 8612052,
+    "deals": 512,
+    "common_raw_sha256": "d0c2a9992b290b6e547f15f713d366ba14f44e7ac4206b7b6706ec06588bf9ff",
+    "fresh_root": 88424,
+    "fresh_strict_deals": 512,
+    "fresh_browser_deals": 256
+  },
+  "published_python_sources_sha256": {
+    "hanabi/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "hanabi/action_student.py": "17e0aaca18581a7f7dcb7a3830e9212b177c1e5a981cd6bbcd9ae65c0b702742",
+    "hanabi/arena.py": "342aa3a38cab10d323c42510c761964bf89fa7a13d716917b2a7419b64f1ce11",
+    "hanabi/beliefs.py": "2f1d1129e11f383f2c32855ab02ba2d6220b616839bb539a9f37fe8444e994af",
+    "hanabi/bots.py": "14dfd9aedd74dc0dfb9a0df5288bdea49e411dd38f59f22632529a317ed62a60",
+    "hanabi/clue_ranker.py": "31e93664a618bde9dafe2d03a368d4d3cc42c0db753b5c4162381bdb0b9b9019",
+    "hanabi/conventions.py": "47d70fa69b2d9f31f3cea08980f09724bf92d0d409bdb95c5c5d7a45a5e813ea",
+    "hanabi/discard_policy.py": "de335c12d767d9d04d81832b60552253da6e6c9ea2c8563bfbc6ae426445f194",
+    "hanabi/distill_ranker.py": "585ad5ea1400441842813e46bc2ebc1dbf0c9060dd79bcc230d421f0726f6166",
+    "hanabi/evaluate.py": "e40e68bbadc64314a1bbff7dd42a31520ed4d217a716dcadd73f7aab004a5c95",
+    "hanabi/game.py": "e4e6e8ad000c9434936b0bb3693e4cd89f2733c30f7718863449daac2b6d37d9",
+    "hanabi/group_policy.py": "c00b3f955040a10d67fc87d019614d1dc0762a071014faea275d33bba3083957",
+    "hanabi/learner.py": "50ffe06cb7d755774e7f0f182dc7d4bc83537eed4c92826347ae71d8c34c34f1",
+    "hanabi/literal_specialist.py": "b938d4e82ea394f7cf70112f82505b989eb7d7ee8eb68b94c6b5d2272be1e344",
+    "hanabi/partner_model.py": "aaeb29fadc5d5f62927879f73c4fa21cd9cac251ab58d2408f49a47c319b8922",
+    "hanabi/pragmatic_belief.py": "c6020d1e7823bebe3df29096a1eaa49df0167f906ccb3e5a09b5e4c28119287c",
+    "hanabi/team_curriculum.py": "62a59f0c89b07bd33edc3baaa4e50094dc45a2b320bdb6e30fbf3d0b0ba3b702",
+    "hanabi/team_distill.py": "4803de4917e9db86743512fa1abe9dc921ec800e61537f1305abe7cc1a433818",
+    "hanabi/train.py": "ad6c09d5abed491a54c43599d6f5b79b2dc3a361f8d0a98d4ef4376fa282900c"
+  },
+  "training_source_sha256": "0b9241c22bba2deaf84391806100b93edf7401ac062e3a27887cb392c9889696"
+}

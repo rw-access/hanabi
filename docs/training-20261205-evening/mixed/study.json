@@ -1,0 +1,573 @@
+{
+  "format": "mixed-partner-study-v1",
+  "target": "minimum mean official score across Group, Lantern and Spark",
+  "seats": "both orders per fixed partner; one game per deal for self-play",
+  "priors": {
+    "teacher_sha256": "e2ba643a5f0016e5a8e62a59024c88536c7932f637122a424adeef846057df4e",
+    "conventional_sha256": "872a69675a2bca1bba30f3ccd43cc06460922afc111a6b9741cb375ac58a190b"
+  },
+  "frozen_policy": "router.npz",
+  "stages": [
+    {
+      "candidate": "base71",
+      "model_sha256": "4ecd0950152cfd94faa0d44c60be02be7c01e554366f2f0508685c72b75978fe",
+      "collection_seed": 27118,
+      "collection_sha256": "4354d7659a42c419d3cfa45ba5cd1eb1c57373ea526b5c9f38f56947a28626a6",
+      "fit_sha256": "3dbe0c18ddccc2b16ed065d8aee0db764d49507478b625d1f5232f4eb86e2f79",
+      "training_source_sha256": "c061bce8d448ae1ea83a332df7d73082343917b59b359203d34fe107dd0db4fd",
+      "gpu_updates": 5472,
+      "closed_form_gpu_solves": 1,
+      "training_deals": 2304,
+      "heldout_deals": 192,
+      "training_actions": 155532,
+      "heldout_actions": 12956,
+      "proposal_labels": 77705,
+      "teacher_soft_values": 999891
+    },
+    {
+      "candidate": "route1",
+      "model_sha256": "f1d76e7806ab900e752a9093e7c66ceac4cd143ba19fb3fcbd02a8637ef894bf",
+      "collection_seed": 2983,
+      "collection_sha256": "16ad13823e4e98048251343679d177c60f3503bc9d4d0b40a91b49bfac4e697e",
+      "fit_sha256": "cd39f248f5c651debd56c2a0b2405df28b978f5ef3653b5bb12ef98042d816ee",
+      "training_source_sha256": "bc2fdf94f65c7bd0c63d0149d1e731acd33a6dbaf1794cea759e78a456daf36a",
+      "gpu_updates": 0,
+      "closed_form_gpu_solves": 1,
+      "deals": 4080,
+      "simulator_transitions": 856001,
+      "rule_transitions": {
+        "touch_required": 569656,
+        "empty_clues": 286345
+      },
+      "decision_roots": 16317,
+      "paired_alternatives": 16317
+    },
+    {
+      "candidate": "play1",
+      "model_sha256": "0b3e6e85b90edfd20984f35263393c746b1446b7bbc479b8688e1e4ce969481e",
+      "collection_seed": 30317,
+      "collection_sha256": "6345229eba001d23fe9585777b41e56df245e4972dabfbcfa70e0856bb7534f1",
+      "fit_sha256": "87d0288a6e583ebe90b6feea3f4456260f40272a78f415297a4f804165e67533",
+      "training_source_sha256": "8e4c6ae5fdf132b05fbca2050e5eeb11af83fb6a7ca91b6880b75cbd4d6c26ec",
+      "gpu_updates": 1428,
+      "closed_form_gpu_solves": 0,
+      "deals": 6000,
+      "simulator_transitions": 951688,
+      "rule_transitions": {
+        "touch_required": 638426,
+        "empty_clues": 313262
+      },
+      "decision_roots": 9929,
+      "paired_alternatives": 14318
+    },
+    {
+      "candidate": "refit1",
+      "model_sha256": "e508682d786db45120e59ceb069bc864eeb2169106036fe22141d6a5a0b95193",
+      "collection_seed": 85216,
+      "collection_sha256": "d2b2aae18183fa1809d192f3557d8919c9694e8666c9894136bd78a98f20af1c",
+      "fit_sha256": "5d6fff32ff30521450a18626e1eb416bc46380206b5cac12f2124c5a337cc5fd",
+      "training_source_sha256": "4803de4917e9db86743512fa1abe9dc921ec800e61537f1305abe7cc1a433818",
+      "gpu_updates": 2420,
+      "closed_form_gpu_solves": 1,
+      "deals": 15360,
+      "simulator_transitions": 3218057,
+      "rule_transitions": {
+        "touch_required": 2146243,
+        "empty_clues": 1071814
+      },
+      "decision_roots": 61440,
+      "paired_alternatives": 61440
+    }
+  ],
+  "results": {
+    "pilot-classic": {
+      "split": "validation",
+      "deals": 128,
+      "seed": 142098,
+      "sha256": "0a79fb0a5d51d1032c150e8749b79322d9e4b2decd462224b104191ac93c4e78",
+      "candidate": {
+        "self": 21.9921875,
+        "group": 21.1953125,
+        "lantern": 17.68359375,
+        "spark": 17.79296875
+      }
+    },
+    "pilot-empty": {
+      "split": "validation",
+      "deals": 128,
+      "seed": 142098,
+      "sha256": "0807b0ecbc21684a8bbae2c2945a6d962066a091db8949190fcb4cff958eac04",
+      "candidate": {
+        "self": 22.0234375,
+        "group": 21.21484375,
+        "lantern": 17.84375,
+        "spark": 17.79296875
+      }
+    },
+    "route1-classic": {
+      "split": "validation",
+      "deals": 128,
+      "seed": 142098,
+      "sha256": "5bd2a33420c9a2feba2a43c765d068d852ffb3526b5b115e11018cd9d7aa38f6",
+      "candidate": {
+        "self": 22.2890625,
+        "group": 21.296875,
+        "lantern": 17.93359375,
+        "spark": 17.95703125
+      }
+    },
+    "route1-empty": {
+      "split": "validation",
+      "deals": 128,
+      "seed": 142098,
+      "sha256": "5d2a385ffca041b905d7cf1207c03f4c7a0a46f6ee79c86bbc05784106d892b9",
+      "candidate": {
+        "self": 22.3671875,
+        "group": 21.32421875,
+        "lantern": 17.94140625,
+        "spark": 17.83984375
+      }
+    },
+    "play1-classic": {
+      "split": "validation",
+      "deals": 128,
+      "seed": 142098,
+      "sha256": "8e0e699d2ee60e68f38d82b29953e6a2de80b8ec397c09bbb7ef4976cafc794d",
+      "candidate": {
+        "self": 22.3125,
+        "group": 21.40234375,
+        "lantern": 17.984375,
+        "spark": 18.046875
+      }
+    },
+    "play1-empty": {
+      "split": "validation",
+      "deals": 128,
+      "seed": 142098,
+      "sha256": "a1016378e5130a5e423f4bc8ebd96d239493f6db6b4f4ce9bc9ffdfdb38d2ebf",
+      "candidate": {
+        "self": 22.390625,
+        "group": 21.44921875,
+        "lantern": 18.03515625,
+        "spark": 17.9609375
+      }
+    },
+    "refit1-classic": {
+      "split": "validation",
+      "deals": 128,
+      "seed": 142098,
+      "sha256": "c4cecf60f716cf41fed2bac2f7151de0fa3e44d488833b89362655d8b86d8b75",
+      "candidate": {
+        "self": 22.359375,
+        "group": 21.23828125,
+        "lantern": 17.89453125,
+        "spark": 17.71875
+      }
+    },
+    "refit1-empty": {
+      "split": "validation",
+      "deals": 128,
+      "seed": 142098,
+      "sha256": "c749fa964e9531f1f50c3937fbde6c677fb9f953c20c458c9010e9c49c93c103",
+      "candidate": {
+        "self": 22.3125,
+        "group": 21.296875,
+        "lantern": 17.86328125,
+        "spark": 17.7421875
+      }
+    },
+    "route1-qual-classic": {
+      "split": "validation",
+      "deals": 512,
+      "seed": 8612052,
+      "sha256": "4d4ffe5db2a0be8416e44dd532ec0ccfbabeba6f8cc7d332372d2ba91c9a836e",
+      "comparison_to_frozen_teacher": {
+        "self": {
+          "policy": 22.0801,
+          "reference": 21.8574,
+          "lift": 0.2227,
+          "paired_deck_ci": [
+            0.0801,
+            0.3633
+          ]
+        },
+        "group": {
+          "policy": 21.2334,
+          "reference": 21.0557,
+          "lift": 0.1777,
+          "paired_deck_ci": [
+            0.0732,
+            0.2939
+          ]
+        },
+        "lantern": {
+          "policy": 17.7295,
+          "reference": 17.5391,
+          "lift": 0.1904,
+          "paired_deck_ci": [
+            0.0482,
+            0.3379
+          ]
+        },
+        "spark": {
+          "policy": 17.792,
+          "reference": 17.5645,
+          "lift": 0.2275,
+          "paired_deck_ci": [
+            0.082,
+            0.3838
+          ]
+        },
+        "overall": {
+          "policy": 19.7087,
+          "reference": 19.5042,
+          "lift": 0.2046,
+          "paired_deck_ci": [
+            0.1244,
+            0.2849
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.7295,
+          "reference": 17.5391,
+          "lift": 0.1904,
+          "paired_deck_ci": [
+            0.0638,
+            0.3424
+          ]
+        }
+      }
+    },
+    "play1-qual-classic": {
+      "split": "validation",
+      "deals": 512,
+      "seed": 8612052,
+      "sha256": "6fe9af8df6a55f9dbe96a44fa9711ecec7bca75bb76d2e18782758622b74d907",
+      "comparison_to_frozen_teacher": {
+        "self": {
+          "policy": 22.1445,
+          "reference": 21.8574,
+          "lift": 0.2871,
+          "paired_deck_ci": [
+            0.1426,
+            0.4297
+          ]
+        },
+        "group": {
+          "policy": 21.3154,
+          "reference": 21.0557,
+          "lift": 0.2598,
+          "paired_deck_ci": [
+            0.1494,
+            0.3789
+          ]
+        },
+        "lantern": {
+          "policy": 17.6914,
+          "reference": 17.5391,
+          "lift": 0.1523,
+          "paired_deck_ci": [
+            -0.0078,
+            0.3125
+          ]
+        },
+        "spark": {
+          "policy": 17.7539,
+          "reference": 17.5645,
+          "lift": 0.1895,
+          "paired_deck_ci": [
+            0.0312,
+            0.3571
+          ]
+        },
+        "overall": {
+          "policy": 19.7263,
+          "reference": 19.5042,
+          "lift": 0.2222,
+          "paired_deck_ci": [
+            0.137,
+            0.3081
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.6914,
+          "reference": 17.5391,
+          "lift": 0.1523,
+          "paired_deck_ci": [
+            0.0127,
+            0.3184
+          ]
+        }
+      }
+    },
+    "route1-confirm-classic": {
+      "split": "validation",
+      "deals": 256,
+      "seed": 142109,
+      "sha256": "d55308dd16e2eeb09493c57dc4ebb0e60bf7577cabd88d2e7756c5544f25d2b4",
+      "comparison_to_frozen_teacher": {
+        "self": {
+          "policy": 22.0703,
+          "reference": 21.9648,
+          "lift": 0.1055,
+          "paired_deck_ci": [
+            -0.0625,
+            0.2773
+          ]
+        },
+        "group": {
+          "policy": 21.3027,
+          "reference": 21.1641,
+          "lift": 0.1387,
+          "paired_deck_ci": [
+            0.0,
+            0.2656
+          ]
+        },
+        "lantern": {
+          "policy": 17.8809,
+          "reference": 17.5645,
+          "lift": 0.3164,
+          "paired_deck_ci": [
+            0.0996,
+            0.5371
+          ]
+        },
+        "spark": {
+          "policy": 17.9473,
+          "reference": 17.6777,
+          "lift": 0.2695,
+          "paired_deck_ci": [
+            0.0469,
+            0.4883
+          ]
+        },
+        "overall": {
+          "policy": 19.8003,
+          "reference": 19.5928,
+          "lift": 0.2075,
+          "paired_deck_ci": [
+            0.0883,
+            0.3247
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.8809,
+          "reference": 17.5645,
+          "lift": 0.3164,
+          "paired_deck_ci": [
+            0.1016,
+            0.5254
+          ]
+        }
+      }
+    },
+    "route1-confirm-empty": {
+      "split": "validation",
+      "deals": 256,
+      "seed": 142109,
+      "sha256": "6f466e8ea0540760224caa96cffc23a6678f7e792c179af2b35cb67e1e377b3f",
+      "comparison_to_frozen_teacher": {
+        "self": {
+          "policy": 22.0156,
+          "reference": 21.9883,
+          "lift": 0.0273,
+          "paired_deck_ci": [
+            -0.1328,
+            0.1821
+          ]
+        },
+        "group": {
+          "policy": 21.3066,
+          "reference": 21.1953,
+          "lift": 0.1113,
+          "paired_deck_ci": [
+            -0.0254,
+            0.2383
+          ]
+        },
+        "lantern": {
+          "policy": 17.8809,
+          "reference": 17.6992,
+          "lift": 0.1816,
+          "paired_deck_ci": [
+            -0.0488,
+            0.4141
+          ]
+        },
+        "spark": {
+          "policy": 17.9746,
+          "reference": 17.6465,
+          "lift": 0.3281,
+          "paired_deck_ci": [
+            0.1016,
+            0.5657
+          ]
+        },
+        "overall": {
+          "policy": 19.7944,
+          "reference": 19.6323,
+          "lift": 0.1621,
+          "paired_deck_ci": [
+            0.0363,
+            0.2949
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.8809,
+          "reference": 17.6465,
+          "lift": 0.2344,
+          "paired_deck_ci": [
+            0.0234,
+            0.4746
+          ]
+        }
+      }
+    },
+    "play1-confirm-classic": {
+      "split": "validation",
+      "deals": 256,
+      "seed": 142109,
+      "sha256": "bb7bde3e1fc92a2fc66ef7144a3e7240799423893e496fbba2840febcbd09d06",
+      "comparison_to_frozen_teacher": {
+        "self": {
+          "policy": 22.0547,
+          "reference": 21.9648,
+          "lift": 0.0898,
+          "paired_deck_ci": [
+            -0.0806,
+            0.2617
+          ]
+        },
+        "group": {
+          "policy": 21.3145,
+          "reference": 21.1641,
+          "lift": 0.1504,
+          "paired_deck_ci": [
+            0.0137,
+            0.2754
+          ]
+        },
+        "lantern": {
+          "policy": 17.7695,
+          "reference": 17.5645,
+          "lift": 0.2051,
+          "paired_deck_ci": [
+            -0.0129,
+            0.4258
+          ]
+        },
+        "spark": {
+          "policy": 17.8652,
+          "reference": 17.6777,
+          "lift": 0.1875,
+          "paired_deck_ci": [
+            -0.0403,
+            0.4102
+          ]
+        },
+        "overall": {
+          "policy": 19.751,
+          "reference": 19.5928,
+          "lift": 0.1582,
+          "paired_deck_ci": [
+            0.0396,
+            0.2737
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.7695,
+          "reference": 17.5645,
+          "lift": 0.2051,
+          "paired_deck_ci": [
+            -0.0117,
+            0.418
+          ]
+        }
+      }
+    },
+    "play1-confirm-empty": {
+      "split": "validation",
+      "deals": 256,
+      "seed": 142109,
+      "sha256": "28f419da54ac3362037e3a4faf8a6aa8beff73bfae8b4eb6cbf044510a8801a2",
+      "comparison_to_frozen_teacher": {
+        "self": {
+          "policy": 21.9961,
+          "reference": 21.9883,
+          "lift": 0.0078,
+          "paired_deck_ci": [
+            -0.1562,
+            0.1641
+          ]
+        },
+        "group": {
+          "policy": 21.3301,
+          "reference": 21.1953,
+          "lift": 0.1348,
+          "paired_deck_ci": [
+            0.0,
+            0.2598
+          ]
+        },
+        "lantern": {
+          "policy": 17.8281,
+          "reference": 17.6992,
+          "lift": 0.1289,
+          "paired_deck_ci": [
+            -0.1028,
+            0.3613
+          ]
+        },
+        "spark": {
+          "policy": 17.918,
+          "reference": 17.6465,
+          "lift": 0.2715,
+          "paired_deck_ci": [
+            0.043,
+            0.5032
+          ]
+        },
+        "overall": {
+          "policy": 19.7681,
+          "reference": 19.6323,
+          "lift": 0.1357,
+          "paired_deck_ci": [
+            0.007,
+            0.2607
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.8281,
+          "reference": 17.6465,
+          "lift": 0.1816,
+          "paired_deck_ci": [
+            -0.0352,
+            0.4199
+          ]
+        }
+      }
+    }
+  },
+  "bootstrap": {
+    "replicates": 4096,
+    "seed": 903023,
+    "unit": "deal",
+    "weakest_mixed": "Compute each pairing mean, then the minimum, separately for each policy and replicate.",
+    "generator": "NumPy default_rng with PCG64",
+    "percentiles": [
+      2.5,
+      97.5
+    ]
+  },
+  "interrupted_refit_attempt": {
+    "retained_samples": 0,
+    "measured_worker_cpu_seconds_before_interruption": [
+      484,
+      483,
+      484
+    ],
+    "transitions": null,
+    "included_in_completed_budgets": false
+  }
+}

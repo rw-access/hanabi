@@ -21,7 +21,7 @@ from .game import Game
 
 STATELESS_KINDS = {
     "action", "advantage", "belief", "discard", "distill", "endgame", "late", "partner", "protocol", "protocolvalue",
-    "ranker", "search", "specialist", "specialist-mixed", "team",
+    "ranker", "search", "specialist", "specialist-mixed", "team", "student", "curriculum", "response", "response-search",
 }
 THRESHOLD_KINDS = {"protocolvalue", "ranker", "partner", "specialist", "specialist-mixed"}
 
@@ -30,7 +30,7 @@ def parse_candidate(arg):
     declaration, equal, path = arg.partition("=")
     method, colon, name = declaration.partition(":")
     kind, at, value = method.partition("@")
-    if not equal or not colon or not name or not path or kind not in STATELESS_KINDS | {"apprentice", "recurrent"}:
+    if not equal or not colon or not name or not path or kind not in STATELESS_KINDS | {"accelerated", "dominance", "signal", "recurrent-search", "apprentice", "recurrent"}:
         raise argparse.ArgumentTypeError("Use KIND:NAME=PATH; ranker, specialist and partner models accept KIND@THRESHOLD:NAME=PATH")
     if at:
         try:
@@ -49,7 +49,28 @@ def parse_candidate(arg):
 def _load(specs):
     policies = {}
     for name, kind, path, threshold in specs:
-        if kind == "belief":
+        if kind == "recurrent-search":
+            from .recurrent_search import load_policy
+            model = load_policy(path)
+        elif kind == "signal":
+            from .terminal_signal import SignalPolicy
+            model = SignalPolicy.load(path)
+        elif kind == "curriculum":
+            from .team_curriculum import CurriculumPolicy
+            model = CurriculumPolicy.load(path)
+        elif kind == "dominance":
+            from .terminal_dominance import DominancePolicy
+            model = DominancePolicy.load(path)
+        elif kind == "accelerated":
+            from .accelerated import AcceleratedPolicy
+            model = AcceleratedPolicy.load(path)
+        elif kind == "student":
+            from .team_distill import TeamStudent
+            model = TeamStudent.load(path)
+        elif kind in ("response", "response-search"):
+            from .response_clues import ResponseClues, ResponseSearch
+            model = (ResponseClues if kind == "response" else ResponseSearch).load(path)
+        elif kind == "belief":
             from .pragmatic_belief import PragmaticBelief
             model = PragmaticBelief.load(path)
         elif kind == "protocolvalue":
@@ -105,6 +126,12 @@ def _seat_player(name, policies, seed):
     if kind in STATELESS_KINDS:
         return model.choose
     hidden = model.initial_state()
+    if kind in ("accelerated", "dominance", "signal", "recurrent-search"):
+        def accelerated(view):
+            nonlocal hidden
+            action, hidden = model.step(view, hidden)
+            return action
+        return accelerated
     if kind == "apprentice":
         from .apprentice import greedy_action
 
@@ -199,7 +226,38 @@ def _source_hashes():
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path(__file__).parent.glob("*.py"))}
 
 
-def evaluate(specs, baselines, partners, deals, seed, split, *, workers=1, empty_clues=True):
+def _checkpoint_rows(directory, signature, deals, run_batch):
+    """Persist complete deal batches under a digest of the frozen inputs."""
+    import tempfile
+
+    identity = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()
+    directory = Path(directory) / identity
+    directory.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for start in range(0, deals, 32):
+        indices = range(start, min(start + 32, deals))
+        destination = directory / f"{start:06}.json"
+        recovered = None
+        if destination.exists():
+            try:
+                packet = json.loads(destination.read_bytes())
+                payload = packet["rows"]
+                checksum = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+                if packet["sha256"] == checksum and [row["index"] for row in payload] == list(indices):
+                    recovered = payload
+            except (KeyError, TypeError, ValueError):
+                pass
+        if recovered is None:
+            recovered = list(run_batch(indices))
+            checksum = hashlib.sha256(json.dumps(recovered, sort_keys=True).encode()).hexdigest()
+            with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as temp:
+                json.dump({"sha256": checksum, "rows": recovered}, temp, separators=(",", ":"))
+            os.replace(temp.name, destination)
+        rows.extend(recovered)
+    return rows
+
+
+def evaluate(specs, baselines, partners, deals, seed, split, *, workers=1, empty_clues=True, resume_dir=None):
     source_hashes = _source_hashes()
     candidates = [name for name, *_ in specs]
     names = [*baselines, *candidates]
@@ -218,14 +276,20 @@ def evaluate(specs, baselines, partners, deals, seed, split, *, workers=1, empty
             info[name]["margin" if kind == "ranker" else "threshold"] = threshold
     orders = list(dict.fromkeys(order for n in names for p in partners for order in _orders(n, p)))
     config = dict(orders=orders, seed=seed, split=split, empty_clues=empty_clues)
+    def collect(run_batch):
+        if resume_dir is None:
+            return list(run_batch(range(deals)))
+        signature = dict(participants=info, sources=source_hashes, config=config, python=platform.python_version())
+        return _checkpoint_rows(resume_dir, signature, deals, run_batch)
+
     # One game per distinct ordered team per deck, even if several contrasts reuse it.
     if workers == 1:
         run = partial(_deal, policies=_load(specs), **config)
-        rows = list(map(run, range(deals)))
+        rows = collect(partial(map, run))
     else:
         with ProcessPoolExecutor(max_workers=min(workers, deals), initializer=_init_workers,
                                  initargs=(specs, config)) as pool:
-            rows = list(pool.map(_worker, range(deals)))
+            rows = collect(partial(pool.map, _worker))
     if source_hashes != _source_hashes() or any(
             info[name]["sha256"] != hashlib.sha256(path.read_bytes()).hexdigest() for name, _, path, _ in specs):
         raise RuntimeError("Evaluation sources or checkpoints changed during the run")
@@ -249,6 +313,7 @@ def main():
     p.add_argument("--split", choices=("validation", "test"), required=True)
     p.add_argument("--empty-clues", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--resume-dir", type=Path, help="Reuse completed deal batches for identical frozen inputs")
     a = p.parse_args()
     if a.output.exists():
         p.error(f"Output already exists: {a.output}")
@@ -256,7 +321,7 @@ def main():
         os.environ[env] = "1"
     try:
         report = evaluate(a.candidate, a.baselines, a.partners, a.deals, a.seed, a.split,
-                          workers=a.workers, empty_clues=a.empty_clues)
+                          workers=a.workers, empty_clues=a.empty_clues, resume_dir=a.resume_dir)
         write_report(report, a.output)
     except (ValueError, OSError, ImportError) as exc:
         p.error(str(exc))

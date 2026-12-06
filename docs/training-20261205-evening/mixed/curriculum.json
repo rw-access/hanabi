@@ -1,0 +1,627 @@
+{
+  "format": "mixed-partner-curriculum-study-v1",
+  "base_checkpoint_sha256": "f1d76e7806ab900e752a9093e7c66ceac4cd143ba19fb3fcbd02a8637ef894bf",
+  "deals": 7200,
+  "seed": 45817,
+  "trials_per_root": 3,
+  "simulator_transitions": 2951490,
+  "label_count": 57567,
+  "deals_by_partner": {
+    "lantern": 2880,
+    "spark": 2880,
+    "group": 720,
+    "self": 720
+  },
+  "difficult_deals_by_partner": {
+    "lantern": 1219,
+    "spark": 1216,
+    "group": 0,
+    "self": 0
+  },
+  "sampled_roots_by_partner": {
+    "lantern": 9412,
+    "spark": 9397,
+    "group": 280,
+    "self": 420
+  },
+  "labels_by_partner": {
+    "lantern": 27766,
+    "spark": 27737,
+    "group": 829,
+    "self": 1235
+  },
+  "transitions_by_rule": {
+    "touch_required": 1979343,
+    "empty_clues": 972147
+  },
+  "data_sha256": "3c64533736d869398b23846cbca99d347d48c08a9fe12f17d3ddefbec376465b",
+  "data_receipt_sha256": "4f2ea01250c2428456eb0e9a1e4ac0a15d7f0144bdd7d7a125e4fac76c2f7199",
+  "source_used_sha256": "0b9241c22bba2deaf84391806100b93edf7401ac062e3a27887cb392c9889696",
+  "difficulty_rule": {
+    "probe": "frozen router and weak partner in the opposite seat on the same synthetic deck",
+    "max_probe_score": 17,
+    "difficult_roots_per_deal": 5,
+    "regular_roots_per_deal": 2,
+    "difficult_fit_weight": 1.3
+  },
+  "fit": {
+    "seed": 71471,
+    "epochs": 24,
+    "updates": 2472,
+    "ridge": 96.0,
+    "fit_examples": 52327,
+    "heldout_examples": 5240,
+    "selected_epoch": 10,
+    "zero_mse": 5.030725002288818,
+    "linear_holdout": {
+      "mse": 4.992855548858643,
+      "switch_fraction": 0.0,
+      "paired_gain_per_root_at_margin": 0.0
+    },
+    "chosen_holdout": {
+      "mse": 4.989342212677002,
+      "switch_fraction": 0.0,
+      "paired_gain_per_root_at_margin": 0.0
+    },
+    "trained_checkpoint_sha256": "25c0a4685010deb7b1a0f6cbf589b6d3f8b92bd174a3118b2abcc11bed407db9",
+    "selected_margin": 0.1,
+    "fit_sha256": "dfdb442c6d7836ac807b26564288cb1610f288a301b7fe8005537b43d9dbadf6"
+  },
+  "selected_checkpoint_sha256": "2ed2bbc36c1b091f0853b80295c255ef58595eacecacc499bebc8030feb8be01",
+  "selection": {
+    "margin": 0.1,
+    "pilot_scores": {
+      "0": [
+        17.8515625,
+        19.08203125,
+        0.0
+      ],
+      ".1": [
+        18.140625,
+        19.22265625,
+        0.1
+      ],
+      ".3": [
+        17.74609375,
+        18.94921875,
+        0.3
+      ],
+      ".45": [
+        17.859375,
+        19.020833333333332,
+        0.45
+      ]
+    },
+    "control_margin": 0.9,
+    "criterion": [
+      "weakest_known_partner",
+      "known_partners_mean",
+      "conservative_margin"
+    ],
+    "threshold_calibration": "Held-out training roots had zero interventions at 0.9. Candidate margins recalibrated before independent confirmation."
+  },
+  "evaluations": {
+    "curriculum-common-classic": {
+      "seed": 8612052,
+      "deals": 512,
+      "empty_clues": false,
+      "raw_report_sha256": "d0c2a9992b290b6e547f15f713d366ba14f44e7ac4206b7b6706ec06588bf9ff",
+      "official_game_actions": 493703,
+      "paired_to_frozen_router": {
+        "self": {
+          "policy": 22.1562,
+          "reference": 22.0801,
+          "lift": 0.0762,
+          "paired_deck_ci": [
+            0.0195,
+            0.1387
+          ]
+        },
+        "group": {
+          "policy": 21.2305,
+          "reference": 21.2334,
+          "lift": -0.0029,
+          "paired_deck_ci": [
+            -0.0117,
+            0.0029
+          ]
+        },
+        "lantern": {
+          "policy": 17.9756,
+          "reference": 17.7295,
+          "lift": 0.2461,
+          "paired_deck_ci": [
+            0.0859,
+            0.3955
+          ]
+        },
+        "spark": {
+          "policy": 18.1084,
+          "reference": 17.792,
+          "lift": 0.3164,
+          "paired_deck_ci": [
+            0.1621,
+            0.4736
+          ]
+        },
+        "overall": {
+          "policy": 19.8677,
+          "reference": 19.7087,
+          "lift": 0.1589,
+          "paired_deck_ci": [
+            0.0837,
+            0.2316
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.9756,
+          "reference": 17.7295,
+          "lift": 0.2461,
+          "paired_deck_ci": [
+            0.0898,
+            0.3965
+          ]
+        }
+      }
+    },
+    "curriculum-confirm-classic": {
+      "seed": 88424,
+      "deals": 512,
+      "empty_clues": false,
+      "raw_report_sha256": "3d3733a24ff4532759f210867f3427ba989801a00cb2d11e9ab649fdb8caf1ee",
+      "official_game_actions": 493869,
+      "paired_to_frozen_router": {
+        "self": {
+          "policy": 22.0742,
+          "reference": 22.0098,
+          "lift": 0.0645,
+          "paired_deck_ci": [
+            0.0039,
+            0.1289
+          ]
+        },
+        "group": {
+          "policy": 21.2031,
+          "reference": 21.2041,
+          "lift": -0.001,
+          "paired_deck_ci": [
+            -0.0059,
+            0.0029
+          ]
+        },
+        "lantern": {
+          "policy": 18.1641,
+          "reference": 17.8984,
+          "lift": 0.2656,
+          "paired_deck_ci": [
+            0.1133,
+            0.4189
+          ]
+        },
+        "spark": {
+          "policy": 18.2471,
+          "reference": 17.9414,
+          "lift": 0.3057,
+          "paired_deck_ci": [
+            0.1592,
+            0.4492
+          ]
+        },
+        "overall": {
+          "policy": 19.9221,
+          "reference": 19.7634,
+          "lift": 0.1587,
+          "paired_deck_ci": [
+            0.093,
+            0.2249
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 18.1641,
+          "reference": 17.8984,
+          "lift": 0.2656,
+          "paired_deck_ci": [
+            0.124,
+            0.418
+          ]
+        }
+      }
+    },
+    "curriculum-confirm-empty": {
+      "seed": 88424,
+      "deals": 256,
+      "empty_clues": true,
+      "raw_report_sha256": "5215221658c60402f9a02eb033fce10532c5e48d179e8720be4672180a1ed379",
+      "official_game_actions": 247180,
+      "paired_to_frozen_router": {
+        "self": {
+          "policy": 21.9219,
+          "reference": 21.8945,
+          "lift": 0.0273,
+          "paired_deck_ci": [
+            -0.0884,
+            0.1392
+          ]
+        },
+        "group": {
+          "policy": 21.0371,
+          "reference": 21.082,
+          "lift": -0.0449,
+          "paired_deck_ci": [
+            -0.1367,
+            0.0039
+          ]
+        },
+        "lantern": {
+          "policy": 18.0137,
+          "reference": 17.6719,
+          "lift": 0.3418,
+          "paired_deck_ci": [
+            0.1062,
+            0.5754
+          ]
+        },
+        "spark": {
+          "policy": 18.1816,
+          "reference": 17.8379,
+          "lift": 0.3438,
+          "paired_deck_ci": [
+            0.127,
+            0.5618
+          ]
+        },
+        "overall": {
+          "policy": 19.7886,
+          "reference": 19.6216,
+          "lift": 0.167,
+          "paired_deck_ci": [
+            0.0576,
+            0.2769
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 18.0137,
+          "reference": 17.6719,
+          "lift": 0.3418,
+          "paired_deck_ci": [
+            0.1074,
+            0.5723
+          ]
+        }
+      }
+    },
+    "curriculum-pilot-.1": {
+      "seed": 88423,
+      "deals": 128,
+      "empty_clues": false,
+      "raw_report_sha256": "341876d8af2d0e194d192895c931f72e1ba9de34a65d70ce6e6c3696801967c9",
+      "official_game_actions": 123645,
+      "paired_to_frozen_router": {
+        "self": {
+          "policy": 22.1562,
+          "reference": 22.1094,
+          "lift": 0.0469,
+          "paired_deck_ci": [
+            -0.0859,
+            0.1797
+          ]
+        },
+        "group": {
+          "policy": 21.3398,
+          "reference": 21.3008,
+          "lift": 0.0391,
+          "paired_deck_ci": [
+            0.0,
+            0.1055
+          ]
+        },
+        "lantern": {
+          "policy": 18.1406,
+          "reference": 17.7383,
+          "lift": 0.4023,
+          "paired_deck_ci": [
+            0.125,
+            0.6914
+          ]
+        },
+        "spark": {
+          "policy": 18.1875,
+          "reference": 17.7969,
+          "lift": 0.3906,
+          "paired_deck_ci": [
+            0.1172,
+            0.668
+          ]
+        },
+        "overall": {
+          "policy": 19.9561,
+          "reference": 19.7363,
+          "lift": 0.2197,
+          "paired_deck_ci": [
+            0.0922,
+            0.3496
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 18.1406,
+          "reference": 17.7383,
+          "lift": 0.4023,
+          "paired_deck_ci": [
+            0.1367,
+            0.6602
+          ]
+        }
+      }
+    },
+    "curriculum-pilot-.3": {
+      "seed": 88423,
+      "deals": 128,
+      "empty_clues": false,
+      "raw_report_sha256": "7919e8bac16676581aba518624e97b8793a3dbc76f174e4e4e85de9d019a61b4",
+      "official_game_actions": 123225,
+      "paired_to_frozen_router": {
+        "self": {
+          "policy": 22.1328,
+          "reference": 22.1094,
+          "lift": 0.0234,
+          "paired_deck_ci": [
+            -0.0156,
+            0.0703
+          ]
+        },
+        "group": {
+          "policy": 21.3008,
+          "reference": 21.3008,
+          "lift": 0.0,
+          "paired_deck_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lantern": {
+          "policy": 17.7461,
+          "reference": 17.7383,
+          "lift": 0.0078,
+          "paired_deck_ci": [
+            -0.207,
+            0.2188
+          ]
+        },
+        "spark": {
+          "policy": 17.8008,
+          "reference": 17.7969,
+          "lift": 0.0039,
+          "paired_deck_ci": [
+            -0.1914,
+            0.1914
+          ]
+        },
+        "overall": {
+          "policy": 19.7451,
+          "reference": 19.7363,
+          "lift": 0.0088,
+          "paired_deck_ci": [
+            -0.085,
+            0.1006
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.7461,
+          "reference": 17.7383,
+          "lift": 0.0078,
+          "paired_deck_ci": [
+            -0.1875,
+            0.2109
+          ]
+        }
+      }
+    },
+    "curriculum-pilot-.45": {
+      "seed": 88423,
+      "deals": 128,
+      "empty_clues": false,
+      "raw_report_sha256": "6459898480ce1d24b0ecef43596bfd6cd94033d4231a171e259610f1bf4b70db",
+      "official_game_actions": 123286,
+      "paired_to_frozen_router": {
+        "self": {
+          "policy": 22.125,
+          "reference": 22.1094,
+          "lift": 0.0156,
+          "paired_deck_ci": [
+            -0.0234,
+            0.0703
+          ]
+        },
+        "group": {
+          "policy": 21.3008,
+          "reference": 21.3008,
+          "lift": 0.0,
+          "paired_deck_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lantern": {
+          "policy": 17.8594,
+          "reference": 17.7383,
+          "lift": 0.1211,
+          "paired_deck_ci": [
+            0.0039,
+            0.2539
+          ]
+        },
+        "spark": {
+          "policy": 17.9023,
+          "reference": 17.7969,
+          "lift": 0.1055,
+          "paired_deck_ci": [
+            0.0039,
+            0.207
+          ]
+        },
+        "overall": {
+          "policy": 19.7969,
+          "reference": 19.7363,
+          "lift": 0.0605,
+          "paired_deck_ci": [
+            0.0098,
+            0.1133
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.8594,
+          "reference": 17.7383,
+          "lift": 0.1211,
+          "paired_deck_ci": [
+            0.0039,
+            0.2422
+          ]
+        }
+      }
+    },
+    "curriculum-pilot-.9": {
+      "seed": 88423,
+      "deals": 128,
+      "empty_clues": false,
+      "raw_report_sha256": "3eaf0faea2968ee9285b95fc743061c4945541ea0a24437a2d47c8f4e4afa711",
+      "official_game_actions": 123280,
+      "paired_to_frozen_router": {
+        "self": {
+          "policy": 22.1094,
+          "reference": 22.1094,
+          "lift": 0.0,
+          "paired_deck_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "group": {
+          "policy": 21.3008,
+          "reference": 21.3008,
+          "lift": 0.0,
+          "paired_deck_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "lantern": {
+          "policy": 17.7383,
+          "reference": 17.7383,
+          "lift": 0.0,
+          "paired_deck_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "spark": {
+          "policy": 17.7969,
+          "reference": 17.7969,
+          "lift": 0.0,
+          "paired_deck_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "overall": {
+          "policy": 19.7363,
+          "reference": 19.7363,
+          "lift": 0.0,
+          "paired_deck_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.7383,
+          "reference": 17.7383,
+          "lift": 0.0,
+          "paired_deck_ci": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "curriculum-pilot-0": {
+      "seed": 88423,
+      "deals": 128,
+      "empty_clues": false,
+      "raw_report_sha256": "5a088d69999ca99b63decd5464ca9555744dab83d76ab443ad09f0ef36d78a0e",
+      "official_game_actions": 123954,
+      "paired_to_frozen_router": {
+        "self": {
+          "policy": 22.1484,
+          "reference": 22.1094,
+          "lift": 0.0391,
+          "paired_deck_ci": [
+            -0.1455,
+            0.2109
+          ]
+        },
+        "group": {
+          "policy": 21.3281,
+          "reference": 21.3008,
+          "lift": 0.0273,
+          "paired_deck_ci": [
+            -0.0234,
+            0.0977
+          ]
+        },
+        "lantern": {
+          "policy": 17.8516,
+          "reference": 17.7383,
+          "lift": 0.1133,
+          "paired_deck_ci": [
+            -0.2173,
+            0.4438
+          ]
+        },
+        "spark": {
+          "policy": 18.0664,
+          "reference": 17.7969,
+          "lift": 0.2695,
+          "paired_deck_ci": [
+            -0.0156,
+            0.5586
+          ]
+        },
+        "overall": {
+          "policy": 19.8486,
+          "reference": 19.7363,
+          "lift": 0.1123,
+          "paired_deck_ci": [
+            -0.0244,
+            0.2516
+          ]
+        },
+        "weakest_mixed": {
+          "policy": 17.8516,
+          "reference": 17.7383,
+          "lift": 0.1133,
+          "paired_deck_ci": [
+            -0.1836,
+            0.4531
+          ]
+        }
+      }
+    }
+  },
+  "published_source_sha256": "62a59f0c89b07bd33edc3baaa4e50094dc45a2b320bdb6e30fbf3d0b0ba3b702",
+  "source_revision_note": "The evaluation cache in the published source keys on the checkpoint and intervention margin for repeated in-process calls.",
+  "hidden_world_probe": {
+    "distinct_hidden_world_pairs": 206,
+    "pairs_changing_parent_action": 56,
+    "discard_to_discard": 16,
+    "discard_to_hint": 23,
+    "hint_to_hint": 13,
+    "hint_to_discard": 2,
+    "hint_to_play": 1,
+    "discard_to_play": 1
+  },
+  "gpu_smoke_fit": {
+    "updates": 4,
+    "new_collection_deals": 0,
+    "fit_examples": 1774,
+    "label_source": "reused first two training shards"
+  }
+}

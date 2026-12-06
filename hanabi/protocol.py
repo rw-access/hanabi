@@ -25,6 +25,13 @@ from .game import COLORS, RANKS, Game
 from .group_policy import _identity, _narrow, _possibilities, _public_copies
 
 FORMAT = "hanabi-slot-protocol-v1"
+TOUCH_DIMENSIONS = (
+    ("rank", "color"),
+    ("oldest", "newest"),
+    ("oldest", "newest", "opposite", "rank-queue", "color-queue"),
+    ("hold", "cross"),
+    ("hold", "play"),
+)
 
 
 @dataclass(frozen=True)
@@ -38,6 +45,11 @@ class Code:
     hold: float = 1.0
     discard_bias: float = 0.35
     discard_signal: bool = False
+    touch_code: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        # JSON represents the immutable decoder specification as an array.
+        object.__setattr__(self, "touch_code", tuple(self.touch_code))
 
 
 @dataclass
@@ -55,6 +67,29 @@ def _decode(code, hint, touched, width, turn, heights):
     """Interpret one literal clue from both seats' common pre-action history."""
     n = (RANKS if hint["kind"] == "rank" else COLORS).index(hint["value"])
     slot = (n + code.offset + (turn // 2 if code.rotate else 0)) % width
+    if code.touch_code and touched:
+        # The receiver observes the hit indices and board before interpreting
+        # the clue. Reserving the literal clue to an anchor always permits a
+        # legal hold, even with a full information bank and an unplayable hand.
+        guard_kind, guard_end, order, unavailable, five = code.touch_code
+        anchor = 0 if guard_end == "oldest" else width - 1
+        is_rank = hint["kind"] == "rank"
+        live = hint["value"] in (h + 1 for h in heights.values()) if is_rank else heights[hint["value"]] < 5
+        if (hint["kind"] == guard_kind and anchor in touched) or (
+            is_rank and hint["value"] == 5 and (five == "hold" or not live)
+        ):
+            return "save", tuple(touched)
+        if not live and unavailable == "hold":
+            return "save", tuple(touched)
+        if not live and unavailable == "cross":
+            other = tuple(i for i in range(width) if i not in touched)
+            if not other:
+                return "save", tuple(touched)
+            return "play", (other[(n + code.offset + turn // 2) % len(other)],)
+        if (order == "rank-queue" and is_rank) or (order == "color-queue" and not is_rank):
+            return "play", tuple(touched)
+        focus_last = order == "newest" or (order == "opposite" and is_rank)
+        return "play", (touched[-1 if focus_last else 0],)
     if hint["kind"] == code.single:
         return "play", (slot,)
     # A fifth secondary message always provides a harmless legal save/filler.
@@ -213,6 +248,10 @@ class Protocol:
             or not 0 <= code.offset < 5
             or code.second not in ("save", "discard", "pair", "touch")
             or code.stride not in (1, 2, -1, -2)
+            or (code.touch_code and (
+                len(code.touch_code) != len(TOUCH_DIMENSIONS)
+                or any(value not in choices for value, choices in zip(code.touch_code, TOUCH_DIMENSIONS))
+            ))
             or not all(isfinite(v) and v >= 0 for v in (code.urgent, code.hold, code.discard_bias))
         ):
             raise ValueError("Invalid shared signal parameters")

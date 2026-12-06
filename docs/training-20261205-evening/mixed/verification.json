@@ -1,0 +1,41 @@
+{
+  "candidate": "router.npz",
+  "model_sha256": "f1d76e7806ab900e752a9093e7c66ceac4cd143ba19fb3fcbd02a8637ef894bf",
+  "qualification": "strict-qualification.json",
+  "qualification_sha256": "4d4ffe5db2a0be8416e44dd532ec0ccfbabeba6f8cc7d332372d2ba91c9a836e",
+  "validation_seed": 8612052,
+  "replay_program": "scripts/accelerated_hanabi/replay.py",
+  "replay_program_sha256": "50f4fcc45921177795e6a1d6dd5f8006b0eb0f3d1583a09faad7c7f96e69d7b0",
+  "checked_each_turn": [
+    "legal_action_mask",
+    "official_score_after_action",
+    "terminal_flag"
+  ],
+  "traces": {
+    "self": {
+      "file": "self.trace.npz",
+      "sha256": "c3e05144e1b8b02646977987a8ea39f6ae920b212a6524c5e79d917b7be260d6",
+      "deals": 512,
+      "games": 512,
+      "verified_actions": 34076,
+      "policy_seats": "both"
+    },
+    "lantern": {
+      "file": "lantern.trace.npz",
+      "sha256": "6e47aaae9d852ee97a40e9a3f6ca0f0658ad404b4bf9f52c8cdf652e45f43088",
+      "deals": 512,
+      "games": 1024,
+      "verified_actions": 72354,
+      "policy_seats": [
+        0,
+        1
+      ]
+    }
+  },
+  "native_game_sha256": "e4e6e8ad000c9434936b0bb3693e4cd89f2733c30f7718863449daac2b6d37d9",
+  "native_action_encoding_sha256": "dbe44f20fa1a0a9f9755dd32ccb6fd9605f585fc0b4e78e77671c03306bb5495",
+  "jaxmarl_source_sha256": {
+    "jaxmarl/environments/hanabi/hanabi.py": "424626d1199580628ff95614209f822443f0cb30c9ab26fed64b0a4b3162dc9d",
+    "jaxmarl/environments/hanabi/hanabi_game.py": "5b4fd0a8d214ab4428f5a025160d9f8ca7a0a0a79d58d85c43c0bdec16f215e5"
+  }
+}

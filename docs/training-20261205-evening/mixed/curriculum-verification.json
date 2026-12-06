@@ -1,0 +1,41 @@
+{
+  "validation_seed": 8612052,
+  "replay_program": "scripts/accelerated_hanabi/replay.py",
+  "replay_program_sha256": "50f4fcc45921177795e6a1d6dd5f8006b0eb0f3d1583a09faad7c7f96e69d7b0",
+  "checked_each_turn": [
+    "legal_action_mask",
+    "official_score_after_action",
+    "terminal_flag"
+  ],
+  "native_game_sha256": "e4e6e8ad000c9434936b0bb3693e4cd89f2733c30f7718863449daac2b6d37d9",
+  "native_action_encoding_sha256": "dbe44f20fa1a0a9f9755dd32ccb6fd9605f585fc0b4e78e77671c03306bb5495",
+  "jaxmarl_source_sha256": {
+    "jaxmarl/environments/hanabi/hanabi.py": "424626d1199580628ff95614209f822443f0cb30c9ab26fed64b0a4b3162dc9d",
+    "jaxmarl/environments/hanabi/hanabi_game.py": "5b4fd0a8d214ab4428f5a025160d9f8ca7a0a0a79d58d85c43c0bdec16f215e5"
+  },
+  "candidate": "curriculum.npz",
+  "qualification": "curriculum-common-strict.json.gz",
+  "model_sha256": "2ed2bbc36c1b091f0853b80295c255ef58595eacecacc499bebc8030feb8be01",
+  "uncompressed_qualification_sha256": "d0c2a9992b290b6e547f15f713d366ba14f44e7ac4206b7b6706ec06588bf9ff",
+  "traces": {
+    "self": {
+      "file": "curriculum-self.trace.npz",
+      "sha256": "b69fb52a30b86930f9f887cfe4951844e67f21276db8c129c0dfd6ea5d9ece11",
+      "deals": 512,
+      "games": 512,
+      "verified_actions": 34077,
+      "policy_seats": "both"
+    },
+    "lantern": {
+      "file": "curriculum-lantern.trace.npz",
+      "sha256": "29a7b2845a36fea796d301a58271847693a9c3d740f1dc393eb9c548f603754d",
+      "deals": 512,
+      "games": 1024,
+      "verified_actions": 72994,
+      "policy_seats": [
+        0,
+        1
+      ]
+    }
+  }
+}

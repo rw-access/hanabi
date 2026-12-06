@@ -8,7 +8,7 @@ Inference features use the acting seat's information and decoded public code.
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import nullcontext
-from copy import deepcopy
+from copy import copy, deepcopy
 from dataclasses import asdict
 from functools import partial
 import hashlib
@@ -63,7 +63,7 @@ CONTEXT = ("always", "low_clues", "late", "countdown")
 DIM = 1 + len(FEATURES) * len(CONTEXT)
 
 
-def _option_rows(view, protocol, natural):
+def _option_rows(view, protocol, natural, *, threatened_slots=()):
     """Per-action features and structural guards under the code used for training."""
     if view["final_turns"] == 1:
         return []
@@ -153,7 +153,8 @@ def _option_rows(view, protocol, natural):
             elif meaning == "save":
                 x[3] = 1
                 x[20] = sum(loss.get(_identity(partner[i]), 0) for i in slots if not their_marks[i].keep)
-                if not is_base and (not x[20] or (own_ready and not x[15])):
+                threatened = any(i in threatened_slots for i in slots)
+                if not is_base and (not x[20] or (own_ready and not x[15] and not threatened)):
                     continue
                 priority = 1 + 0.45 * x[15] + 0.1 * x[20]
             else:
@@ -201,31 +202,59 @@ class ProtocolValue:
         ):
             raise ValueError("Invalid protocol advantage configuration")
         self.base, self.weights, self.limit, self.margin = base, tuple(weights), limit, margin
+        self.save_override = None
+        self.retention = None
+        self.terminal_planner = None
 
     @classmethod
     def load(cls, path, *, margin=None):
         with open(path) as handle:
-            data = json.load(handle)
+            return cls.from_config(json.load(handle), margin=margin)
+
+    @classmethod
+    def from_config(cls, data, *, margin=None):
         if (
             data["format"] != FORMAT
             or tuple(data["features"]) != FEATURES
             or tuple(data["context"]) != CONTEXT
         ):
             raise ValueError("Unknown protocol advantage format")
-        return cls(
+        model = cls(
             Protocol(Code(**data["code"])),
             data["weights"],
             data["alternatives"],
             data["margin"] if margin is None else margin,
         )
+        if "save_override" in data:
+            from .protocol_saves import SaveOverride
+
+            model.save_override = SaveOverride.from_dict(data["save_override"])
+        if "retention" in data:
+            from .protocol_retention import Retention
+
+            model.retention = Retention.from_dict(data["retention"])
+        if "terminal_planner" in data:
+            from .protocol_terminal import TerminalPlanner
+
+            model.terminal_planner = TerminalPlanner(copy(model), data["terminal_planner"])
+        return model
 
     def choose(self, view):
+        original = view
+        if self.retention is not None:
+            view, evidence = self.retention.condition(view, self.base.code)
         natural = self.base.choose(view)
         best, score = natural, self.margin
         for move, x in alternatives(view, self.base, natural, self.limit):
             value = sum(w * v for w, v in zip(self.weights, x))
             if value > score:
                 best, score = move, value
+        if self.save_override is not None:
+            best = self.save_override.choose(view, self.base, natural, best)
+        if self.retention is not None:
+            best = self.retention.play(view, evidence, best)
+        if self.terminal_planner is not None:
+            return self.terminal_planner.choose(original, best)
         return best
 
 
@@ -239,9 +268,9 @@ def _continuation(root, move, policy):
     return branch.score, branch.turn - root.turn
 
 
-def _examples(index, *, base, seed, roots_per_deal, limit, incumbent=None):
+def _examples(index, *, base, seed, roots_per_deal, limit, incumbent=None, empty_clues=True):
     rng = Random(f"{FORMAT}/{seed}/{index}")
-    game = Game(rng.getrandbits(63) | (1 << 63), empty_clues=True)
+    game = Game(rng.getrandbits(63) | (1 << 63), empty_clues=empty_clues)
     roots = []
     eligible = 0
     while not game.over and game.turn < MAX_TURNS:
@@ -279,7 +308,7 @@ def _examples(index, *, base, seed, roots_per_deal, limit, incumbent=None):
     return index, actions, sum(bool(opts) for _, opts, _, _ in roots), rows
 
 
-def train(initial, deals, roots_per_deal, alternatives, workers, ridge, margin, seed):
+def train(initial, deals, roots_per_deal, alternatives, workers, ridge, margin, seed, empty_clues=True):
     import numpy as np
 
     if deals < 10 or min(roots_per_deal, workers) < 1 or not 1 <= alternatives <= 20:
@@ -290,7 +319,10 @@ def train(initial, deals, roots_per_deal, alternatives, workers, ridge, margin, 
         parent_format = json.load(source)["format"]
     incumbent = ProtocolValue.load(initial) if parent_format == FORMAT else None
     base = incumbent.base if incumbent else Protocol.load(initial)
-    run = partial(_examples, base=base, seed=seed, roots_per_deal=roots_per_deal, limit=alternatives, incumbent=incumbent)
+    run = partial(
+        _examples, base=base, seed=seed, roots_per_deal=roots_per_deal, limit=alternatives,
+        incumbent=incumbent, empty_clues=empty_clues,
+    )
     matrices = [np.zeros((DIM, DIM)) for _ in range(2)]
     rhs = [np.zeros(DIM) for _ in range(2)]
     yy = [0.0, 0.0]
@@ -330,6 +362,7 @@ def train(initial, deals, roots_per_deal, alternatives, workers, ridge, margin, 
         "seed": seed,
         "deals": deals,
         "roots_per_deal": roots_per_deal,
+        "empty_clues": empty_clues,
         "ridge": ridge,
         "informative_roots": roots,
         "environment_actions": steps,
@@ -366,6 +399,7 @@ def main():
     p.add_argument("--ridge", type=float, default=16.0)
     p.add_argument("--margin", type=float, default=0.15)
     p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--empty-clues", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--output", type=Path, required=True)
     a = vars(p.parse_args())
     output = a.pop("output")
