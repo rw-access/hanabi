@@ -140,6 +140,9 @@ main { margin-block: clamp(15px, 2vw, 28px) 35px; }
 .seat-head h2 { font-size: clamp(1.32rem, 2vw, 1.7rem); }
 .seat-note, .turn { font-size: .71rem; font-weight: 600; letter-spacing: .02em; }
 .seat-note { padding-left: .65rem; color: #cbd4c4; border-left: 1px solid #8cae9566; }
+#partner .card, #partner-clue-view { -webkit-touch-callout: none; user-select: none; }
+#partner .card { cursor: pointer; }
+#partner-clue-view { margin-left: auto; padding-inline: .65rem; font-size: .78rem; white-space: nowrap; }
 .turn {
   display: inline-flex; align-items: center; gap: .4rem; color: #f2dfae;
   margin-left: auto; white-space: nowrap;
@@ -183,6 +186,16 @@ main { margin-block: clamp(15px, 2vw, 28px) 35px; }
 .controls .moves > button { flex: 1; }
 #send-clue { width: 100%; margin-top: .7rem; }
 #send-clue:not(:disabled) { color: #271f10; background: var(--gold); border-color: #f3d6a0; }
+#table-activity {
+  max-width: 40rem; margin: .55rem auto 0; padding: .38rem .65rem;
+  border: 1px solid #bfcba046; border-radius: 7px; background: #102f256b;
+  font-size: .83rem; line-height: 1.35;
+}
+#table-activity dl > div { display: grid; grid-template-columns: 6.2em 1fr; column-gap: .45rem; }
+#table-activity dt { color: var(--muted); font-weight: 650; }
+#table-activity dd { min-width: 0; }
+#table-activity small { margin-left: .55rem; color: var(--muted); font-size: .82em; white-space: nowrap; }
+#table-last-move { color: #e5dec6; }
 .log, .discard-pile { background: #172626; }
 .log h2, .discard-pile h2 { margin-bottom: .6rem; font-size: 1.35rem; }
 .log ol, .discard-pile ul { list-style: none; padding: 0; overflow: auto; }
@@ -191,8 +204,18 @@ main { margin-block: clamp(15px, 2vw, 28px) 35px; }
 .log li + li { color: var(--muted); }
 .log li small { color: #dbbf83; font-variant-numeric: tabular-nums; line-height: 1.9; text-align: center; }
 #recording-status { margin-top: .72rem; padding-top: .58rem; border-top: 1px solid #cbd2b823; font-size: .74rem; }
-.discard-pile ul { display: flex; flex-wrap: wrap; gap: .3rem; max-height: 11rem; }
-.discard-pile li { color: var(--ink); border: 1px solid #7d8e7c7d; border-left: 3px solid var(--suit-light, var(--ink)); border-radius: .25rem; background: #233431; font-size: .77rem; padding: .2rem .4rem; }
+.discard-pile ul { display: grid; gap: .28rem; }
+.discard-pile li {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .25rem;
+  padding: .25rem .32rem; border-bottom: 1px solid #cbd2b823;
+}
+.discard-suit { display: inline-flex; align-items: center; gap: .35rem; width: 4.2rem; color: var(--suit-light); font-size: .77rem; }
+.discard-card {
+  display: inline-flex; align-items: baseline; justify-content: center; gap: .2rem;
+  min-width: 1.6rem; padding: .12rem .28rem; border-radius: .22rem;
+  color: #2b3025; background: #efe1bb; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.discard-card small { font-size: .67rem; font-weight: 600; }
 .notice, .outcome, .countdown { border-radius: 7px; padding: .75rem 1rem; border: 1px solid #ac9768; background: #30392f; }
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; justify-content: space-between; margin-bottom: .85rem; }
 .outcome, .countdown { margin-top: .7rem; }
@@ -221,12 +244,28 @@ dialog p { margin-bottom: 1rem; }
   .masthead { min-height: 63px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
   .side { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-  .action-panel { grid-column: 1 / -1; }
-  .partner-seat { position: relative; }
-  .partner-seat .seat-head { min-height: 34px; padding-right: 7rem; }
+  .action-panel:not(:has(#card-controls, #clue-controls)) { display: none; }
+  .seat-head { margin-bottom: .35rem; }
+  .seat-head h2 { font-size: clamp(1.15rem, 3.55vw, 1.45rem); }
+  .your-seat { padding-top: .55rem; margin-top: .55rem; }
+  .your-seat .hand-key { display: none; }
+  #incoming-clue:not(.protocol-clue) {
+    position: absolute; width: 1px; height: 1px; margin: 0; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .hand { max-width: 27rem; }
+  .hand .card { aspect-ratio: .89; }
+  #mobile-actions { position: relative; max-width: 40rem; margin: .55rem auto 0; }
+  #mobile-moves h2, #mobile-moves #selection { display: none; }
+  #mobile-moves .moves { gap: .35rem; margin-right: calc((100% + .7rem) / 3); }
+  #mobile-actions:has(#mobile-clue-panel[open]:not([hidden])) #mobile-moves { display: none; }
+  #mobile-actions:has(#mobile-clue-panel[hidden]) .moves { margin-right: 0; }
+  #mobile-moves button { padding-inline: .25rem; }
+  #mobile-odds #card-odds { margin-top: .65rem; }
   #mobile-clue-panel > summary {
-    position: absolute; top: -4px; right: 0; display: flex; align-items: center; justify-content: center;
-    min-height: 42px; padding: .4rem .65rem; gap: .5rem;
+    position: absolute; top: 0; right: 0; width: calc((100% - .7rem) / 3);
+    display: flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: .4rem .3rem; gap: .35rem;
     border-radius: 6px; border: 1px solid #c9b6857d; color: #f7d89c; background: #102f2561;
     cursor: pointer; list-style: none; font-size: .78rem; font-weight: 650;
   }
@@ -236,13 +275,17 @@ dialog p { margin-bottom: 1rem; }
     border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg);
   }
   #mobile-clue-panel[open] > summary::after { margin-top: .2em; transform: rotate(225deg); }
+  #mobile-clue-panel[open] { position: relative; padding-bottom: 48px; }
+  #mobile-clue-panel[open] > summary { top: auto; bottom: 0; left: 0; width: calc(50% - .18rem); }
   #mobile-clue-panel #clue-controls {
-    margin: .65rem 0 0; padding: .55rem .7rem .7rem; background: #102f2570;
-    border: 1px solid #a6b39955; border-radius: 8px;
+    padding: 0;
   }
   #mobile-clue-panel h2 { display: none; }
-  #mobile-clue-panel #clue-desc { margin: 0 0 .5rem; color: #e0e8d9; font-size: .8rem; }
-  #mobile-clue-panel #send-clue { min-height: 42px; margin-top: .5rem; }
+  #mobile-clue-panel #clue-desc { margin: 0 0 .35rem; color: #e0e8d9; font-size: .8rem; }
+  #mobile-clue-panel #send-clue {
+    position: absolute; bottom: 0; right: 0; width: calc(50% - .18rem); margin: 0;
+    padding: .35rem .42rem;
+  }
   .table { padding: clamp(17px, 3.5vw, 28px); }
   .welcome { padding: 3.2rem 2rem; }
   .cover-card { --card-width: 18vw; }
@@ -257,12 +300,27 @@ dialog p { margin-bottom: 1rem; }
   main { margin-top: .65rem; }
   .felt { border-width: 3px; border-radius: 18px; }
   .felt::before { inset: 4px; border-radius: 12px; }
-  .table { padding: 14px 12px 18px; }
-  .seat-head { margin-bottom: .5rem; }
-  .fireworks-tray { margin-bottom: 1rem; padding: 9px 9px 10px; }
+  .table { padding: 10px 10px 12px; }
+  .fireworks-tray { margin-bottom: .42rem; padding: 7px 8px; }
+  .tray-head h1 { font-size: 1.06rem; }
+  .fireworks .firework { height: 34px; }
+  .fireworks .stack-suit { margin-top: 0; }
+  .fireworks .card-suit { font-size: 7px; }
+  .hand .card { aspect-ratio: 1.02; }
+  #table-activity { padding: .29rem .48rem; font-size: .77rem; }
+  #table-activity dl { display: flex; flex-wrap: wrap; column-gap: .8rem; row-gap: .2rem; }
+  #table-activity dl > div { display: block; flex: 1 1 8rem; }
+  #table-activity small { margin-left: .3rem; }
+  #partner-clue-view { min-height: 36px; padding: .3rem .42rem; font-size: .68rem; }
   .tray-head { margin-bottom: .3rem; }
-  .resources { gap: .25rem; margin-top: .5rem; }
+  .resources { gap: .25rem; margin-top: .38rem; }
+  .resources .clue-tokens, .resources .fuse-tokens, .resources .stock::before { display: none; }
+  .resources .stock { grid-template: auto / max-content max-content; gap: 3px 5px; }
+  .resources .stock dt { grid-area: 1 / 1; }
+  .resources .stock #remaining { grid-area: 1 / 2; }
+  .table:has(#mobile-clue-panel[open]:not([hidden])) #table-last-move { display: none; }
   .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+  .discard-pile { order: -1; }
   .welcome { grid-template-columns: minmax(0, 1fr); padding: 16px clamp(18px, 6vw, 32px) 30px; }
   .cover { grid-row: 1; }
   .cover-fan { min-height: 0; height: clamp(170px, 50vw, 230px); }
@@ -271,6 +329,9 @@ dialog p { margin-bottom: 1rem; }
   .welcome h1 { font-size: clamp(3.2rem, 13.8vw, 4.4rem); }
   .intro { margin: .95rem 0 .8rem; }
   #recording-settings { margin-bottom: 1rem; }
+}
+@media (max-width: 540px) and (max-height: 760px) {
+  body:has(#mobile-clue-panel[open]:not([hidden])) .masthead { display: none; }
 }
 @media (max-width: 365px) {
   .masthead { gap: .25rem; }
@@ -281,7 +342,7 @@ dialog p { margin-bottom: 1rem; }
   .brand { font-size: 1.42rem; gap: .25rem; }
   .brand-mark { width: 19px; height: 19px; }
   .seat-head { gap: .35rem; }
-  .seat-note { padding-left: .35rem; font-size: .66rem; white-space: nowrap; }
+  .seat-note { padding-left: .35rem; font-size: .66rem; }
   .resources { gap: .15rem; }
 }
 

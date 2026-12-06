@@ -68,10 +68,14 @@ test("solo requests expose just the human view and commit a move pair once", asy
   let observed;
   const request = createSoloSession(async (mode) => {
     assert.equal(mode, "casual");
-    return { choose(view) {
-      observed = view;
-      return view.legal.find((move) => move.type === "hint");
-    } };
+    return {
+      getState: () => 0,
+      restoreState() {},
+      choose(view) {
+        observed = view;
+        return view.legal.find((move) => move.type === "hint");
+      },
+    };
   });
   assert.equal(await request("view"), null);
   const first = await request("new");
@@ -91,4 +95,62 @@ test("solo requests expose just the human view and commit a move pair once", asy
   assert.equal(Object.hasOwn(after, "hands"), false);
   await assert.rejects(request("move", choice), /position has changed/);
   assert.deepEqual(await request("view"), after);
+});
+
+test("saved solo deals resume lazily and preserve carry through writes and failures", async () => {
+  let record;
+  let fail = false;
+  const store = {
+    async read() { return structuredClone(record); },
+    async write(next, previous) {
+      if (fail) throw new Error("Storage unavailable");
+      if (previous && (record.id !== previous.id || record.game.turn !== previous.game.turn)) return false;
+      record = structuredClone(next);
+      return true;
+    },
+  };
+  let loads = 0;
+  const makePartner = async (mode) => {
+    assert.equal(mode, "competitive");
+    loads++;
+    let carry = 0;
+    return {
+      getState: () => carry,
+      restoreState(value) { carry = value; },
+      choose(view) {
+        carry++;
+        return view.legal.find((move) => move.type === "hint");
+      },
+    };
+  };
+  const hint = (game) => ({
+    id: game.id, turn: game.turn, action: game.legal.find((move) => move.type === "hint"),
+  });
+
+  const first = createSoloSession(makePartner, store);
+  assert.equal(await first("resume"), null);
+  assert.equal(loads, 0);
+  const initial = await first("new", { mode: "competitive" });
+  assert.equal(initial.saved, true);
+  const after = await first("move", hint(initial));
+  assert.equal(after.turn, 2);
+  assert.equal(record.carry, 1);
+
+  const second = createSoloSession(makePartner, store);
+  assert.deepEqual(await second("resume"), after);
+  assert.equal(loads, 1);
+  const advance = await second("move", hint(after));
+  assert.equal(advance.turn, 4);
+  assert.equal(record.carry, 2);
+  await assert.rejects(first("move", hint(after)), /changed in another tab/);
+  assert.deepEqual(await first("view"), after);
+  assert.deepEqual(await first("resume"), advance);
+
+  fail = true;
+  await assert.rejects(second("move", hint(advance)), /Storage unavailable/);
+  assert.deepEqual(await second("view"), advance);
+  assert.equal(record.carry, 2);
+  fail = false;
+  assert.equal((await second("move", hint(advance))).turn, 6);
+  assert.equal(record.carry, 3);
 });

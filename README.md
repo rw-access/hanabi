@@ -4,7 +4,7 @@ Play a two-seat game of Hanabi. You see your teammate’s cards, they see yours,
 
 [Open the browser game](https://rw-access.dev/play/hanabi/) to play solo on your device or invite a friend.
 
-- **On-device solo** loads a 1.10 MB recurrent model on the first deal and plays in a browser worker. The inference graph uses 274,565 parameters. After loading, the deal can continue offline in the same tab.
+- **On-device solo** loads a 1.10 MB recurrent model on the first deal and plays in a browser worker. The inference graph uses 274,565 parameters. The latest solo deal saves on the device after each turn. After the board and model have been cached, you can refresh or resume it offline.
 - **Invite rooms** store the authoritative deal on the room server. Each browser receives its own seat’s view.
 
 Solo offers **Casual**, which protects the last fuse against uncertain plays, and **Competitive**, which uses the chosen model’s usual ranking. [Online game guide](worker/README.md)

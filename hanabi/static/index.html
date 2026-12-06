@@ -45,6 +45,7 @@
           </select>
           <p id="style-details" class="muted">Casual avoids uncertain plays on the last fuse.</p>
         </div>
+        <button type="button" id="resume-solo" class="button quiet" hidden>Resume solo</button>
         <button id="deal" class="button primary deal-button" disabled>Loading table…</button>
         <div id="room-options" hidden>
           <button type="button" id="create-room" class="button quiet">Create room</button>
@@ -80,6 +81,7 @@
       <p id="copy-result" role="status"></p>
     </section>
     <p id="connection-status" role="status" class="notice" hidden></p>
+    <p id="solo-save-status" role="status" class="notice" hidden></p>
     <div id="table" class="layout" hidden>
       <section class="table felt" aria-label="Playing table">
         <section class="fireworks-tray" aria-labelledby="table-title">
@@ -101,9 +103,17 @@
           <div class="seat-head">
             <h2 id="partner-title"><span id="teammate-name">{{teammate}}</span></h2>
             <span class="seat-note" id="partner-type">AI partner</span>
+            <button type="button" id="partner-clue-view" class="button quiet" aria-controls="partner" aria-pressed="false">Hold to see clues</button>
           </div>
           <ol id="partner" class="hand" aria-label="{{teammate}}'s cards"></ol>
-          <details id="mobile-clue-panel" hidden><summary>Give a clue</summary></details>
+        </section>
+
+        <section id="table-activity" aria-label="Recent clues and moves" hidden>
+          <dl>
+            <div id="clue-given" hidden><dt>You clued</dt><dd></dd></div>
+            <div id="clue-received" hidden><dt>Partner clued</dt><dd></dd></div>
+          </dl>
+          <p id="table-last-move" hidden></p>
         </section>
 
         <section class="seat your-seat" aria-labelledby="your-title">
@@ -115,26 +125,33 @@
           <ol id="hand" class="hand" aria-label="Your hidden cards"></ol>
           <p class="hand-key">Each card shows its possible suits and numbers. Select one to see the odds.</p>
         </section>
+        <div id="mobile-actions" hidden>
+          <div id="mobile-moves"></div>
+          <details id="mobile-clue-panel" hidden><summary>Give a clue</summary></details>
+          <div id="mobile-odds"></div>
+        </div>
       </section>
 
       <aside class="side" aria-label="Moves and table history">
         <section class="action-panel" aria-label="Take a turn">
-          <div id="card-controls" class="controls">
-            <h2>Your move</h2>
-            <p id="selection">Select a card to play or discard.</p>
-            <div class="moves">
-              <button id="play" class="button primary" disabled>Play card</button>
-              <button id="discard" class="button quiet" disabled>Discard</button>
+          <div id="desktop-moves">
+            <div id="card-controls" class="controls">
+              <h2>Your move</h2>
+              <p id="selection">Select a card to play or discard.</p>
+              <div class="moves">
+                <button id="play" class="button primary" disabled>Play card</button>
+                <button id="discard" class="button quiet" disabled>Discard</button>
+              </div>
             </div>
+            <section id="card-odds" hidden aria-labelledby="odds-title">
+              <h3 id="odds-title"></h3>
+              <p id="play-odds"></p>
+              <table class="odds-grid" aria-labelledby="odds-title">
+                <thead><tr><th scope="col">Suit</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
+                <tbody id="identity-odds"></tbody>
+              </table>
+            </section>
           </div>
-          <section id="card-odds" hidden aria-labelledby="odds-title">
-            <h3 id="odds-title"></h3>
-            <p id="play-odds"></p>
-            <table class="odds-grid" aria-labelledby="odds-title">
-              <thead><tr><th scope="col">Suit</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
-              <tbody id="identity-odds"></tbody>
-            </table>
-          </section>
           <div id="desktop-clue-panel">
             <div id="clue-controls" class="controls">
               <h2>Give a clue</h2>
@@ -165,7 +182,7 @@
     <p>Build each color from 1 to 5, in order. You and your teammate share a score of up to 25. You only see the other player’s cards.</p>
     <dl class="rules">
       <div><dt>Give a clue</dt><dd>Spend one token to mark every card of a color or number in your teammate’s hand. This table allows empty clues. If there are no 1s, “No 1s” rules out 1 for every card currently in that hand. A replacement card starts fresh. <span id="bot-rules">{{teammate_rules}}</span></dd></div>
-      <div><dt>Read your cards</dt><dd>The suit symbols and numbers on each back show what is still possible. Select a card for the odds of each suit and number together. These use clues, cards you can see, and the number of copies left for your whole hand. A dash means the combination is impossible.</dd></div>
+      <div><dt>Read your cards</dt><dd>The suit symbols and numbers on each back show what is still possible. Slashes in your partner’s clue badges show what a clue ruled out. Select one of your cards for the odds of each suit and number together. These use clues, cards you can see, and the number of copies left for your whole hand. A dash means the combination is impossible.</dd></div>
       <div><dt>Card markers</dt><dd>An amber diamond marks the last useful copy. Dimmed artwork means a card can no longer be played. Your own cards show a marker only if it applies to every possibility.</dd></div>
       <div><dt>Play a card</dt><dd>Pick one of your hidden cards. If it’s the next number in its color, it adds to the stack. A misplaced card goes to the discard pile and costs a fuse. Playing a 5 earns a clue if there’s room.</dd></div>
       <div><dt>Discard</dt><dd>Reveal and toss a card to regain one clue. You can’t discard when all 8 clue tokens are available. Cards drawn to replace played or discarded cards go on the right.</dd></div>

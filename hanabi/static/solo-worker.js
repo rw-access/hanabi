@@ -201,18 +201,90 @@ export function applyMove(game, action) {
   game.history.push(event);
 }
 
-export function createSoloSession(createPartner) {
+function openSaveDatabase() {
+  return new Promise((resolve, reject) => {
+    const open = globalThis.indexedDB.open("hanabi-solo", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("deals");
+    open.onsuccess = () => {
+      open.result.onversionchange = () => open.result.close();
+      resolve(open.result);
+    };
+    open.onerror = () => reject(open.error);
+  });
+}
+
+function createSaveStore() {
+  let database;
+  async function access(next, previous) {
+    database ??= openSaveDatabase().catch((error) => {
+      database = undefined;
+      throw error;
+    });
+    const db = await database;
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("deals", next ? "readwrite" : "readonly");
+      const deals = tx.objectStore("deals");
+      const request = deals.get("latest");
+      let result;
+      request.onsuccess = () => {
+        const saved = request.result;
+        if (!next) {
+          result = saved;
+        } else {
+          result = !previous || (saved?.id === previous.id && saved.game?.turn === previous.game.turn);
+          if (result) deals.put(next, "latest");
+        }
+      };
+      tx.oncomplete = () => resolve(result);
+      tx.onabort = () => reject(tx.error ?? new Error("Could not save this solo game."));
+    });
+  }
+  return { read: () => access(), write: (next, previous) => access(next, previous) };
+}
+
+const SAVE_VERSION = 1;
+function saveRecord({ id, mode, game, carry }) {
+  return { version: SAVE_VERSION, id, mode, game, carry };
+}
+
+export function createSoloSession(createPartner, save = null) {
   let current = null;
   const snapshot = () => current && ({
-    ...viewGame(current.game, 0), id: current.id, recording: false, mode: current.mode,
+    ...viewGame(current.game, 0), id: current.id, recording: false, mode: current.mode, saved: current.saved,
   });
   return async (method, body = {}) => {
     if (method === "view") return snapshot();
+    if (method === "resume") {
+      if (!save || current?.saved === false) return snapshot();
+      let stored;
+      try {
+        stored = await save.read();
+      } catch {
+        return snapshot();
+      }
+      if (stored?.version !== SAVE_VERSION) {
+        current = null;
+      } else if (current?.id !== stored.id || current.game.turn !== stored.game.turn) {
+        current = { ...stored, saved: true, partner: null };
+      }
+      return snapshot();
+    }
     if (method === "new") {
       const mode = body.mode ?? "casual";
       if (mode !== "casual" && mode !== "competitive") throw new Error("Choose a solo play style.");
       const partner = await createPartner(mode);
-      current = { game: createGame(), partner, id: globalThis.crypto.randomUUID(), mode };
+      const next = {
+        game: createGame(), partner, carry: partner.getState(), id: globalThis.crypto.randomUUID(),
+        mode, saved: false,
+      };
+      if (save) {
+        try {
+          next.saved = await save.write(saveRecord(next));
+        } catch {
+          // Browser storage can be disabled. Start a playable table for this tab.
+        }
+      }
+      current = next;
       return snapshot();
     }
     if (method !== "move") throw new Error("Unknown solo request.");
@@ -221,13 +293,23 @@ export function createSoloSession(createPartner) {
     }
     if (current.game.end || current.game.current !== 0) throw new Error("It is not your turn.");
 
-    const game = structuredClone(current.game);
-    applyMove(game, body.action);
-    if (!game.end) {
-      const partnerView = viewGame(game, 1);
-      applyMove(game, await current.partner.choose(partnerView));
+    const next = { ...current, game: structuredClone(current.game) };
+    applyMove(next.game, body.action);
+    try {
+      if (!next.game.end) {
+        next.partner ??= await createPartner(next.mode);
+        next.partner.restoreState(current.carry);
+        applyMove(next.game, await next.partner.choose(viewGame(next.game, 1)));
+        next.carry = next.partner.getState();
+      }
+      if (next.saved && !await save.write(saveRecord(next), current)) {
+        throw new Error("This deal changed in another tab. Resume the latest game.");
+      }
+    } catch (error) {
+      current.partner?.restoreState(current.carry);
+      throw error;
     }
-    current.game = game;
+    current = next;
     return snapshot();
   };
 }
@@ -238,7 +320,7 @@ if (typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlob
   const request = createSoloSession(async (mode) => {
     const { createPartner } = await import("./solo-policy.js");
     return createPartner(mode);
-  });
+  }, createSaveStore());
   let queue = Promise.resolve();
   globalThis.addEventListener("message", ({ data: { id, method, body } }) => {
     queue = queue.then(async () => {

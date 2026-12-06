@@ -60,6 +60,11 @@ def build():
                 raise ValueError(f"Missing board template marker {template}")
             html = html.replace(template, value)
         index.write_text(html)
+        shell = sha256()
+        for name in ASSETS:
+            shell.update((board / name).read_bytes())
+        offline = (ROOT / "hanabi" / "static" / "solo-offline.js").read_text()
+        (board / "solo-offline.js").write_text(offline.replace("{{offline_version}}", shell.hexdigest()[:16]))
 
         for name in ("worker", "assets"):
             dest = dist / name

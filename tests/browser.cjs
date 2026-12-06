@@ -122,6 +122,7 @@ async function checkCardMarkers(page) {
     { color: "red", rank: 2 }, { color: "green", rank: 1 }, { color: "white", rank: 5 },
     { color: "blue", rank: 2 }, { color: "yellow", rank: 5 },
   ].map((card) => ({ ...card, knowledge: game.hand[0] }));
+  partner[0].knowledge = { colors: ["red", "green", "white"], ranks: [2, 3, 4] };
   const beliefs = [
     [7, 14], // Yellow 3 or green 5, both last useful copies.
     [10, 22], // An already-played rank or a color blocked by discards.
@@ -134,6 +135,13 @@ async function checkCardMarkers(page) {
   try {
     await page.reload();
     await page.locator("#hand .card").first().waitFor();
+    const badge = page.locator("#partner li").first().locator(".clue-slip");
+    assert.deepEqual(await badge.locator(".excluded[data-color]").evaluateAll(
+      (icons) => icons.map((icon) => icon.dataset.color)), ["yellow", "blue"]);
+    assert.deepEqual(await badge.locator(".excluded:not([data-color])").allTextContents(), ["1", "5"]);
+    assert.deepEqual(await page.locator("#discard-list li").evaluateAll(
+      (rows) => rows.map((row) => row.dataset.color)), ["red", "yellow", "white"]);
+    assert.equal(await page.locator('#discard-list [data-color="white"] .discard-card small').textContent(), "×3");
     const statuses = (hand) => page.locator(`${hand} .card`).evaluateAll((cards) => cards.map((card) => {
       if (card.classList.contains("card-last-copy")) return "last";
       if (card.classList.contains("card-unusable")) return "unusable";
@@ -205,6 +213,13 @@ async function desktop(page) {
   if (teammate === "Slot partner") {
     assert.match(await content(page, "#clue-desc"), /This asks Slot partner to (play|keep|discard) cards? [1-5]/);
   }
+  await page.locator("#partner-clue-view").focus();
+  await page.keyboard.down("Space");
+  assert.equal(await page.locator("#partner .card-back").count(), 5);
+  assert.equal(await page.locator("#partner .card-corner, #partner .clue-match").count(), 0);
+  await page.keyboard.up("Space");
+  assert.equal(await page.locator("#partner .card-corner").count(), 5);
+  assert.equal(await choice.getAttribute("aria-pressed"), "true");
   assert.equal(await content(page, "#clues"), "8");
   await button(page, `Give ${colorName} clue`).click();
   await waitCount(page, "#history li", 2);
@@ -260,6 +275,10 @@ async function mobile(page) {
   const { viewport, content: width } = await dimensions();
   assert.equal(viewport, 390);
   assert.ok(width <= viewport, `Horizontal overflow: viewport ${viewport}, page ${width}`);
+  const ownHand = await page.locator("#hand").boundingBox();
+  const play = await button(page, "Play card").boundingBox();
+  assert.ok(ownHand.y + ownHand.height <= play.y && play.y + play.height <= page.viewportSize().height,
+    "The hand and play controls should fit before scrolling");
   await page.locator("#mobile-clue-panel > summary").tap();
   const emptyClues = page.locator("#clue-choices .empty-clue");
   const empty = await emptyClues.count() !== 0;
@@ -269,8 +288,9 @@ async function mobile(page) {
   await choice.tap();
   const cards = await page.locator("#partner").boundingBox();
   const send = await page.locator("#send-clue").boundingBox();
-  assert.ok(cards.y >= 0 && send.y + send.height <= page.viewportSize().height,
-    "The partner hand and clue confirmation should be visible together on a phone");
+  const handWithClue = await page.locator("#hand").boundingBox();
+  assert.ok(cards.y >= 0 && handWithClue.y + handWithClue.height <= send.y && send.y + send.height <= page.viewportSize().height,
+    `Both hands and clue confirmation should fit at ${page.viewportSize().height}px ${JSON.stringify({ cards, handWithClue, send })}`);
   if (empty) {
     assert.ok(label.startsWith("No "));
     assert.match(await content(page, "#clue-desc"), /No cards match.*rules out/);
@@ -279,11 +299,14 @@ async function mobile(page) {
   }
   await button(page, empty ? `Give “${label}” clue` : `Give ${label} clue`).tap();
   await waitCount(page, "#history li", 2);
+  assert.equal(await page.locator("#clue-given").isVisible(), true);
   if (empty) await waitText(page, "#history", `You gave “${label}”. No cards`);
   await page.getByRole("button", { name: /^Your card 1:/ }).tap();
   await button(page, "Play card").tap();
   await page.waitForFunction(() => [...document.querySelectorAll("#history li span")]
     .some((item) => /^You (mis)?played /.test(item.textContent)));
+  assert.equal(await page.locator("#clue-given").isVisible(), true);
+  assert.match(await content(page, "#clue-given dd"), new RegExp(label, "i"));
   const updated = await dimensions();
   assert.ok(updated.content <= updated.viewport, "Horizontal overflow after moves");
 }

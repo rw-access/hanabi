@@ -8,6 +8,7 @@ let roomClient = null;
 let soloWorker = null;
 let soloActive = false;
 let soloRequestId = 0;
+let soloSaveAvailable = false;
 const recordingSettings = $("recording-settings");
 const saveReplay = $("save-replay");
 const recordingEnabled = !recordingSettings.hidden;
@@ -49,6 +50,7 @@ let busy = false;
 let online = false;
 let selected = null;
 let clue = null;
+let partnerClueHold = null;
 
 function el(tag, text = "", className = "") {
   const elem = document.createElement(tag);
@@ -90,24 +92,28 @@ function accessibleKnowledge(knowledge) {
   return `${knownColors}; ${knownRanks}`;
 }
 
-function knowledgeLine(values, all, format) {
-  if (values.length === all.length) return "";
-  if (values.length === 1) return String(format(values[0], true));
+function clueSymbols(values, all, isColor) {
+  if (values.length === all.length) return null;
   const excluded = all.filter((value) => !values.includes(value));
-  const shorter = excluded.length < values.length;
-  const options = shorter ? excluded : values;
-  const labels = options.map((value) => format(value, options.length === 1)).join("·");
-  return shorter ? `No ${labels}` : labels;
+  const ruledOut = excluded.length < values.length;
+  const row = el("span", "", "clue-symbols");
+  for (const value of ruledOut ? excluded : values) {
+    const symbol = el("span", isColor ? "" : value, `clue-symbol${ruledOut ? " excluded" : ""}`);
+    if (isColor) {
+      symbol.dataset.color = value;
+      symbol.append(suitMark(value));
+    }
+    row.append(symbol);
+  }
+  return row;
 }
 
 function clueSlip(knowledge) {
-  const color = knowledgeLine(knowledge.colors, colors, (value, exact) => exact ? cap(value) : cap(value)[0]);
-  const rank = knowledgeLine(knowledge.ranks, ranks, (value) => value);
-  if (!color && !rank) return null;
+  const rows = [clueSymbols(knowledge.colors, colors, true), clueSymbols(knowledge.ranks, ranks, false)].filter(Boolean);
+  if (!rows.length) return null;
   const slip = el("span", "", "clue-slip");
   slip.setAttribute("aria-hidden", "true");
-  if (color) slip.append(el("span", color));
-  if (rank) slip.append(el("span", rank));
+  slip.append(...rows);
   return slip;
 }
 
@@ -122,9 +128,13 @@ const suitOf = (id) => colors[Math.floor(id / ranks.length)];
 const rankOf = (id) => id % ranks.length + 1;
 const cardId = ({ color, rank }) => colors.indexOf(color) * ranks.length + rank - 1;
 
-function cardStatuses() {
+function countDiscards() {
   const discarded = Array(colors.length * ranks.length).fill(0);
   for (const card of game.discard) discarded[cardId(card)]++;
+  return discarded;
+}
+
+function cardStatuses(discarded = countDiscards()) {
   return colors.flatMap((color, colorIndex) => {
     let blocked = false;
     return ranks.map((rank, rankIndex) => {
@@ -209,11 +219,12 @@ function selectCard(index, button) {
 function renderHand(partner, statuses, incoming = null) {
   const cards = partner ? game.partner : game.hand;
   const container = $(partner ? "partner" : "hand");
+  const clueBacks = partner && partnerClueHold !== null;
   const items = cards.map((entry, index) => {
     const slot = index + 1;
-    const possible = partner ? [cardId(entry)] : game.beliefs[index].possible;
+    const possible = clueBacks ? [] : partner ? [cardId(entry)] : game.beliefs[index].possible;
     const knowledge = partner ? entry.knowledge : cardOptions(possible);
-    const face = el(partner ? "div" : "button", "", `card${partner ? "" : " hidden-card"}`);
+    const face = el(partner ? "div" : "button", "", `card${!partner || clueBacks ? " hidden-card" : ""}`);
     const full = accessibleKnowledge(knowledge);
     const status = statuses[possible[0]];
     let statusNote = "";
@@ -224,8 +235,13 @@ function renderHand(partner, statuses, incoming = null) {
     const item = el("li");
     if (partner) {
       face.setAttribute("role", "img");
-      face.setAttribute("aria-label", `${teammateName} card ${slot}: ${cardName(entry)}. Its clues: ${full}.${statusNote}`);
-      printFace(face, entry.color, entry.rank);
+      if (clueBacks) {
+        face.setAttribute("aria-label", `${teammateName} card ${slot}. Its clues: ${full}.`);
+        face.append(el("span", "", "card-art card-back"));
+      } else {
+        face.setAttribute("aria-label", `${teammateName} card ${slot}: ${cardName(entry)}. Its clues: ${full}.${statusNote}`);
+        printFace(face, entry.color, entry.rank);
+      }
       face.title = `${teammateName}'s clues: ${full}.${statusNote}`;
     } else {
       face.type = "button";
@@ -258,6 +274,10 @@ function renderHand(partner, statuses, incoming = null) {
 }
 
 function renderClues() {
+  if (partnerClueHold !== null) {
+    $("clue-choices").replaceChildren();
+    return;
+  }
   const groups = ["color", "rank"].map((kind) => {
     const group = el("div", "", "clue-group");
     group.setAttribute("role", "group");
@@ -291,25 +311,41 @@ function positionClues() {
   const panel = $("mobile-clue-panel");
   const desktop = $("desktop-clue-panel");
   const controls = $("clue-controls");
+  const cardControls = $("card-controls");
+  const odds = $("card-odds");
   const active = document.activeElement;
-  const focusedControl = controls.contains(active);
+  const focusedControl = controls.contains(active) || cardControls.contains(active);
   const focusedSummary = panel.querySelector("summary") === active;
   const target = narrowTable.matches ? panel : desktop;
-  target.hidden = Boolean(game && (game.over || game.seat !== game.current));
-  if (narrowTable.matches && focusedControl) panel.open = true;
+  target.hidden = Boolean(game && (game.over || game.seat !== game.current || partnerClueHold !== null));
+  $("mobile-actions").hidden = !narrowTable.matches;
+  if (narrowTable.matches) {
+    $("mobile-moves").append(cardControls);
+    $("mobile-odds").append(odds);
+    if (controls.contains(active)) panel.open = true;
+  } else {
+    $("desktop-moves").append(cardControls, odds);
+  }
   target.append(controls);
   if (focusedControl) active.focus({ preventScroll: true });
   else if (focusedSummary && !narrowTable.matches) controls.querySelector("button:enabled")?.focus({ preventScroll: true });
   (narrowTable.matches ? desktop : panel).hidden = true;
 }
 narrowTable.addEventListener("change", positionClues);
+$("mobile-clue-panel").addEventListener("toggle", (event) => {
+  const panel = event.currentTarget;
+  panel.querySelector("summary").textContent = panel.open ? "Close clues" : "Give a clue";
+});
 positionClues();
 
 function updateControls() {
   $("retry").disabled = busy;
   $("deal").disabled = busy || !online;
+  $("resume-solo").disabled = busy;
   $("restart").disabled = busy || !online;
-  $("deal").textContent = busy ? "Loading table…" : roomsEnabled ? "Play solo" : "Deal me in";
+  $("partner-clue-view").setAttribute("aria-pressed", String(partnerClueHold !== null));
+  const dealText = roomsEnabled ? (soloSaveAvailable ? "New solo game" : "Play solo") : "Deal me in";
+  $("deal").textContent = busy ? "Loading table…" : dealText;
   if (roomsEnabled) {
     $("play-style").disabled = busy;
     $("create-room").disabled = busy;
@@ -322,13 +358,13 @@ function updateControls() {
   const discardReady = game.legal.some((action) => action.type === "discard" && action.index === selected);
   const playReady = game.legal.some((action) => action.type === "play" && action.index === selected);
   $("card-controls").hidden = game.over;
-  const cluesHidden = game.over || game.seat !== game.current;
+  const cluesHidden = game.over || game.seat !== game.current || partnerClueHold !== null;
   $("clue-controls").hidden = cluesHidden;
   $("mobile-clue-panel").hidden = !narrowTable.matches || cluesHidden;
   $("desktop-clue-panel").hidden = narrowTable.matches || cluesHidden;
   $("play").disabled = !canMove || !playReady;
   $("discard").disabled = !canMove || !discardReady;
-  $("send-clue").disabled = !canMove || !clueReady;
+  $("send-clue").disabled = !canMove || !clueReady || cluesHidden;
   $("turn").textContent = game.over ? "Game over" : busy ? "Updating…" : game.current === game.seat ? "Your turn" : `${teammateName}’s turn`;
   $("selection").textContent = selected === null ? "Select a card to play or discard."
     : `Card ${selected + 1}: ${accessibleKnowledge(cardOptions(game.beliefs[selected].possible))}.`;
@@ -349,6 +385,11 @@ function updateControls() {
     choice.disabled = !canMove;
     const pressed = clue && clue.kind === choice.dataset.kind && String(clue.value) === choice.dataset.value;
     choice.setAttribute("aria-pressed", String(Boolean(pressed)));
+  }
+  if (partnerClueHold !== null) {
+    $("clue-desc").textContent = "";
+    $("send-clue").textContent = "Give clue";
+    return;
   }
   const slots = [];
   for (const [index, face] of Array.from($("partner").querySelectorAll(".card")).entries()) {
@@ -428,10 +469,13 @@ function render() {
   const incoming = latest?.type === "hint" && latest.player !== game.seat ? latest : null;
   const message = $("incoming-clue");
   const signal = game.slot_guide?.incoming;
+  message.classList.toggle("protocol-clue", Boolean(signal));
   message.hidden = !incoming && !signal;
   message.textContent = incoming || signal ? eventsText(latest) : "";
   if (signal) message.textContent += ` ${teammateName} asks you to ${signal}.`;
-  const statuses = cardStatuses();
+  renderTableActivity(latest);
+  const discarded = countDiscards();
+  const statuses = cardStatuses(discarded);
   renderHand(true, statuses);
   renderHand(false, statuses, incoming);
   renderClues();
@@ -446,13 +490,47 @@ function render() {
   $("empty-history").hidden = game.history.length !== 0;
   $("recording-status").hidden = !recordingEnabled;
   $("recording-status").textContent = game.recording ? "Saving this replay on the server." : "Replay saving is off for this deal.";
-  $("discard-list").replaceChildren(...game.discard.map((card) => {
-    const item = el("li", cardName(card));
-    item.dataset.color = card.color;
-    return item;
-  }));
-  $("empty-discard").hidden = game.discard.length !== 0;
+  renderDiscardPile(discarded);
   updateControls();
+}
+
+function renderTableActivity(latest) {
+  const lastMove = $("table-last-move");
+  $("table-activity").hidden = !latest;
+  lastMove.hidden = !latest || latest.type === "hint";
+  lastMove.textContent = lastMove.hidden ? "" : eventsText(latest);
+  for (const [id, own] of [["clue-given", true], ["clue-received", false]]) {
+    const row = $(id);
+    const hint = game.history.findLast((event) => event.type === "hint" && (event.player === game.seat) === own);
+    row.hidden = !hint;
+    if (!hint) continue;
+    const text = hint.matched.length
+      ? `${nameClue(hint)} · card${hint.matched.length === 1 ? "" : "s"} ${hint.matched.map((i) => i + 1).join(", ")}`
+      : `No ${absentValue(hint)} · no matches`;
+    row.querySelector("dd").replaceChildren(document.createTextNode(text), el("small", `Turn ${hint.turn}`));
+  }
+}
+
+function renderDiscardPile(discarded) {
+  const entries = colors.flatMap((color) => {
+    const cards = ranks.flatMap((rank) => {
+      const count = discarded[cardId({ color, rank })];
+      if (!count) return [];
+      const chip = el("span", rank, "discard-card");
+      chip.setAttribute("aria-label", `${cap(color)} ${rank}, ${count} discarded`);
+      if (count > 1) chip.append(el("small", `×${count}`));
+      return [chip];
+    });
+    if (!cards.length) return [];
+    const row = el("li");
+    row.dataset.color = color;
+    const suit = el("span", "", "discard-suit");
+    suit.append(suitMark(color), document.createTextNode(cap(color)));
+    row.append(suit, ...cards);
+    return [row];
+  });
+  $("discard-list").replaceChildren(...entries);
+  $("empty-discard").hidden = entries.length > 0;
 }
 
 class ApiError extends Error {}
@@ -482,12 +560,56 @@ function notice(message = "") {
 }
 
 function applyGame(next) {
-  if (next?.id !== game?.id) $("mobile-clue-panel").open = false;
+  if (next?.turn !== game?.turn) $("mobile-clue-panel").open = false;
+  if (next?.id !== game?.id) {
+    $("mobile-clue-panel").open = false;
+    partnerClueHold = null;
+  }
   game = next;
   clue = null;
   selected = null;
   online = true;
 }
+
+function setPartnerClueHold(hold) {
+  if (!game || partnerClueHold === hold) return;
+  partnerClueHold = hold;
+  renderHand(true, cardStatuses());
+  renderClues();
+  updateControls();
+}
+
+for (const control of [$("partner"), $("partner-clue-view")]) {
+  control.addEventListener("pointerdown", (event) => {
+    if (partnerClueHold !== null || event.button !== 0 ||
+        (control.id === "partner" && !event.target.closest(".card"))) return;
+    control.setPointerCapture(event.pointerId);
+    setPartnerClueHold(event.pointerId);
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    control.addEventListener(type, (event) => {
+      if (partnerClueHold === event.pointerId) setPartnerClueHold(null);
+    });
+  }
+  control.addEventListener("contextmenu", (event) => event.preventDefault());
+}
+
+const clueView = $("partner-clue-view");
+clueView.addEventListener("keydown", (event) => {
+  if (event.key !== " " && event.key !== "Enter") return;
+  event.preventDefault();
+  if (partnerClueHold === null) setPartnerClueHold("keyboard");
+});
+clueView.addEventListener("keyup", (event) => {
+  if ((event.key === " " || event.key === "Enter") && partnerClueHold === "keyboard") {
+    event.preventDefault();
+    setPartnerClueHold(null);
+  }
+});
+clueView.addEventListener("blur", () => {
+  if (partnerClueHold === "keyboard") setPartnerClueHold(null);
+});
+window.addEventListener("blur", () => setPartnerClueHold(null));
 
 function askSolo(method, body) {
   if (!soloWorker) soloWorker = new Worker(new URL("solo-worker.js", location.href), { type: "module" });
@@ -525,11 +647,25 @@ async function writeSolo(method, body) {
   updateControls();
   try {
     const next = await askSolo(method, body);
+    if (method === "resume" && !next) {
+      soloSaveAvailable = false;
+      $("resume-solo").hidden = true;
+      if (new URLSearchParams(location.search).has("solo")) history.replaceState(null, "", "./");
+      return;
+    }
     const oldTurn = method === "move" ? game.turn : 0;
     soloActive = !!next;
+    soloSaveAvailable = !!next?.saved;
+    if (next && method !== "move") {
+      history.replaceState(null, "", "?solo=1");
+      $("play-style").value = next.mode;
+    }
     setTeammate("Recurrent AI", next ? "On-device · " + cap(next.mode) : "AI partner",
       "This AI learned by playing both seats. Use clear clues for plays and saves.");
     applyGame(next);
+    $("solo-save-status").hidden = next?.saved !== false;
+    $("solo-save-status").textContent = next?.saved === false
+      ? "This browser couldn’t save the deal. Keep this tab open to continue." : "";
     const moves = next?.history.filter((event) => event.turn > oldTurn) ?? [];
     $("announcement").textContent = [...moves.map(eventsText), next?.over ? "Game over." : "Your turn."].join(" ");
     render();
@@ -539,6 +675,7 @@ async function writeSolo(method, body) {
     if (!soloWorker && soloActive) {
       soloActive = false;
       applyGame(null);
+      $("solo-save-status").hidden = true;
       render();
     }
     notice(error.message);
@@ -559,7 +696,7 @@ function setTeammate(name, label, rules) {
 
 async function refresh() {
   if (soloActive) {
-    await writeSolo("view");
+    await writeSolo("resume");
     return;
   }
   if (roomsEnabled) {
@@ -645,21 +782,31 @@ function newDeal() {
   void write("api/new", options);
 }
 
-$("deal").addEventListener("click", newDeal);
+$("deal").addEventListener("click", () => {
+  if (roomClient && soloSaveAvailable) openNewGameDialog();
+  else newDeal();
+});
+$("resume-solo").addEventListener("click", () => void writeSolo("resume"));
 $("play-style").addEventListener("change", () => {
   $("style-details").textContent = $("play-style").value === "casual"
     ? "Casual avoids uncertain plays on the last fuse."
     : "Competitive lets the model weigh risk against score.";
 });
+function openNewGameDialog() {
+  $("restart-actions").before(roomsEnabled ? $("solo-style") : recordingSettings);
+  $("restart-dialog").showModal();
+}
+
 $("restart").addEventListener("click", () => {
-  if (roomsEnabled) {
+  if (roomsEnabled && !soloActive) {
     window.location.assign("./");
     return;
   }
-  $("restart-actions").before(recordingSettings);
-  $("restart-dialog").showModal();
+  openNewGameDialog();
 });
-$("restart-dialog").addEventListener("close", () => $("deal").before(recordingSettings));
+$("restart-dialog").addEventListener("close", () => {
+  $("deal").before(roomsEnabled ? $("solo-style") : recordingSettings);
+});
 $("confirm-restart").addEventListener("click", () => {
   $("restart-dialog").close();
   newDeal();
@@ -673,7 +820,10 @@ $("play").addEventListener("click", () => submit(game.legal.find((a) => a.type =
 $("discard").addEventListener("click", () => submit(game.legal.find((a) => a.type === "discard" && a.index === selected)));
 $("send-clue").addEventListener("click", () => submit(game.legal.find((a) => sameClue(clue, a))));
 if (roomsEnabled) {
-  import("./room-client.js").then(({ RoomClient }) => {
+  navigator.serviceWorker?.register("./solo-offline.js").catch(() => {
+    // Local play and saves can still run when offline page caching is unavailable.
+  });
+  import("./room-client.js").then(async ({ RoomClient }) => {
     roomClient = new RoomClient({
       api, notice,
       setBusy(value) { busy = value; updateControls(); },
@@ -701,7 +851,18 @@ if (roomsEnabled) {
       },
     });
     $("solo-style").hidden = false;
-    return roomClient.start();
+    await roomClient.start();
+    const params = new URLSearchParams(location.search);
+    if (params.has("room")) return;
+    if (params.has("solo")) await writeSolo("resume");
+    else {
+      busy = true;
+      updateControls();
+      soloSaveAvailable = !!await askSolo("resume").catch(() => null);
+      $("resume-solo").hidden = !soloSaveAvailable;
+      busy = false;
+      updateControls();
+    }
   }).catch(() => {
     $("opening-table").hidden = true;
     notice("Couldn’t open the table. Refresh to try again.");

@@ -41,18 +41,34 @@ function decodeWeights(buffer) {
 }
 
 let loading;
+async function downloadWeights() {
+  const url = new URL("./recurrent.weights", import.meta.url);
+  let cache;
+  try {
+    cache = await globalThis.caches?.open("hanabi-solo-model-v1");
+    const stored = await cache?.match(url.href);
+    if (stored) return decodeWeights(await stored.arrayBuffer());
+  } catch {
+    // Retry the network if the cache is unavailable or its copy is invalid.
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Could not download the Hanabi teammate.");
+  const buffer = await response.arrayBuffer();
+  const layers = decodeWeights(buffer);
+  try {
+    await cache?.put(url.href, new Response(buffer));
+  } catch {
+    // Inference remains available for this page when storage is unavailable.
+  }
+  return layers;
+}
+
 async function getWeights() {
   if (!loading) {
-    loading = fetch(new URL("./recurrent.weights", import.meta.url))
-      .then(response => {
-        if (!response.ok) throw new Error("Could not download the Hanabi teammate.");
-        return response.arrayBuffer();
-      })
-      .then(decodeWeights)
-      .catch(error => {
-        loading = undefined;
-        throw error;
-      });
+    loading = downloadWeights().catch((error) => {
+      loading = undefined;
+      throw error;
+    });
   }
   return loading;
 }
@@ -244,6 +260,15 @@ export function recurrentPartner(buffer, mode = "competitive") {
 function partnerWithLayers(layers, mode) {
   let hidden = new Float32Array(WIDTH);
   return {
+    getState() {
+      return hidden.slice();
+    },
+    restoreState(state) {
+      if (!(state instanceof Float32Array) || state.length !== WIDTH || !state.every(Number.isFinite)) {
+        throw new Error("Invalid saved Hanabi teammate state.");
+      }
+      hidden = state.slice();
+    },
     choose(view) {
       const { obs, own, clues } = encodeView(view);
       const features = new Float32Array(1033);

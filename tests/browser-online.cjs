@@ -27,6 +27,18 @@ function inspect(snapshot, seat) {
   }
 }
 
+async function checkClueBacks(page, pressed) {
+  const partner = page.locator("#partner");
+  assert.equal(await partner.locator(".card-back").count(), pressed ? 5 : 0);
+  assert.equal(await partner.locator(".card-corner").count(), pressed ? 0 : 5);
+  assert.equal(await page.locator("#hand .card-back").count(), 5);
+  assert.equal(await page.locator("#partner-clue-view").getAttribute("aria-pressed"), String(pressed));
+  if (pressed) {
+    assert.equal(await partner.locator(".card[data-color], .card-last-copy, .card-unusable").count(), 0);
+    assert.equal(await page.locator("#clue-choices button").count(), 0);
+  }
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, chromiumSandbox: true });
   try {
@@ -78,6 +90,20 @@ async function main() {
     await waitTurn(host, "Your turn");
     assert.match(await text(host, "#incoming-clue"), /^Teammate clued /);
     assert.match(await text(guest, "#history li:first-child span"), /^You clued /);
+    assert.equal(await guest.locator("#clue-given").isVisible(), true);
+    assert.equal(await guest.locator("#clue-received").isVisible(), true);
+
+    const guestCard = guest.locator("#partner .card").first();
+    await guestCard.scrollIntoViewIfNeeded();
+    const area = await guestCard.boundingBox();
+    const touchscreen = await guest.context().newCDPSession(guest);
+    await touchscreen.send("Input.dispatchTouchEvent", {
+      type: "touchStart", touchPoints: [{ x: area.x + area.width / 2, y: area.y + area.height / 2 }],
+    });
+    await checkClueBacks(guest, true);
+    assert.ok(await guest.locator("#partner .clue-slip").count() > 0);
+    await touchscreen.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await checkClueBacks(guest, false);
     assert.ok(await guest.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
     assert.ok(sockets.some((path) => path.endsWith(`/${code}/socket`)));
 
@@ -103,8 +129,42 @@ async function main() {
     await observer.locator("#table").waitFor();
     assert.equal(await text(observer, "#partner-type"), "On-device · Competitive");
     assert.equal(downloaded.filter((path) => path.endsWith("recurrent.weights")).length, 1);
+    await observer.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     await observer.context().setOffline(true);
+    await observer.locator("#partner .card").first().hover();
+    await observer.mouse.down();
+    await checkClueBacks(observer, true);
+    await observer.mouse.move(0, 0);
+    await observer.mouse.up();
+    await checkClueBacks(observer, false);
+
+    await observer.locator("#partner-clue-view").focus();
+    await observer.keyboard.down("Space");
+    await checkClueBacks(observer, true);
+    await observer.keyboard.up("Space");
+    await checkClueBacks(observer, false);
+
     const history = observer.locator("#history li");
+    await observer.locator("#clue-choices button:not(.empty-clue)").first().click();
+    await observer.locator("#send-clue").click();
+    await waitMoves(observer, 2);
+    const partialDeal = await history.allTextContents();
+    const facesBeforeReload = await observer.locator("#partner .card").evaluateAll(
+      (cards) => cards.map((card) => card.getAttribute("aria-label")));
+    await observer.reload();
+    await observer.locator("#table").waitFor();
+    assert.deepEqual(await history.allTextContents(), partialDeal);
+    assert.deepEqual(await observer.locator("#partner .card").evaluateAll(
+      (cards) => cards.map((card) => card.getAttribute("aria-label"))), facesBeforeReload);
+    assert.equal(await text(observer, "#partner-type"), "On-device · Competitive");
+    assert.equal(await observer.locator("#clue-given").isVisible(), true);
+    await observer.getByRole("link", { name: "Hanabi home" }).click();
+    await button(observer, "Resume solo").waitFor();
+    await button(observer, "New solo game").click();
+    await button(observer, "Keep playing").click();
+    await button(observer, "Resume solo").click();
+    await observer.locator("#table").waitFor();
+    assert.deepEqual(await history.allTextContents(), partialDeal);
     while (!(await observer.locator("#outcome").isVisible())) {
       const turn = await history.count();
       assert.ok(turn < 90, "Solo deal exceeded the turn bound");
@@ -116,7 +176,7 @@ async function main() {
     }
     assert.equal(downloaded.some((path) => path.includes("/api/")), false);
     assert.deepEqual(errors, []);
-    console.log("Passed room privacy, reconnect, and complete online and offline deals");
+    console.log("Passed room privacy, reconnect, offline refresh and continued play, and hold-to-peek");
   } finally {
     await browser.close();
   }
