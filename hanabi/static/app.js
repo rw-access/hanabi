@@ -309,9 +309,8 @@ function updateControls() {
   $("retry").disabled = busy;
   $("deal").disabled = busy || !online;
   $("restart").disabled = busy || !online;
-  $("deal").textContent = busy ? "Loading table…" : roomsEnabled ? "Play solo on this device" : "Deal me in";
+  $("deal").textContent = busy ? "Loading table…" : roomsEnabled ? "Play solo" : "Deal me in";
   if (roomsEnabled) {
-    $("hosted-solo").disabled = busy;
     $("play-style").disabled = busy;
     $("create-room").disabled = busy;
     $("join-seat").disabled = busy;
@@ -651,9 +650,6 @@ $("play-style").addEventListener("change", () => {
   $("style-details").textContent = $("play-style").value === "casual"
     ? "Casual avoids uncertain plays on the last fuse."
     : "Competitive lets the model weigh risk against score.";
-});
-$("hosted-solo").addEventListener("click", () => {
-  void roomClient?.create("solo", $("play-style").value);
 });
 $("restart").addEventListener("click", () => {
   if (roomsEnabled) {

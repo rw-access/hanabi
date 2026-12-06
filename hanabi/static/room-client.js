@@ -79,8 +79,8 @@ export class RoomClient {
     }
   }
 
-  create(mode, style) {
-    return this.write("api/rooms", style ? { mode, style } : { mode });
+  create(mode) {
+    return this.write("api/rooms", { mode });
   }
 
   move(body) {

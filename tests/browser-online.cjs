@@ -92,35 +92,31 @@ async function main() {
     await Promise.all([host.locator("#outcome").waitFor(), guest.locator("#outcome").waitFor()]);
     assert.equal(await text(host, "#outcome-body"), await text(guest, "#outcome-body"));
 
-    await observer.goto(base);
-    await button(observer, "Play with AI online").click();
-    await observer.locator("#table").waitFor();
-    assert.equal(await text(observer, "#teammate-name"), "Trained AI");
-    await observer.locator("#hand button").first().click();
-    await button(observer, "Play card").click();
-    await waitMoves(observer, 2);
-    await observer.reload();
-    await observer.locator("#table").waitFor();
-    assert.equal(await observer.locator("#history li").count(), 2);
-
-    await observer.context().clearCookies();
     const downloaded = [];
     observer.context().on("request", (request) => downloaded.push(new URL(request.url()).pathname));
     await observer.goto(base);
-    await button(observer, "Play solo on this device").waitFor();
+    await button(observer, "Play solo").waitFor();
+    assert.equal(await button(observer, "Play with AI online").count(), 0);
     assert.equal(downloaded.some((path) => path.endsWith(".weights")), false);
     await observer.locator("#play-style").selectOption("competitive");
-    await button(observer, "Play solo on this device").click();
+    await button(observer, "Play solo").click();
     await observer.locator("#table").waitFor();
     assert.equal(await text(observer, "#partner-type"), "On-device · Competitive");
     assert.equal(downloaded.filter((path) => path.endsWith("recurrent.weights")).length, 1);
     await observer.context().setOffline(true);
-    await observer.locator("#hand button").first().click();
-    await button(observer, "Play card").click();
-    await waitMoves(observer, 2);
+    const history = observer.locator("#history li");
+    while (!(await observer.locator("#outcome").isVisible())) {
+      const turn = await history.count();
+      assert.ok(turn < 90, "Solo deal exceeded the turn bound");
+      await observer.locator("#hand button").first().click();
+      await button(observer, "Play card").click();
+      await observer.waitForFunction((previous) =>
+        document.querySelectorAll("#history li").length > previous &&
+        !document.getElementById("restart").disabled, turn);
+    }
     assert.equal(downloaded.some((path) => path.includes("/api/")), false);
     assert.deepEqual(errors, []);
-    console.log("Passed room privacy, reconnect, full deal, hosted model and offline local inference");
+    console.log("Passed room privacy, reconnect, and complete online and offline deals");
   } finally {
     await browser.close();
   }

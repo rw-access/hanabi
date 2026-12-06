@@ -1,6 +1,6 @@
 # Hanabi online
 
-The public board offers on-device solo, hosted solo with a trained partner, and invite-only games for two people. On-device solo downloads the recurrent model when the first deal starts. After loading, the game runs without a connection for the life of the tab. Hosted solo stores the game in a room so a reload can resume the deal. In either solo mode Casual avoids uncertain plays with one fuse left, and Competitive uses the model's own move selection.
+The public board offers solo on your device and invite-only games for two people. **Play solo** downloads the recurrent model when the first deal starts. After loading, the deal runs without a connection in that tab. Casual avoids uncertain plays with one fuse left, and Competitive uses the model's own move selection.
 
 Create a room and send the link or eight-character code to a teammate. Opening the link previews the invite. **Join room** claims the second seat. Reloading in the same browser restores your seat. An idle room expires after 24 hours.
 
