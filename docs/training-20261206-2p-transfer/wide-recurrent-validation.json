@@ -1,0 +1,30 @@
+{
+  "initial": {
+    "iteration": 0,
+    "actions": 0,
+    "deals": 512,
+    "mean_score": 24.14453125,
+    "perfect": 280,
+    "fuses": 0,
+    "mean_turns": 67.28515625
+  },
+  "best": {
+    "iteration": 1025,
+    "actions": 18892800,
+    "deals": 512,
+    "mean_score": 24.208984375,
+    "perfect": 297,
+    "fuses": 0,
+    "mean_turns": 67.35546875
+  },
+  "validation_gain": 0.064453125,
+  "qualified": true,
+  "construction": {
+    "width": 152,
+    "inference_parameters": 354893,
+    "browser_payload_bytes": 1419580,
+    "payload_sha256": "5757ee3fdbce62dd454a47de5a0e9e4d28b0a0cfef4cec49d19d49180399f6fa",
+    "checkpoint_input_sha256": "b34b691731fe8a5740dda4bb04eac022c64c02328d22244d1853c245ad217b28"
+  },
+  "sha256": "4ae0c668288dbe8a8f2a288078eedc1567b512854d983dd7e73f1a19039f6871"
+}

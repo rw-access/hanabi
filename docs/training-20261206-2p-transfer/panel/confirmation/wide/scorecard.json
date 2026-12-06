@@ -1,0 +1,344 @@
+{
+  "format": "hanabi-2p-wide-confirmation-v1",
+  "tape_sha256": "975a0bb0f28e44ec83f4df0da7e6132434ac359af1ee032130fb4bebfa319ce2",
+  "panel": "external",
+  "split": "test",
+  "root": 8621308,
+  "start": 0,
+  "deals": 128,
+  "deck_sha256": "c4658f7fe2222a99b0eed233b083b910c3764d20e95303c42e547e8205500c67",
+  "strict": true,
+  "fuse_score": 0,
+  "candidates": {
+    "wide-mixed-casual": {
+      "sha256": "60ea90407edcf4358dae844e35496f4592498031b884409ca3e5dfd6a8859914",
+      "checkpoint_bytes": 1337788,
+      "move_filter": "browser Casual last-fuse certainty with touch-required clues"
+    }
+  },
+  "matched_baselines": {
+    "recurrent-casual": {
+      "sha256": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+      "checkpoint_bytes": 1027352,
+      "move_filter": "browser Casual last-fuse certainty with touch-required clues",
+      "report_sha256": "8acf80c9875f3aaba794b5e6c3161c7e03693b5395cd5c4e59be5a64dbaaa1d6"
+    },
+    "balance-casual": {
+      "sha256": "ce43d55a4219439dfffe86ae0ca55d44a1fc8cb879224f06564fb440058b65ec",
+      "checkpoint_bytes": 1027217,
+      "move_filter": "browser Casual last-fuse certainty with touch-required clues",
+      "report_sha256": "8acf80c9875f3aaba794b5e6c3161c7e03693b5395cd5c4e59be5a64dbaaa1d6"
+    },
+    "continued-casual": {
+      "sha256": "b34b691731fe8a5740dda4bb04eac022c64c02328d22244d1853c245ad217b28",
+      "checkpoint_bytes": 1027191,
+      "move_filter": "browser Casual last-fuse certainty with touch-required clues",
+      "report_sha256": "8acf80c9875f3aaba794b5e6c3161c7e03693b5395cd5c4e59be5a64dbaaa1d6"
+    }
+  },
+  "shard_sha256": {
+    "obl": "684ba4a9e436f03441a7e9a82443c08554e1bbd1b8f0e271db9b9e74aac7d4ae",
+    "sad": "7caeae9ce0601b5a1d89c63f8b8c431496c870795b4b290cc72327e834374d56",
+    "sad-op": "d0018a75adb94b01e81ec7874a3d117951793732d123c68f5f47c7715527330f"
+  },
+  "mean_cross_play": {
+    "wide-mixed-casual": {
+      "mean": 16.015625,
+      "mean_ci95": [
+        15.50439453125,
+        16.525553385416664
+      ],
+      "partners": [
+        "obl",
+        "sad",
+        "sad-op"
+      ],
+      "gains_over_baselines": {
+        "recurrent-casual": {
+          "mean": 3.989583333333334,
+          "ci95": [
+            3.2973632812500004,
+            4.689127604166666
+          ]
+        },
+        "balance-casual": {
+          "mean": 0.23307291666666669,
+          "ci95": [
+            -0.30550130208333337,
+            0.75390625
+          ]
+        },
+        "continued-casual": {
+          "mean": 3.751302083333333,
+          "ci95": [
+            3.0760091145833335,
+            4.408365885416666
+          ]
+        }
+      }
+    }
+  },
+  "external_runtime": {
+    "actor_source_commit": "415804b531447bb4b8adb12100f994d588589cd8",
+    "encoder_commit": "273c5ca7f583f178c63693ab58161ca7887f3a89",
+    "actor_action_entry_point": "full upstream act at epsilon zero",
+    "bridge_sha256": "7ebac73eb5c61ca562342ae8f5e0113ca1f07785a53443f87c364e314d92aeab",
+    "torch": "2.9.1+cpu",
+    "numpy": "2.3.5",
+    "checkpoint_digests": {
+      "obl": "5d1b70c7fe653e61513557006c2c5f0736c053c31e81a5ee07e91fbaac455cec",
+      "sad": "ed105dec9c7f62a0c0013169d8cc08bd2fac5602fc78f6c6955a2882779670ac",
+      "sad-op": "0ca92a9ca620f1f593b49b090b516262559576e0deb4f5c81b74815727d82d4d"
+    }
+  },
+  "external_checks": {
+    "feature_vectors": 51461,
+    "largest_knowledge_difference": 0.0
+  },
+  "native_model_footprint": {
+    "recurrent_width": 152,
+    "checkpoint_bytes": 1337788,
+    "training_parameters": 355046,
+    "inference_parameters": 354893,
+    "calculated_float32_payload_bytes": 1419580,
+    "browser_runtime_validated": false
+  },
+  "independent_replay": {
+    "obl": {
+      "wide-mixed-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 17571
+      }
+    },
+    "sad": {
+      "wide-mixed-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 16922
+      }
+    },
+    "sad-op": {
+      "wide-mixed-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 16968
+      }
+    }
+  },
+  "results": {
+    "obl": {
+      "wide-mixed-casual": {
+        "mean": 22.1953125,
+        "mean_ci95": [
+          21.91162109375,
+          22.45703125
+        ],
+        "games": 256,
+        "perfect": 20,
+        "fuse_outs": 1,
+        "by_candidate_seat": [
+          22.28125,
+          22.109375
+        ],
+        "replayed_turns": 17571,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 3035,
+            "misplays": 146,
+            "just_clued_plays": 2207,
+            "just_clued_misplays": 114,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 2913,
+            "misplays": 103,
+            "just_clued_plays": 2068,
+            "just_clued_misplays": 36,
+            "third_misplays": 1
+          }
+        },
+        "matched_gain": {
+          "baseline": "recurrent-casual",
+          "mean": 0.0625,
+          "ci95": [
+            -0.34765625,
+            0.51953125
+          ],
+          "fuse_outs_delta": -2
+        },
+        "gains_over_baselines": {
+          "recurrent-casual": {
+            "baseline": "recurrent-casual",
+            "mean": 0.0625,
+            "ci95": [
+              -0.34765625,
+              0.51953125
+            ],
+            "fuse_outs_delta": -2
+          },
+          "balance-casual": {
+            "baseline": "balance-casual",
+            "mean": 0.16015625,
+            "ci95": [
+              -0.14453125,
+              0.47265625
+            ],
+            "fuse_outs_delta": 0
+          },
+          "continued-casual": {
+            "baseline": "continued-casual",
+            "mean": 0.35546875,
+            "ci95": [
+              0.01953125,
+              0.67822265625
+            ],
+            "fuse_outs_delta": 0
+          }
+        }
+      }
+    },
+    "sad": {
+      "wide-mixed-casual": {
+        "mean": 11.765625,
+        "mean_ci95": [
+          10.76171875,
+          12.69775390625
+        ],
+        "games": 256,
+        "perfect": 0,
+        "fuse_outs": 63,
+        "by_candidate_seat": [
+          11.6328125,
+          11.8984375
+        ],
+        "replayed_turns": 16922,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 2308,
+            "misplays": 205,
+            "just_clued_plays": 1840,
+            "just_clued_misplays": 180,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 1812,
+            "misplays": 310,
+            "just_clued_plays": 1209,
+            "just_clued_misplays": 167,
+            "third_misplays": 63
+          }
+        },
+        "matched_gain": {
+          "baseline": "recurrent-casual",
+          "mean": 5.28125,
+          "ci95": [
+            4.13427734375,
+            6.37744140625
+          ],
+          "fuse_outs_delta": -72
+        },
+        "gains_over_baselines": {
+          "recurrent-casual": {
+            "baseline": "recurrent-casual",
+            "mean": 5.28125,
+            "ci95": [
+              4.13427734375,
+              6.37744140625
+            ],
+            "fuse_outs_delta": -72
+          },
+          "balance-casual": {
+            "baseline": "balance-casual",
+            "mean": 0.25390625,
+            "ci95": [
+              -0.86572265625,
+              1.31640625
+            ],
+            "fuse_outs_delta": 3
+          },
+          "continued-casual": {
+            "baseline": "continued-casual",
+            "mean": 5.0703125,
+            "ci95": [
+              3.7607421875,
+              6.33447265625
+            ],
+            "fuse_outs_delta": -69
+          }
+        }
+      }
+    },
+    "sad-op": {
+      "wide-mixed-casual": {
+        "mean": 14.0859375,
+        "mean_ci95": [
+          13.0771484375,
+          15.09375
+        ],
+        "games": 256,
+        "perfect": 0,
+        "fuse_outs": 59,
+        "by_candidate_seat": [
+          14.921875,
+          13.25
+        ],
+        "replayed_turns": 16968,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 2270,
+            "misplays": 187,
+            "just_clued_plays": 1769,
+            "just_clued_misplays": 168,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 2494,
+            "misplays": 305,
+            "just_clued_plays": 1651,
+            "just_clued_misplays": 167,
+            "third_misplays": 59
+          }
+        },
+        "matched_gain": {
+          "baseline": "recurrent-casual",
+          "mean": 6.625,
+          "ci95": [
+            5.19287109375,
+            8.078125
+          ],
+          "fuse_outs_delta": -88
+        },
+        "gains_over_baselines": {
+          "recurrent-casual": {
+            "baseline": "recurrent-casual",
+            "mean": 6.625,
+            "ci95": [
+              5.19287109375,
+              8.078125
+            ],
+            "fuse_outs_delta": -88
+          },
+          "balance-casual": {
+            "baseline": "balance-casual",
+            "mean": 0.28515625,
+            "ci95": [
+              -0.9375,
+              1.45703125
+            ],
+            "fuse_outs_delta": 1
+          },
+          "continued-casual": {
+            "baseline": "continued-casual",
+            "mean": 5.828125,
+            "ci95": [
+              4.51171875,
+              7.11181640625
+            ],
+            "fuse_outs_delta": -77
+          }
+        }
+      }
+    }
+  }
+}

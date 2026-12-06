@@ -1,0 +1,33 @@
+{
+  "players": 3,
+  "seed": 8403,
+  "validation_seed": 8612061,
+  "validation_deals": 128,
+  "width": 128,
+  "envs": 192,
+  "steps": 32,
+  "minibatches": 4,
+  "epochs": 3,
+  "rate": 0.0006,
+  "iterations": 96,
+  "interval": 48,
+  "warmup": 48,
+  "teacher_fraction": 0.9,
+  "teacher": "neural",
+  "architecture": "history",
+  "fuse_guard": true,
+  "priority_prior": 0.7,
+  "partner_fraction": 0.6,
+  "teacher_model": {
+    "players": 3,
+    "architecture": "history",
+    "width": 256,
+    "fuse_guard": true,
+    "public_prior": 0.0,
+    "priority_prior": 0.7,
+    "sha256": "25bdc5b3936e2ed1beb74f97d07761603258f8c73175f8fcee84df0c2e0ce945",
+    "bytes": 2962718,
+    "parameters": 798418
+  },
+  "validation_sha256": "67da4058a1d3019a96d0f7e530c4542cfba39f56fe114230d66b6c0626c21b7b"
+}

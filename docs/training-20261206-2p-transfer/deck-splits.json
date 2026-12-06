@@ -1,0 +1,97 @@
+{
+  "overlap": 0,
+  "panels": {
+    "first_teacher_training": {
+      "deals": 2304,
+      "sha256": "2828ee97114203feefa10fb5fe9c2efddf17fe69dc9e6005772f7d41d2598b21"
+    },
+    "continued_teacher_training": {
+      "deals": 3072,
+      "sha256": "5f4c4cbcc8424418b74d61d50c56d85a764eefd8395036c9b267eae63eb93ae5"
+    },
+    "self_play_test": {
+      "deals": 2048,
+      "sha256": "29debf94d0aa07a09ba13803df6633214334caea446ab8181133cc8cdddb474e"
+    },
+    "self_play_late_test": {
+      "deals": 2048,
+      "sha256": "9a346c297b803428329d24bba18b2667be5081c4963a0cf53d673f7b5b5de2a2"
+    },
+    "balanced_self_play_replication": {
+      "deals": 2048,
+      "sha256": "228fe923dc36719254ef6ad5b8056616608b6953be151d640e6625a5ed2f594f"
+    },
+    "casual_self_play_test": {
+      "deals": 1024,
+      "sha256": "0890c2e4663e4245141715da9bfc8ddb55eef2f5211a4252b3e9826c949845bb"
+    },
+    "continued_and_balanced_test": {
+      "deals": 2048,
+      "sha256": "607a80d23d5757648981d549aa830ad45b7fb3146f07b5817a0d5b710b321a90"
+    },
+    "student_distill_validation": {
+      "deals": 512,
+      "sha256": "a07169580bb4bea0898d0152192cebdaab8d2953825644aa370d026bd318e216"
+    },
+    "student_distill_test": {
+      "deals": 1024,
+      "sha256": "77488d4de907d4206c0bdbf79d9c0d0eda309695710933aed045c5d8cc5da70d"
+    },
+    "wide_student_validation": {
+      "deals": 512,
+      "sha256": "aa37752b770574dec04e7d6de253d4b13c17cf8dfb16ee2beec5bc2d023aa7d9"
+    },
+    "wide_student_test": {
+      "deals": 2048,
+      "sha256": "170905ec3b278c41358017f42f24881c96272792f1523b6762010e4a74081930"
+    },
+    "compact_precision_test": {
+      "deals": 1024,
+      "sha256": "fedaf403501e2fbc662c5b12455c79fcbb9f1baccf64e0096a065b49eb8830bc"
+    },
+    "wide_mixed_self_play_test": {
+      "deals": 2048,
+      "sha256": "74ee3a24b3f125b5003ee2231910d049ae413bb9abede9a15172a5f4970f58e7"
+    },
+    "balance_teacher_test": {
+      "deals": 512,
+      "sha256": "4b864c44dfc2c27ba2fc50b04bdf7aad5923c68d0bbfaaf4e3e2af88df06e21e"
+    },
+    "incumbent_cross_play_test": {
+      "deals": 512,
+      "sha256": "3f456b607f7f16c05559215f103b5f216e446104ef6b79a18a8d3c05748e837c"
+    },
+    "ensemble_validation": {
+      "deals": 512,
+      "sha256": "e381ae6e396d1fee198c9565563edcdcca59977ab37f6f51f6e660a8a755ef85"
+    },
+    "ensemble_test": {
+      "deals": 1024,
+      "sha256": "f14c8d77647096663b45347c377e1be2dc062d5a10e53d9e38cbdb6f054e7345"
+    },
+    "partner_test": {
+      "deals": 256,
+      "sha256": "41b2ad9e7924994d201547ab6e972f1fa1342d54d30bf81d99ac0082ef06d6fd"
+    },
+    "late_population_partner_test": {
+      "deals": 128,
+      "sha256": "9efaa2c06003de394a7a849aa454b23b22941bc1605f50daa5a11795303002c8"
+    },
+    "smartbot_test": {
+      "deals": 128,
+      "sha256": "fa9566715c132ded10b4aabcbe04a278e1b66cd1d01a61da9e3e09f84b0e71b2"
+    },
+    "self_play_validation": {
+      "deals": 512,
+      "sha256": "16344ab7d55df3e9922c2b798902bab0a7114481467b363dae74cafa4e360c9a"
+    },
+    "candidate_screen": {
+      "deals": 384,
+      "sha256": "7b57812439b0a0accd25a8513292cdb0e48e8f5f15f3cfdc32d9aaf4d41fdc60"
+    },
+    "balance_teacher_training": {
+      "deals": 1024,
+      "sha256": "51864f9839d7ff019477600aeab7c6d2de91dd4f017f62b3d2000fcf7405f4b3"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "deals": 512,
+  "seed": 8615199,
+  "input_tapes": {
+    "raw": {
+      "sha256": "0831aced8fd3a055addc2660b98cb944a5bf651e813e4eb3379f4d8b938abc82",
+      "turns": 34485
+    },
+    "standard": {
+      "sha256": "0f3b74c7c5916b3fb0683336126c8be4b05b6e9b7aa70acd5a84c09bfaa9af6e",
+      "turns": 34481
+    },
+    "expanded": {
+      "sha256": "a368dd513297ec8fe00df2115ac03749ddfa860b7e5635d6e6db232d0aa0a113",
+      "turns": 34480
+    }
+  },
+  "loss_totals": {
+    "raw": {
+      "score": 12319,
+      "blocked": 299,
+      "reachable_unplayed": 182,
+      "fuse_score_loss": 0
+    },
+    "standard": {
+      "score": 12399,
+      "blocked": 225,
+      "reachable_unplayed": 176,
+      "fuse_score_loss": 0
+    },
+    "expanded": {
+      "score": 12424,
+      "blocked": 202,
+      "reachable_unplayed": 174,
+      "fuse_score_loss": 0
+    }
+  },
+  "contrasts": {
+    "standard_vs_raw": {
+      "first_divergence_deals": {
+        "over_10_cards": 171,
+        "1_to_10_cards": 94,
+        "last_round": 1
+      },
+      "net_points_by_first_divergence": {
+        "over_10_cards": 72,
+        "1_to_10_cards": 9,
+        "last_round": -1
+      },
+      "lost_points_prevented": {
+        "blocked": 74,
+        "reachable_unplayed": 6,
+        "fuse_score_loss": 0
+      }
+    },
+    "expanded_vs_standard": {
+      "first_divergence_deals": {
+        "over_10_cards": 62,
+        "1_to_10_cards": 3
+      },
+      "net_points_by_first_divergence": {
+        "over_10_cards": 27,
+        "1_to_10_cards": -2
+      },
+      "lost_points_prevented": {
+        "blocked": 23,
+        "reachable_unplayed": 2,
+        "fuse_score_loss": 0
+      }
+    },
+    "expanded_vs_raw": {
+      "first_divergence_deals": {
+        "over_10_cards": 198,
+        "1_to_10_cards": 87,
+        "last_round": 1
+      },
+      "net_points_by_first_divergence": {
+        "over_10_cards": 102,
+        "1_to_10_cards": 4,
+        "last_round": -1
+      },
+      "lost_points_prevented": {
+        "blocked": 97,
+        "reachable_unplayed": 8,
+        "fuse_score_loss": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "deals": 1024,
+  "test_root": 8614577,
+  "packing": {
+    "packed_bytes": 1098268,
+    "asset_sha256": "d7453706477362ac3e061fbc3a4210575e2094e91b026ae8a0ba3168c2321a9b",
+    "header_bytes": 8,
+    "inference_parameters_per_actor": 274565,
+    "checkpoint_sha256": {
+      "continued": "b34b691731fe8a5740dda4bb04eac022c64c02328d22244d1853c245ad217b28",
+      "balance": "ce43d55a4219439dfffe86ae0ca55d44a1fc8cb879224f06564fb440058b65ec"
+    }
+  },
+  "browser": {
+    "wire_bytes": 1098268,
+    "actors": {
+      "continued": {
+        "games": 64,
+        "exact_moves": 4306,
+        "mode": "competitive"
+      },
+      "balance": {
+        "games": 64,
+        "exact_moves": 4330,
+        "mode": "casual"
+      }
+    },
+    "deck_root": 8614555,
+    "asset_sha256": "d7453706477362ac3e061fbc3a4210575e2094e91b026ae8a0ba3168c2321a9b"
+  },
+  "results": {
+    "continued": {
+      "baseline": 23.98828125,
+      "rounded": 23.990234375,
+      "mean_change": 0.001953125,
+      "paired_ci95": [
+        -0.001953125,
+        0.0068359375
+      ],
+      "changed_scores": 3,
+      "fuse_outs": [
+        0,
+        0
+      ]
+    },
+    "balance": {
+      "baseline": 23.8935546875,
+      "rounded": 23.8896484375,
+      "mean_change": -0.00390625,
+      "paired_ci95": [
+        -0.01171875,
+        0.001953125
+      ],
+      "changed_scores": 6,
+      "fuse_outs": [
+        0,
+        0
+      ]
+    }
+  }
+}

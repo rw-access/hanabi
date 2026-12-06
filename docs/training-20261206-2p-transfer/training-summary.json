@@ -1,0 +1,1430 @@
+{
+  "sampled_moves_at_assessed_checkpoints": 355840000,
+  "runs": [
+    {
+      "run": "annealed-present",
+      "last": {
+        "iteration": 2000,
+        "actions": 65536000,
+        "deals": 512,
+        "mean_score": 24.095703125,
+        "perfect": 267,
+        "fuses": 0,
+        "mean_turns": 67.41796875
+      },
+      "best_self": {
+        "iteration": 1500,
+        "actions": 49152000,
+        "deals": 512,
+        "mean_score": 24.130859375,
+        "perfect": 270,
+        "fuses": 0,
+        "mean_turns": 67.2109375
+      },
+      "settings": {
+        "players": 2,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.0,
+        "seed": 29161,
+        "iterations": 2000,
+        "interval": 25,
+        "envs": 512,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 8,
+        "width": 128,
+        "rate": 5.5e-05,
+        "entropy": 0.02,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "initial_weights_sha256": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+        "evaluation_decks_sha256": "971d76b15ff9b734d3160ee9f96c714131a7518f74ecece2f83b6ea1a5ba96a6",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "mixed-warm",
+      "last": {
+        "iteration": 50,
+        "actions": 768000,
+        "deals": 256,
+        "mean_score": 23.13671875,
+        "perfect": 60,
+        "fuses": 0,
+        "mean_turns": 68.20703125,
+        "mixed_scores": {
+          "literal": 12.93359375,
+          "priority": 15.900390625,
+          "token_saver": 14.431640625,
+          "color_focus": 19.755859375,
+          "twin": 23.615234375,
+          "independent": 14.28125
+        },
+        "mixed_fuse_outs": [
+          118,
+          87,
+          65,
+          2,
+          0,
+          129
+        ],
+        "selection_score": 19.006673177083332
+      },
+      "best_self": {
+        "iteration": 0,
+        "actions": 0,
+        "deals": 256,
+        "mean_score": 23.92578125,
+        "perfect": 122,
+        "fuses": 0,
+        "mean_turns": 67.38671875,
+        "mixed_scores": {
+          "literal": 10.142578125,
+          "priority": 12.728515625,
+          "token_saver": 12.689453125,
+          "color_focus": 19.150390625,
+          "twin": 23.92578125,
+          "independent": 9.533203125
+        },
+        "mixed_fuse_outs": [
+          197,
+          172,
+          111,
+          8,
+          0,
+          256
+        ],
+        "selection_score": 18.019938151041664
+      },
+      "best_selection": {
+        "iteration": 25,
+        "actions": 384000,
+        "deals": 256,
+        "mean_score": 23.52734375,
+        "perfect": 71,
+        "fuses": 0,
+        "mean_turns": 68.03125,
+        "mixed_scores": {
+          "literal": 12.5625,
+          "priority": 15.833984375,
+          "token_saver": 13.720703125,
+          "color_focus": 19.826171875,
+          "twin": 23.599609375,
+          "independent": 13.2421875
+        },
+        "mixed_fuse_outs": [
+          126,
+          93,
+          80,
+          0,
+          1,
+          155
+        ],
+        "selection_score": 19.020345052083332
+      },
+      "settings": {
+        "players": 2,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.7,
+        "seed": 29162,
+        "iterations": 3000,
+        "interval": 25,
+        "envs": 320,
+        "steps": 48,
+        "epochs": 3,
+        "minibatches": 5,
+        "width": 128,
+        "rate": 0.0001,
+        "entropy": 0.025,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "frozen_partners": {
+          "twin": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+          "independent": "69f969cb90e066684ea810297ddd87c8f8cddbdd291d0d44d6939c0928ff4ac5"
+        },
+        "initial_weights_sha256": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+        "evaluation_decks_sha256": "77948ab5aa5bb5ae7d83e747aef1f068da842481eac8aa3a47e4f0a64ca9f8ba",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "mixed-cpu",
+      "last": {
+        "iteration": 600,
+        "actions": 2457600,
+        "deals": 256,
+        "mean_score": 22.71484375,
+        "perfect": 29,
+        "fuses": 0,
+        "mean_turns": 67.39453125,
+        "mixed_scores": {
+          "literal": 16.853515625,
+          "priority": 19.21484375,
+          "token_saver": 16.880859375,
+          "color_focus": 19.904296875,
+          "twin": 23.08203125,
+          "independent": 17.458984375
+        },
+        "mixed_fuse_outs": [
+          14,
+          14,
+          7,
+          4,
+          3,
+          65
+        ],
+        "selection_score": 20.295572916666668
+      },
+      "best_self": {
+        "iteration": 50,
+        "actions": 204800,
+        "deals": 256,
+        "mean_score": 23.22265625,
+        "perfect": 45,
+        "fuses": 0,
+        "mean_turns": 68.00390625,
+        "mixed_scores": {
+          "literal": 14.45703125,
+          "priority": 16.5625,
+          "token_saver": 15.10546875,
+          "color_focus": 19.638671875,
+          "twin": 23.5,
+          "independent": 14.482421875
+        },
+        "mixed_fuse_outs": [
+          73,
+          73,
+          45,
+          0,
+          0,
+          122
+        ],
+        "selection_score": 19.54833984375
+      },
+      "best_selection": {
+        "iteration": 600,
+        "actions": 2457600,
+        "deals": 256,
+        "mean_score": 22.71484375,
+        "perfect": 29,
+        "fuses": 0,
+        "mean_turns": 67.39453125,
+        "mixed_scores": {
+          "literal": 16.853515625,
+          "priority": 19.21484375,
+          "token_saver": 16.880859375,
+          "color_focus": 19.904296875,
+          "twin": 23.08203125,
+          "independent": 17.458984375
+        },
+        "mixed_fuse_outs": [
+          14,
+          14,
+          7,
+          4,
+          3,
+          65
+        ],
+        "selection_score": 20.295572916666668
+      },
+      "settings": {
+        "players": 2,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.65,
+        "seed": 29164,
+        "iterations": 600,
+        "interval": 50,
+        "envs": 128,
+        "steps": 32,
+        "epochs": 2,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 7.5e-05,
+        "entropy": 0.02,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "frozen_partners": {
+          "twin": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+          "independent": "69f969cb90e066684ea810297ddd87c8f8cddbdd291d0d44d6939c0928ff4ac5"
+        },
+        "initial_weights_sha256": "ab78c4d7234e0923500a400edc47a32ee7caf9c4a6f0f7686e0bb24520799ca1",
+        "evaluation_decks_sha256": "77948ab5aa5bb5ae7d83e747aef1f068da842481eac8aa3a47e4f0a64ca9f8ba",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "mixed-anchor-pilot",
+      "last": {
+        "iteration": 900,
+        "actions": 3686400,
+        "deals": 256,
+        "mean_score": 23.984375,
+        "perfect": 110,
+        "fuses": 0,
+        "mean_turns": 67.546875,
+        "mixed_scores": {
+          "literal": 15.259765625,
+          "priority": 17.30859375,
+          "token_saver": 15.68359375,
+          "color_focus": 19.818359375,
+          "twin": 23.986328125,
+          "independent": 14.193359375
+        },
+        "mixed_fuse_outs": [
+          31,
+          38,
+          11,
+          0,
+          0,
+          125
+        ],
+        "selection_score": 19.967610677083332
+      },
+      "best_self": {
+        "iteration": 650,
+        "actions": 2662400,
+        "deals": 256,
+        "mean_score": 24.07421875,
+        "perfect": 125,
+        "fuses": 0,
+        "mean_turns": 67.16796875,
+        "mixed_scores": {
+          "literal": 14.3984375,
+          "priority": 16.580078125,
+          "token_saver": 15.115234375,
+          "color_focus": 19.583984375,
+          "twin": 23.92578125,
+          "independent": 14.111328125
+        },
+        "mixed_fuse_outs": [
+          56,
+          61,
+          26,
+          1,
+          1,
+          124
+        ],
+        "selection_score": 19.886393229166668
+      },
+      "best_selection": {
+        "iteration": 850,
+        "actions": 3481600,
+        "deals": 256,
+        "mean_score": 23.96875,
+        "perfect": 129,
+        "fuses": 0,
+        "mean_turns": 67.140625,
+        "mixed_scores": {
+          "literal": 15.640625,
+          "priority": 17.759765625,
+          "token_saver": 15.90234375,
+          "color_focus": 19.6953125,
+          "twin": 23.970703125,
+          "independent": 14.91015625
+        },
+        "mixed_fuse_outs": [
+          22,
+          32,
+          11,
+          0,
+          1,
+          108
+        ],
+        "selection_score": 20.206868489583332
+      },
+      "settings": {
+        "players": 2,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.51,
+        "self_play_anchor": "twin",
+        "anchor_weight": 0.24,
+        "seed": 29169,
+        "iterations": 900,
+        "interval": 50,
+        "envs": 128,
+        "steps": 32,
+        "epochs": 2,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 5.5e-05,
+        "entropy": 0.019,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "frozen_partners": {
+          "twin": "07c7169c6af0ef21b1b08e9ff2d3170877b8e4ab86bca053f474fb23e01474be",
+          "independent": "69f969cb90e066684ea810297ddd87c8f8cddbdd291d0d44d6939c0928ff4ac5"
+        },
+        "initial_weights_sha256": "07c7169c6af0ef21b1b08e9ff2d3170877b8e4ab86bca053f474fb23e01474be",
+        "evaluation_decks_sha256": "77948ab5aa5bb5ae7d83e747aef1f068da842481eac8aa3a47e4f0a64ca9f8ba",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "mixed-main",
+      "last": {
+        "iteration": 50,
+        "actions": 768000,
+        "deals": 256,
+        "mean_score": 22.765625,
+        "perfect": 29,
+        "fuses": 0,
+        "mean_turns": 67.578125,
+        "mixed_scores": {
+          "literal": 16.8203125,
+          "priority": 19.294921875,
+          "token_saver": 16.390625,
+          "color_focus": 20.03515625,
+          "twin": 23.240234375,
+          "independent": 17.068359375
+        },
+        "mixed_fuse_outs": [
+          12,
+          13,
+          17,
+          1,
+          1,
+          73
+        ],
+        "selection_score": 20.182535807291668
+      },
+      "best_self": {
+        "iteration": 50,
+        "actions": 768000,
+        "deals": 256,
+        "mean_score": 22.765625,
+        "perfect": 29,
+        "fuses": 0,
+        "mean_turns": 67.578125,
+        "mixed_scores": {
+          "literal": 16.8203125,
+          "priority": 19.294921875,
+          "token_saver": 16.390625,
+          "color_focus": 20.03515625,
+          "twin": 23.240234375,
+          "independent": 17.068359375
+        },
+        "mixed_fuse_outs": [
+          12,
+          13,
+          17,
+          1,
+          1,
+          73
+        ],
+        "selection_score": 20.182535807291668
+      },
+      "best_selection": {
+        "iteration": 0,
+        "actions": 0,
+        "deals": 256,
+        "mean_score": 22.71484375,
+        "perfect": 29,
+        "fuses": 0,
+        "mean_turns": 67.39453125,
+        "mixed_scores": {
+          "literal": 16.853515625,
+          "priority": 19.2109375,
+          "token_saver": 16.859375,
+          "color_focus": 19.90625,
+          "twin": 23.08203125,
+          "independent": 17.458984375
+        },
+        "mixed_fuse_outs": [
+          14,
+          14,
+          8,
+          4,
+          3,
+          65
+        ],
+        "selection_score": 20.294596354166668
+      },
+      "settings": {
+        "players": 2,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.66,
+        "self_play_anchor": null,
+        "anchor_weight": 0.2,
+        "seed": 29167,
+        "iterations": 2700,
+        "interval": 25,
+        "envs": 320,
+        "steps": 48,
+        "epochs": 2,
+        "minibatches": 5,
+        "width": 128,
+        "rate": 7.5e-05,
+        "entropy": 0.02,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "frozen_partners": {
+          "twin": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+          "independent": "69f969cb90e066684ea810297ddd87c8f8cddbdd291d0d44d6939c0928ff4ac5"
+        },
+        "initial_weights_sha256": "e4b22f5485a018c496b84e02abf971bc8e3b1326778baac36aea7213df1ca91b",
+        "evaluation_decks_sha256": "77948ab5aa5bb5ae7d83e747aef1f068da842481eac8aa3a47e4f0a64ca9f8ba",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "mixed-anchored",
+      "last": {
+        "iteration": 50,
+        "actions": 768000,
+        "deals": 256,
+        "mean_score": 23.90625,
+        "perfect": 130,
+        "fuses": 1,
+        "mean_turns": 67.484375,
+        "mixed_scores": {
+          "literal": 11.162109375,
+          "priority": 13.900390625,
+          "token_saver": 12.947265625,
+          "color_focus": 19.51953125,
+          "twin": 23.9765625,
+          "independent": 11.80859375
+        },
+        "mixed_fuse_outs": [
+          169,
+          142,
+          105,
+          2,
+          0,
+          193
+        ],
+        "selection_score": 18.631754557291664
+      },
+      "best_self": {
+        "iteration": 0,
+        "actions": 0,
+        "deals": 256,
+        "mean_score": 24.12890625,
+        "perfect": 137,
+        "fuses": 0,
+        "mean_turns": 67.27734375,
+        "mixed_scores": {
+          "literal": 8.63671875,
+          "priority": 12.0,
+          "token_saver": 11.576171875,
+          "color_focus": 19.109375,
+          "twin": 24.12890625,
+          "independent": 10.025390625
+        },
+        "mixed_fuse_outs": [
+          243,
+          194,
+          144,
+          11,
+          0,
+          242
+        ],
+        "selection_score": 17.78515625
+      },
+      "best_selection": {
+        "iteration": 50,
+        "actions": 768000,
+        "deals": 256,
+        "mean_score": 23.90625,
+        "perfect": 130,
+        "fuses": 1,
+        "mean_turns": 67.484375,
+        "mixed_scores": {
+          "literal": 11.162109375,
+          "priority": 13.900390625,
+          "token_saver": 12.947265625,
+          "color_focus": 19.51953125,
+          "twin": 23.9765625,
+          "independent": 11.80859375
+        },
+        "mixed_fuse_outs": [
+          169,
+          142,
+          105,
+          2,
+          0,
+          193
+        ],
+        "selection_score": 18.631754557291664
+      },
+      "settings": {
+        "players": 2,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.49,
+        "self_play_anchor": "twin",
+        "anchor_weight": 0.24,
+        "seed": 29168,
+        "iterations": 2100,
+        "interval": 25,
+        "envs": 320,
+        "steps": 48,
+        "epochs": 2,
+        "minibatches": 5,
+        "width": 128,
+        "rate": 6e-05,
+        "entropy": 0.018,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "frozen_partners": {
+          "twin": "a3f49d3ca24a1f7b8da62e4ec35a991c45c614bd72f90f8f905d26c9ea030b12",
+          "independent": "69f969cb90e066684ea810297ddd87c8f8cddbdd291d0d44d6939c0928ff4ac5"
+        },
+        "initial_weights_sha256": "a3f49d3ca24a1f7b8da62e4ec35a991c45c614bd72f90f8f905d26c9ea030b12",
+        "evaluation_decks_sha256": "77948ab5aa5bb5ae7d83e747aef1f068da842481eac8aa3a47e4f0a64ca9f8ba",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "mixed-anchored-hybrid",
+      "last": {
+        "iteration": 2100,
+        "actions": 32256000,
+        "deals": 256,
+        "mean_score": 23.8828125,
+        "perfect": 125,
+        "fuses": 0,
+        "mean_turns": 67.5859375,
+        "mixed_scores": {
+          "literal": 16.759765625,
+          "priority": 18.841796875,
+          "token_saver": 16.67578125,
+          "color_focus": 19.826171875,
+          "twin": 23.9140625,
+          "independent": 16.962890625
+        },
+        "mixed_fuse_outs": [
+          14,
+          16,
+          9,
+          1,
+          1,
+          61
+        ],
+        "selection_score": 20.81787109375
+      },
+      "best_self": {
+        "iteration": 0,
+        "actions": 0,
+        "deals": 256,
+        "mean_score": 24.12890625,
+        "perfect": 137,
+        "fuses": 0,
+        "mean_turns": 67.27734375,
+        "mixed_scores": {
+          "literal": 8.671875,
+          "priority": 12.03515625,
+          "token_saver": 11.576171875,
+          "color_focus": 19.1171875,
+          "twin": 24.12890625,
+          "independent": 10.025390625
+        },
+        "mixed_fuse_outs": [
+          242,
+          193,
+          144,
+          11,
+          0,
+          242
+        ],
+        "selection_score": 17.797200520833336
+      },
+      "best_selection": {
+        "iteration": 2050,
+        "actions": 31488000,
+        "deals": 256,
+        "mean_score": 23.98046875,
+        "perfect": 127,
+        "fuses": 0,
+        "mean_turns": 67.45703125,
+        "mixed_scores": {
+          "literal": 16.95703125,
+          "priority": 18.89453125,
+          "token_saver": 16.732421875,
+          "color_focus": 20.041015625,
+          "twin": 23.984375,
+          "independent": 17.330078125
+        },
+        "mixed_fuse_outs": [
+          5,
+          9,
+          3,
+          1,
+          0,
+          49
+        ],
+        "selection_score": 20.920817057291668
+      },
+      "settings": {
+        "players": 2,
+        "validation_on_cpu": true,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.49,
+        "self_play_anchor": "twin",
+        "anchor_weight": 0.24,
+        "seed": 29168,
+        "iterations": 2100,
+        "interval": 25,
+        "envs": 320,
+        "steps": 48,
+        "epochs": 2,
+        "minibatches": 5,
+        "width": 128,
+        "rate": 6e-05,
+        "entropy": 0.018,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "frozen_partners": {
+          "twin": "a3f49d3ca24a1f7b8da62e4ec35a991c45c614bd72f90f8f905d26c9ea030b12",
+          "independent": "69f969cb90e066684ea810297ddd87c8f8cddbdd291d0d44d6939c0928ff4ac5"
+        },
+        "initial_weights_sha256": "a3f49d3ca24a1f7b8da62e4ec35a991c45c614bd72f90f8f905d26c9ea030b12",
+        "evaluation_decks_sha256": "77948ab5aa5bb5ae7d83e747aef1f068da842481eac8aa3a47e4f0a64ca9f8ba",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "mixed-robust-cpu",
+      "last": {
+        "iteration": 2000,
+        "actions": 16384000,
+        "deals": 256,
+        "mean_score": 22.6875,
+        "perfect": 31,
+        "fuses": 1,
+        "mean_turns": 66.8515625,
+        "mixed_scores": {
+          "literal": 17.427734375,
+          "priority": 20.228515625,
+          "token_saver": 17.46484375,
+          "color_focus": 20.173828125,
+          "twin": 22.81640625,
+          "independent": 19.388671875
+        },
+        "mixed_fuse_outs": [
+          14,
+          7,
+          5,
+          4,
+          4,
+          36
+        ],
+        "selection_score": 20.596516927083332
+      },
+      "best_self": {
+        "iteration": 1300,
+        "actions": 10649600,
+        "deals": 256,
+        "mean_score": 23.07421875,
+        "perfect": 38,
+        "fuses": 0,
+        "mean_turns": 66.98828125,
+        "mixed_scores": {
+          "literal": 17.68359375,
+          "priority": 20.20703125,
+          "token_saver": 17.48828125,
+          "color_focus": 20.205078125,
+          "twin": 23.0,
+          "independent": 19.083984375
+        },
+        "mixed_fuse_outs": [
+          9,
+          7,
+          8,
+          2,
+          2,
+          42
+        ],
+        "selection_score": 20.81201171875
+      },
+      "best_selection": {
+        "iteration": 1300,
+        "actions": 10649600,
+        "deals": 256,
+        "mean_score": 23.07421875,
+        "perfect": 38,
+        "fuses": 0,
+        "mean_turns": 66.98828125,
+        "mixed_scores": {
+          "literal": 17.68359375,
+          "priority": 20.20703125,
+          "token_saver": 17.48828125,
+          "color_focus": 20.205078125,
+          "twin": 23.0,
+          "independent": 19.083984375
+        },
+        "mixed_fuse_outs": [
+          9,
+          7,
+          8,
+          2,
+          2,
+          42
+        ],
+        "selection_score": 20.81201171875
+      },
+      "settings": {
+        "players": 2,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.68,
+        "self_play_anchor": null,
+        "anchor_weight": 0.2,
+        "seed": 29172,
+        "iterations": 2000,
+        "interval": 50,
+        "envs": 256,
+        "steps": 32,
+        "epochs": 2,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 6.4e-05,
+        "entropy": 0.019,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "frozen_partners": {
+          "twin": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+          "independent": "69f969cb90e066684ea810297ddd87c8f8cddbdd291d0d44d6939c0928ff4ac5"
+        },
+        "initial_weights_sha256": "e4b22f5485a018c496b84e02abf971bc8e3b1326778baac36aea7213df1ca91b",
+        "evaluation_decks_sha256": "77948ab5aa5bb5ae7d83e747aef1f068da842481eac8aa3a47e4f0a64ca9f8ba",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "protect-self",
+      "last": {
+        "iteration": 1200,
+        "actions": 14745600,
+        "deals": 512,
+        "mean_score": 24.025390625,
+        "perfect": 256,
+        "fuses": 0,
+        "mean_turns": 67.083984375
+      },
+      "best_self": {
+        "iteration": 0,
+        "actions": 0,
+        "deals": 512,
+        "mean_score": 24.130859375,
+        "perfect": 270,
+        "fuses": 0,
+        "mean_turns": 67.2109375
+      },
+      "settings": {
+        "players": 2,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.0,
+        "self_play_anchor": null,
+        "anchor_weight": 0.2,
+        "seed": 29171,
+        "iterations": 1200,
+        "interval": 50,
+        "envs": 256,
+        "steps": 48,
+        "epochs": 2,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 5.5e-05,
+        "entropy": 0.022,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.15,
+        "initial_weights_sha256": "a3f49d3ca24a1f7b8da62e4ec35a991c45c614bd72f90f8f905d26c9ea030b12",
+        "evaluation_decks_sha256": "971d76b15ff9b734d3160ee9f96c714131a7518f74ecece2f83b6ea1a5ba96a6",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "mixed-belief-hybrid",
+      "last": {
+        "iteration": 2200,
+        "actions": 33792000,
+        "deals": 256,
+        "mean_score": 22.99609375,
+        "perfect": 38,
+        "fuses": 0,
+        "mean_turns": 68.03515625,
+        "mixed_scores": {
+          "literal": 17.9921875,
+          "priority": 20.501953125,
+          "token_saver": 17.615234375,
+          "color_focus": 20.3046875,
+          "twin": 22.880859375,
+          "independent": 20.1328125
+        },
+        "mixed_fuse_outs": [
+          5,
+          1,
+          5,
+          3,
+          3,
+          23
+        ],
+        "selection_score": 20.878011067708332
+      },
+      "best_self": {
+        "iteration": 800,
+        "actions": 12288000,
+        "deals": 256,
+        "mean_score": 23.1640625,
+        "perfect": 45,
+        "fuses": 0,
+        "mean_turns": 67.40625,
+        "mixed_scores": {
+          "literal": 17.845703125,
+          "priority": 20.41796875,
+          "token_saver": 17.58984375,
+          "color_focus": 20.33984375,
+          "twin": 22.96484375,
+          "independent": 19.51171875
+        },
+        "mixed_fuse_outs": [
+          2,
+          0,
+          4,
+          2,
+          2,
+          35
+        ],
+        "selection_score": 20.924072265625
+      },
+      "best_selection": {
+        "iteration": 700,
+        "actions": 10752000,
+        "deals": 256,
+        "mean_score": 23.15625,
+        "perfect": 55,
+        "fuses": 0,
+        "mean_turns": 67.07421875,
+        "mixed_scores": {
+          "literal": 17.859375,
+          "priority": 20.41796875,
+          "token_saver": 17.916015625,
+          "color_focus": 20.3671875,
+          "twin": 23.142578125,
+          "independent": 19.6953125
+        },
+        "mixed_fuse_outs": [
+          2,
+          2,
+          0,
+          1,
+          0,
+          28
+        ],
+        "selection_score": 21.017903645833332
+      },
+      "settings": {
+        "players": 2,
+        "validation_on_cpu": true,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.68,
+        "self_play_anchor": null,
+        "anchor_weight": 0.2,
+        "seed": 29173,
+        "iterations": 2200,
+        "interval": 50,
+        "envs": 320,
+        "steps": 48,
+        "epochs": 2,
+        "minibatches": 5,
+        "width": 128,
+        "rate": 6e-05,
+        "entropy": 0.02,
+        "belief_loss": 0.065,
+        "ceiling_shaping": 0.0,
+        "frozen_partners": {
+          "twin": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+          "independent": "69f969cb90e066684ea810297ddd87c8f8cddbdd291d0d44d6939c0928ff4ac5"
+        },
+        "initial_weights_sha256": "bacb39b4503353beef85cb611b3de6a3bb885bcba063783d68612d2236a1a1cf",
+        "evaluation_decks_sha256": "77948ab5aa5bb5ae7d83e747aef1f068da842481eac8aa3a47e4f0a64ca9f8ba",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "pure-final",
+      "last": {
+        "iteration": 2000,
+        "actions": 65536000,
+        "deals": 512,
+        "mean_score": 24.017578125,
+        "perfect": 251,
+        "fuses": 1,
+        "mean_turns": 67.421875
+      },
+      "best_self": {
+        "iteration": 1850,
+        "actions": 60620800,
+        "deals": 512,
+        "mean_score": 24.173828125,
+        "perfect": 280,
+        "fuses": 0,
+        "mean_turns": 67.25
+      },
+      "settings": {
+        "players": 2,
+        "validation_on_cpu": false,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.0,
+        "self_play_anchor": null,
+        "anchor_weight": 0.2,
+        "seed": 29174,
+        "iterations": 2000,
+        "interval": 25,
+        "envs": 512,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 8,
+        "width": 128,
+        "rate": 4.2e-05,
+        "entropy": 0.02,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "initial_weights_sha256": "a3f49d3ca24a1f7b8da62e4ec35a991c45c614bd72f90f8f905d26c9ea030b12",
+        "evaluation_decks_sha256": "971d76b15ff9b734d3160ee9f96c714131a7518f74ecece2f83b6ea1a5ba96a6",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "self-late",
+      "last": {
+        "iteration": 1800,
+        "actions": 58982400,
+        "deals": 512,
+        "mean_score": 24.115234375,
+        "perfect": 269,
+        "fuses": 1,
+        "mean_turns": 67.236328125
+      },
+      "best_self": {
+        "iteration": 0,
+        "actions": 0,
+        "deals": 512,
+        "mean_score": 24.173828125,
+        "perfect": 280,
+        "fuses": 0,
+        "mean_turns": 67.25
+      },
+      "settings": {
+        "players": 2,
+        "validation_on_cpu": false,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.0,
+        "self_play_anchor": null,
+        "anchor_weight": 0.2,
+        "seed": 29175,
+        "iterations": 1800,
+        "interval": 25,
+        "envs": 512,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 8,
+        "width": 128,
+        "rate": 4e-05,
+        "entropy": 0.025,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "initial_weights_sha256": "b34b691731fe8a5740dda4bb04eac022c64c02328d22244d1853c245ad217b28",
+        "evaluation_decks_sha256": "971d76b15ff9b734d3160ee9f96c714131a7518f74ecece2f83b6ea1a5ba96a6",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "late-population",
+      "last": {
+        "iteration": 1150,
+        "actions": 17664000,
+        "deals": 384,
+        "mean_score": 23.911458333333332,
+        "perfect": 162,
+        "fuses": 0,
+        "mean_turns": 67.890625,
+        "mixed_scores": {
+          "literal": 17.122395833333332,
+          "priority": 19.360677083333332,
+          "token_saver": 16.80078125,
+          "color_focus": 19.928385416666668,
+          "anchor": 23.950520833333332,
+          "alternate": 17.21875,
+          "broad": 23.17578125
+        },
+        "mixed_fuse_outs": [
+          7,
+          8,
+          8,
+          2,
+          0,
+          77,
+          0
+        ],
+        "selection_score": 21.068684895833332
+      },
+      "best_self": {
+        "iteration": 175,
+        "actions": 2688000,
+        "deals": 384,
+        "mean_score": 24.0859375,
+        "perfect": 189,
+        "fuses": 0,
+        "mean_turns": 67.7421875,
+        "mixed_scores": {
+          "literal": 16.7109375,
+          "priority": 18.434895833333332,
+          "token_saver": 16.638020833333332,
+          "color_focus": 19.858072916666668,
+          "anchor": 23.993489583333332,
+          "alternate": 16.4140625,
+          "broad": 23.134114583333332
+        },
+        "mixed_fuse_outs": [
+          21,
+          38,
+          11,
+          5,
+          0,
+          100,
+          0
+        ],
+        "selection_score": 20.97446986607143
+      },
+      "best_selection": {
+        "iteration": 675,
+        "actions": 10368000,
+        "deals": 384,
+        "mean_score": 24.028645833333332,
+        "perfect": 175,
+        "fuses": 0,
+        "mean_turns": 67.84114583333333,
+        "mixed_scores": {
+          "literal": 17.111979166666668,
+          "priority": 19.20703125,
+          "token_saver": 16.86328125,
+          "color_focus": 20.046875,
+          "anchor": 24.020833333333332,
+          "alternate": 16.907552083333332,
+          "broad": 23.109375
+        },
+        "mixed_fuse_outs": [
+          8,
+          12,
+          5,
+          1,
+          0,
+          84,
+          0
+        ],
+        "selection_score": 21.132533482142854
+      },
+      "settings": {
+        "players": 2,
+        "validation_on_cpu": true,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.64,
+        "self_play_anchor": "anchor",
+        "anchor_weight": 0.34,
+        "seed": 29176,
+        "iterations": 1150,
+        "interval": 25,
+        "envs": 320,
+        "steps": 48,
+        "epochs": 2,
+        "minibatches": 5,
+        "width": 128,
+        "rate": 3.8e-05,
+        "entropy": 0.02,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "frozen_partners": {
+          "anchor": "ca129ac1ceb10ae093fa1e50198fe75d14c0aa393cbd7605916adb9302e8cae7",
+          "alternate": "6715f9bd1d9ea66549938754e3f22c314ba06fc9e8cd300ae557c61bf4dd7b69",
+          "broad": "4794caa2920a51fc266e8d4259b3fc1676ba711c24ad210d815d7641bf106db5"
+        },
+        "initial_weights_sha256": "ce43d55a4219439dfffe86ae0ca55d44a1fc8cb879224f06564fb440058b65ec",
+        "evaluation_decks_sha256": "1d5525baec950cf14b70731bf6f80e037b1b3bf623015b6eb1113eae9449a391",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "wide-recurrent",
+      "last": {
+        "iteration": 1750,
+        "actions": 32256000,
+        "deals": 512,
+        "mean_score": 24.09765625,
+        "perfect": 276,
+        "fuses": 0,
+        "mean_turns": 66.99609375
+      },
+      "best_self": {
+        "iteration": 1025,
+        "actions": 18892800,
+        "deals": 512,
+        "mean_score": 24.208984375,
+        "perfect": 297,
+        "fuses": 0,
+        "mean_turns": 67.35546875
+      },
+      "settings": {
+        "players": 2,
+        "validation_on_cpu": true,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.0,
+        "self_play_anchor": null,
+        "anchor_weight": 0.2,
+        "seed": 29179,
+        "iterations": 1750,
+        "interval": 25,
+        "envs": 384,
+        "steps": 48,
+        "epochs": 2,
+        "minibatches": 6,
+        "width": 152,
+        "rate": 4.5e-05,
+        "entropy": 0.019,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "initial_weights_sha256": "d30d870460cf7330adb07e8d7198e58fe93dfb2836cd78a0c1f361b318badda9",
+        "evaluation_decks_sha256": "16211da68b4ac63d775872afe8ad84b1d69ce280ba96d2c6e2843d78bca0162b",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "wide-mixed",
+      "last": {
+        "iteration": 1000,
+        "actions": 10240000,
+        "deals": 384,
+        "mean_score": 23.911458333333332,
+        "perfect": 178,
+        "fuses": 0,
+        "mean_turns": 67.38802083333333,
+        "mixed_scores": {
+          "literal": 17.255208333333332,
+          "priority": 19.45703125,
+          "token_saver": 16.907552083333332,
+          "color_focus": 19.985677083333332,
+          "anchor": 23.953125,
+          "independent": 18.311197916666668,
+          "broad": 23.234375
+        },
+        "mixed_fuse_outs": [
+          10,
+          9,
+          9,
+          2,
+          0,
+          51,
+          1
+        ],
+        "selection_score": 21.15062313988095
+      },
+      "best_self": {
+        "iteration": 0,
+        "actions": 0,
+        "deals": 384,
+        "mean_score": 24.018229166666668,
+        "perfect": 185,
+        "fuses": 0,
+        "mean_turns": 67.32552083333333,
+        "mixed_scores": {
+          "literal": 16.803385416666668,
+          "priority": 18.826822916666668,
+          "token_saver": 16.64453125,
+          "color_focus": 19.763020833333332,
+          "anchor": 24.018229166666668,
+          "independent": 17.3359375,
+          "broad": 23.151041666666668
+        },
+        "mixed_fuse_outs": [
+          20,
+          20,
+          12,
+          2,
+          0,
+          84,
+          1
+        ],
+        "selection_score": 21.04678199404762
+      },
+      "best_selection": {
+        "iteration": 950,
+        "actions": 9728000,
+        "deals": 384,
+        "mean_score": 23.96875,
+        "perfect": 175,
+        "fuses": 0,
+        "mean_turns": 67.41666666666667,
+        "mixed_scores": {
+          "literal": 17.11328125,
+          "priority": 19.341145833333332,
+          "token_saver": 17.052083333333332,
+          "color_focus": 19.993489583333332,
+          "anchor": 23.998697916666668,
+          "independent": 17.5,
+          "broad": 23.305989583333332
+        },
+        "mixed_fuse_outs": [
+          14,
+          12,
+          4,
+          3,
+          0,
+          83,
+          0
+        ],
+        "selection_score": 21.186848958333332
+      },
+      "settings": {
+        "players": 2,
+        "validation_on_cpu": true,
+        "architecture": "slot-recurrent-v1",
+        "partner_fraction": 0.56,
+        "self_play_anchor": "anchor",
+        "anchor_weight": 0.3,
+        "seed": 29180,
+        "iterations": 1000,
+        "interval": 25,
+        "envs": 256,
+        "steps": 40,
+        "epochs": 2,
+        "minibatches": 4,
+        "width": 152,
+        "rate": 3.8e-05,
+        "entropy": 0.02,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "frozen_partners": {
+          "anchor": "05dacabb4d7dcf7137da139d0cc691360bf90ee01c4f2962f1ef6c7e830708d9",
+          "independent": "25fdae25e5ebfaae6ee93e4cdb6a2602f3c33f95da0564ab1935dc9212d1a53a",
+          "broad": "19229b1330cbcce762ce2ef240db1758b121cb69925dfdde307204e50b6f0336"
+        },
+        "initial_weights_sha256": "05dacabb4d7dcf7137da139d0cc691360bf90ee01c4f2962f1ef6c7e830708d9",
+        "evaluation_decks_sha256": "1d5525baec950cf14b70731bf6f80e037b1b3bf623015b6eb1113eae9449a391",
+        "observation_size": 658,
+        "hand_size": 5,
+        "policy_actions": 20
+      }
+    },
+    {
+      "run": "distill-pilot",
+      "last": {
+        "epoch": 12,
+        "mean": 23.90625,
+        "perfect": 230,
+        "fuse_outs": 0,
+        "saved": false,
+        "loss": 0.6678948402404785
+      },
+      "best_self": {
+        "epoch": 7,
+        "mean": 23.93359375,
+        "perfect": 236,
+        "fuse_outs": 0,
+        "saved": true,
+        "loss": 0.7505653500556946
+      }
+    },
+    {
+      "run": "distill-full",
+      "last": {
+        "epoch": 20,
+        "mean": 23.701171875,
+        "perfect": 222,
+        "fuse_outs": 2,
+        "saved": false,
+        "loss": 0.47299620509147644
+      },
+      "best_self": {
+        "epoch": 1,
+        "mean": 23.93359375,
+        "perfect": 241,
+        "fuse_outs": 0,
+        "saved": true,
+        "loss": 0.6938574910163879
+      }
+    },
+    {
+      "run": "distill-strong",
+      "last": {
+        "epoch": 24,
+        "mean": 24.064453125,
+        "perfect": 262,
+        "fuse_outs": 0,
+        "saved": false,
+        "loss": 0.39294713735580444
+      },
+      "best_self": {
+        "epoch": 0,
+        "mean": 24.130859375,
+        "perfect": 270,
+        "fuse_outs": 0,
+        "saved": true,
+        "loss": null
+      }
+    },
+    {
+      "run": "distill-balance",
+      "last": {
+        "epoch": 16,
+        "mean": 23.94921875,
+        "perfect": 252,
+        "fuse_outs": 0,
+        "saved": false,
+        "loss": 0.5269121527671814
+      },
+      "best_self": {
+        "epoch": 0,
+        "mean": 23.994140625,
+        "perfect": 246,
+        "fuse_outs": 0,
+        "saved": true,
+        "loss": null
+      }
+    },
+    {
+      "run": "distill-balance-rank",
+      "last": {
+        "epoch": 16,
+        "mean": 23.85546875,
+        "perfect": 236,
+        "fuse_outs": 0,
+        "saved": false,
+        "loss": 0.48617854714393616
+      },
+      "best_self": {
+        "epoch": 0,
+        "mean": 23.994140625,
+        "perfect": 246,
+        "fuse_outs": 0,
+        "saved": true,
+        "loss": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "corpus": {
+    "verified_moves": 69221,
+    "interventions": 1319,
+    "training_deals": 1024
+  },
+  "initial": {
+    "epoch": 0,
+    "mean": 23.994140625,
+    "perfect": 246,
+    "fuse_outs": 0,
+    "saved": true,
+    "loss": null
+  },
+  "best": {
+    "epoch": 0,
+    "mean": 23.994140625,
+    "perfect": 246,
+    "fuse_outs": 0,
+    "saved": true,
+    "loss": null
+  },
+  "qualified_pure": false
+}

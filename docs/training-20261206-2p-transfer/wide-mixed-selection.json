@@ -1,0 +1,34 @@
+{
+  "saved_assessments": 11,
+  "eligible_assessments": 3,
+  "winner": {
+    "iteration": 1000,
+    "actions": 10240000,
+    "deals": 384,
+    "mean_score": 23.911458333333332,
+    "perfect": 178,
+    "fuses": 0,
+    "mean_turns": 67.38802083333333,
+    "mixed_scores": {
+      "literal": 17.255208333333332,
+      "priority": 19.45703125,
+      "token_saver": 16.907552083333332,
+      "color_focus": 19.985677083333332,
+      "anchor": 23.953125,
+      "independent": 18.311197916666668,
+      "broad": 23.234375
+    },
+    "mixed_fuse_outs": [
+      10,
+      9,
+      9,
+      2,
+      0,
+      51,
+      1
+    ],
+    "selection_score": 21.15062313988095
+  },
+  "mixed_gain": 0.3658854166666643,
+  "sha256": "60ea90407edcf4358dae844e35496f4592498031b884409ca3e5dfd6a8859914"
+}

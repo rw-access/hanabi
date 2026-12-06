@@ -1,6 +1,7 @@
-"""Recurrent clipped policy optimization in touch-required Hanabi self-play."""
+"""Recurrent clipped policy optimization in touch-required Hanabi."""
 import argparse
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import time
@@ -14,6 +15,7 @@ from jaxmarl.environments.hanabi.hanabi import HanabiEnv
 import multiplayer
 from network import Policy, apply_actor, masked, load, save
 from replay import actor, advance
+from structured_multiplayer import StructuredPolicy, empty_history, reset_history, view_with_history
 
 
 def legal_bits(env, state):
@@ -23,6 +25,12 @@ def legal_bits(env, state):
 
 def current_observation(env, rows, state):
     return actor(rows, state) if env.num_agents == 2 else multiplayer.actor(env, rows, state)
+
+
+def actor_view(env, obs, state, history):
+    if history.shape[2]:
+        return view_with_history(env, obs, state, history)
+    return current_observation(env, obs, state), history
 
 
 def action_mask(env, state):
@@ -47,40 +55,139 @@ def remaining_attainable_points(state):
     return ceilings.sum(axis=-1) - state.score
 
 
-def evaluate(env, net, params, decks):
+def league_teams(key, batch, players, frequency, recurrent_count=0):
+    from partner_styles import TRAINING_STYLES
+
+    mix, learner, style = jax.random.split(key, 3)
+    mixed = jax.random.bernoulli(mix, frequency, (batch, 1))
+    learner_seat = jax.random.randint(learner, (batch, 1), 0, players)
+    partners = jax.random.randint(style, (batch, players), 0, len(TRAINING_STYLES) + recurrent_count)
+    return jnp.where(mixed & (jnp.arange(players) != learner_seat), partners, -1)
+
+
+def partner_moves(env, view, style, legal):
+    from partner_styles import TRAINING_STYLES, style_logits
+
+    indices = style.clip(min=0, max=len(TRAINING_STYLES) - 1)
+    scores = jax.vmap(lambda row, index: style_logits(row, env, index))(view[:, :env.obs_size], indices)
+    return mask_logits(env, scores, legal).argmax(axis=-1)
+
+
+def partner_turn(env, net, view, style, legal, memory, seat, frozen, anchor_index=-1):
+    from partner_styles import TRAINING_STYLES
+
+    move = partner_moves(env, view, style, legal)
+    anchor_logits = jnp.zeros((len(seat), 0))
+    if not frozen:
+        return move, memory, anchor_logits
+    rows = jnp.arange(len(seat))
+    previous = memory[rows, seat]
+    updated = previous
+    for index, params in enumerate(frozen, start=len(TRAINING_STYLES)):
+        selected = style == index
+        hidden, logits, _ = net.apply({"params": params}, view, previous)
+        move = jnp.where(selected, mask_logits(env, logits, legal).argmax(axis=-1), move)
+        if index == anchor_index:
+            anchor_logits = logits
+            # Each learner seat can also maintain a shadow copy of the reference
+            # actor's state. It advances from the same public observations.
+            selected |= style < 0
+        updated = jnp.where(selected[:, None], hidden, updated)
+    return move, memory.at[rows, seat].set(updated), anchor_logits
+
+
+def league_validation(env, net, decks, opponents=(), device=None):
+    from partner_styles import TRAINING_STYLES
+
+    names = (*TRAINING_STYLES, *(name for name, _ in opponents))
+    frozen = tuple(params for _, params in opponents)
+    seats = jnp.arange(env.num_agents)
+    if env.num_agents == 2:
+        # Evaluate every fixed family on the same deals in both seat orders.
+        rotation = np.tile(np.arange(env.num_agents), len(decks))
+        group_decks = np.repeat(decks, env.num_agents, axis=0)
+        controls = [jnp.where(seats[None, :] == rotation[:, None], -1, i) for i in range(len(names))]
+    else:
+        offsets = (seats[None, :] - jnp.arange(len(decks))[:, None]) % env.num_agents
+        controls = [jnp.where(offsets == 0, -1, i) for i in range(len(names))]
+        controls.append(jnp.where(offsets == 0, -1, (offsets - 1) % len(names)))
+        names += ("mixed",)
+        group_decks = decks
+    team_decks = np.tile(group_decks, (len(controls), 1, 1))
+    teams = jnp.concatenate(controls)
+    if device is not None:
+        teams, frozen = jax.device_put((teams, frozen), device)
+    run = jax.jit(lambda params: evaluate(env, net, params, team_decks, teams, frozen), device=device)
+
+    def score(params, self_score):
+        points, fuses, _, finished = jax.device_get(run(params))
+        if not finished.all():
+            raise ValueError("mixed validation exceeded the game turn bound")
+        means = points.reshape(len(controls), len(group_decks)).mean(axis=1)
+        if env.num_agents == 2:
+            selection = .50 * self_score + .25 * means.mean() + .25 * means.min()
+        else:
+            selection = .75 * means.min() + .25 * self_score
+        return {
+            "mixed_scores": dict(zip(names, means.tolist())),
+            "mixed_fuse_outs": fuses.reshape(len(controls), len(group_decks)).sum(axis=1).tolist(),
+            "selection_score": float(selection),
+        }
+
+    return score
+
+
+def evaluate(env, net, params, decks, teams=None, frozen=()):
     obs, state = jax.vmap(env.reset_from_deck_of_pairs)(decks)
     step = advance if env.num_agents == 2 else multiplayer.advance
     n = len(decks)
     def turn(carry):
-        obs, state, hidden, finished, score, end, length = carry
+        obs, state, history, hidden, partner_memory, finished, score, end, length = carry
         seat = state.cur_player_idx.argmax(1)
-        view = current_observation(env, obs, state)
+        view, history = actor_view(env, obs, state, history)
         hidden, logits, _ = apply_actor(net, params, view, hidden, seat)
-        move = mask_logits(env, logits, action_mask(env, state)).argmax(1)
+        mask = action_mask(env, state)
+        move = mask_logits(env, logits, mask).argmax(1)
+        if teams is not None:
+            style = teams[jnp.arange(n), seat]
+            partner, partner_memory, _ = partner_turn(env, net, view, style, mask, partner_memory, seat, frozen)
+            move = jnp.where(style < 0, move, partner)
         obs, state, _, done, _ = step(env, state, move)
         close = ~finished & done["__all__"]
-        return (obs, state, hidden, finished | close, jnp.where(close, state.score, score),
+        return (obs, state, history, hidden, partner_memory, finished | close, jnp.where(close, state.score, score),
                 jnp.where(close, state.out_of_lives.astype(int), end), length + (~finished))
-    initial = (obs, state, jnp.zeros((n, env.num_agents, net.width)), jnp.zeros(n, bool),
+    history = empty_history(env, n, getattr(net, "use_history", False), getattr(net, "include_own_event", False),
+                            getattr(net, "event_snapshots", False))
+    partner_memory = jnp.zeros((n, env.num_agents, net.width if frozen else 0))
+    initial = (obs, state, history, jnp.zeros((n, env.num_agents, net.width)), partner_memory, jnp.zeros(n, bool),
                jnp.zeros(n, int), jnp.zeros(n, int), jnp.zeros(n, int))
-    _, _, _, finished, scores, fuses, lengths = jax.lax.while_loop(
-        lambda c: (~c[3]).any() & (c[6].max() < 128), turn, initial)
+    _, _, _, _, _, finished, scores, fuses, lengths = jax.lax.while_loop(
+        lambda c: (~c[5]).any() & (c[8].max() < 128), turn, initial)
     return scores, fuses, lengths, finished
 
 
-def optimize(env, net, optimizer, cfg, deck_pool=None):
+def optimize(env, net, optimizer, cfg, deck_pool=None, frozen=()):
     n, horizon = cfg.envs, cfg.steps
     step_all = jax.vmap(env.step)
+    use_partners = bool(cfg.partner_fraction)
+    anchor_index = cfg.anchor_index
     def rollout(params, carry):
         def act(carry, _):
-            key, obs, state, hidden = carry
+            key, obs, state, history, teams, partner_memory, hidden = carry
             key, sampling, reset = jax.random.split(key, 3)
             seat = state.cur_player_idx.argmax(1)
-            features = current_observation(env, obs, state)
+            features, history = actor_view(env, obs, state, history)
             mask = action_mask(env, state)
             hidden, logits, value = apply_actor(net, params, features, hidden, seat)
             log_probs = jax.nn.log_softmax(mask_logits(env, logits, mask))
             move = jax.random.categorical(sampling, log_probs).astype(int)
+            if use_partners:
+                style = teams[jnp.arange(n), seat]
+                learning = style < 0
+                partner, partner_memory, anchor_logits = partner_turn(
+                    env, net, features, style, mask, partner_memory, seat, frozen, anchor_index,
+                )
+                move = jnp.where(learning, move, partner)
             prob = jnp.take_along_axis(log_probs, move[:, None], axis=1)[:, 0]
             actions = turn_actions(env, state, seat, move)
             if deck_pool is None:
@@ -111,11 +218,21 @@ def optimize(env, net, optimizer, cfg, deck_pool=None):
                 cards = state.player_hands[jnp.arange(n), seat].reshape(n, 5, 25)
                 labels = jnp.where(cards.any(-1), cards.argmax(-1), 25)
                 transition += (labels.astype(jnp.uint8),)
-            return (key, obs2, state2, next_hidden), transition
+            if use_partners:
+                if anchor_index >= 0:
+                    compatible = ((teams < 0) | (teams == anchor_index)).all(axis=-1)
+                    transition += (anchor_logits.astype(jnp.float16), compatible & learning)
+                transition += (learning,)
+                fresh_teams = league_teams(
+                    jax.random.fold_in(reset, 147), n, env.num_agents, cfg.partner_fraction, len(frozen),
+                )
+                teams = jnp.where(done[:, None], fresh_teams, teams)
+                partner_memory = jnp.where(done[:, None, None], 0, partner_memory)
+            return (key, obs2, state2, reset_history(history, done), teams, partner_memory, next_hidden), transition
         initial_hidden = carry[-1]
         carry, batch = jax.lax.scan(act, carry, None, length=horizon)
-        _, obs, state, hidden = carry
-        view = current_observation(env, obs, state)
+        _, obs, state, history, _, _, hidden = carry
+        view, _ = actor_view(env, obs, state, history)
         _, _, bootstrap = apply_actor(net, params, view, hidden, state.cur_player_idx.argmax(1))
         def estimate(acc, transition):
             advantage, successor = acc
@@ -146,19 +263,41 @@ def optimize(env, net, optimizer, cfg, deck_pool=None):
                 ce = optax.softmax_cross_entropy_with_integer_labels(prediction, jnp.minimum(labels, 24))
                 valid = labels < 25
                 predictions += ((ce * valid).sum() / jnp.maximum(1, valid.sum()),)
+            if anchor_index >= 0:
+                predictions += (log_probs,)
             return jnp.where(done[:, None, None], 0, hidden), predictions
         inputs = (batch[0], batch[1], batch[2], batch[3], batch[7])
         if cfg.belief_loss:
             inputs += (batch[9],)
         _, outputs = jax.lax.scan(step, h0, inputs)
         log_prob, value, entropy = outputs[:3]
-        ratio = jnp.exp(log_prob - batch[4])
-        advantage = (advantage - advantage.mean()) / (advantage.std() + 1e-8)
-        policy = -jnp.minimum(ratio * advantage, jnp.clip(ratio, .8, 1.2) * advantage).mean()
+        if use_partners:
+            learning = batch[-1]
+            count = jnp.maximum(1, learning.sum())
+            mean = (advantage * learning).sum() / count
+            variance = ((advantage - mean) ** 2 * learning).sum() / count
+            advantage = (advantage - mean) / (jnp.sqrt(variance) + 1e-8)
+            ratio = jnp.exp(jnp.where(learning, log_prob - batch[4], 0))
+            gain = jnp.minimum(ratio * advantage, jnp.clip(ratio, .8, 1.2) * advantage)
+            policy = -(gain * learning).sum() / count
+            policy_entropy = (entropy * learning).sum() / count
+        else:
+            ratio = jnp.exp(log_prob - batch[4])
+            advantage = (advantage - advantage.mean()) / (advantage.std() + 1e-8)
+            policy = -jnp.minimum(ratio * advantage, jnp.clip(ratio, .8, 1.2) * advantage).mean()
+            policy_entropy = entropy.mean()
         vloss = ((value - target) ** 2).mean()
-        objective = policy + .25 * vloss - cfg.entropy * entropy.mean()
+        objective = policy + .25 * vloss - cfg.entropy * policy_entropy
         if cfg.belief_loss:
             objective += cfg.belief_loss * outputs[3].mean()
+        if anchor_index >= 0:
+            reference = jax.vmap(lambda logits, mask: mask_logits(env, logits, mask))(
+                batch[-3].astype(jnp.float32), batch[1],
+            )
+            reference = jax.nn.log_softmax(reference)
+            kl = (jnp.exp(reference) * (reference - outputs[-1])).sum(axis=-1)
+            compatible = batch[-2]
+            objective += cfg.anchor_weight * (kl * compatible).sum() / jnp.maximum(1, compatible.sum())
         return objective
 
     def update(train, _):
@@ -187,7 +326,28 @@ def main():
     p.add_argument("--players", type=int, choices=(2, 3, 4), default=2)
     p.add_argument("--validation-deals", type=int, default=256, help="Generated validation decks when --decks is omitted")
     p.add_argument("--validation-seed", type=int, default=7319)
+    p.add_argument("--validation-on-cpu", action="store_true",
+                   help="Run validation on CPU while keeping training on the selected backend")
     p.add_argument("--public-prior", type=float, default=0., help="Use a literal prior and protect uncertain plays")
+    p.add_argument("--architecture", choices=("flat", "moves", "history"), default="flat")
+    p.add_argument("--priority-prior", type=float, default=0., help="Scale of the structured priority-clue prior")
+    p.add_argument("--fuse-guard", action="store_true", help="Require literal certainty when playing on the last fuse")
+    p.add_argument("--clue-guard", action="store_true", help="Penalize potentially misleading clues")
+    p.add_argument("--playability", action="store_true", help="Load a model that has a trained playability head")
+    p.add_argument("--include-own-event", action="store_true", help="Include the previous own move in public history")
+    p.add_argument("--event-snapshots", action="store_true", help="Include visible tables after historical events")
+    p.add_argument("--play-threshold", type=float, default=0., help="Require this probability for an uncertain play")
+    teachers = p.add_mutually_exclusive_group()
+    teachers.add_argument("--tempo-teacher", type=Path, help="Use tuned direct-clue weights as the priority prior")
+    teachers.add_argument("--focus-teacher", type=Path, help="Use tuned convention weights as the priority prior")
+    p.add_argument("--partner-fraction", type=float, default=0.,
+                   help="Fraction of training games with one learner seat and independently sampled partners")
+    p.add_argument("--frozen-partner", action="append", default=[], metavar="NAME=CHECKPOINT",
+                   help="Add a fixed recurrent checkpoint to the two-player training roster")
+    p.add_argument("--self-play-anchor", metavar="NAME",
+                   help="Regularize toward this fixed policy in self-play or with that partner")
+    p.add_argument("--anchor-weight", type=float, default=.2,
+                   help="Weight on preserving the anchor's move distribution in compatible games")
     p.add_argument("--seed", type=int, default=131); p.add_argument("--start", type=Path)
     p.add_argument("--iterations", type=int, default=1000); p.add_argument("--interval", type=int, default=10)
     p.add_argument("--envs", type=int, default=256); p.add_argument("--steps", type=int, default=32)
@@ -214,12 +374,61 @@ def main():
         p.error("belief-loss is supported for two seats")
     if not 0 <= args.public_prior <= 1 or (args.public_prior and args.players == 2):
         p.error("Choose a public prior scale in [0, 1] for three or four players")
+    if args.architecture != "flat" and (args.players == 2 or args.public_prior):
+        p.error("Structured architectures require three or four players and do not use the literal prior")
+    if (not 0 <= args.priority_prior <= 1
+            or (args.architecture == "flat" and (args.priority_prior or args.fuse_guard or args.clue_guard))):
+        p.error("Choose a priority prior scale in [0, 1] and use guards only with a structured architecture")
+    if args.playability and (not args.start or args.architecture == "flat"):
+        p.error("Playability requires starting from an existing structured checkpoint")
+    if not 0. <= args.play_threshold <= 1. or (args.play_threshold and not args.playability):
+        p.error("A play threshold between 0 and 1 requires a playability head")
+    if (args.include_own_event or args.event_snapshots) and args.architecture != "history":
+        p.error("Extra public events require the history architecture")
+    tempo_weights = ()
+    focus_weights = ()
+    focus_rank_plays = 0
+    if args.tempo_teacher:
+        from tempo_teacher import WEIGHT_NAMES
+
+        with args.tempo_teacher.open() as stream:
+            teacher = json.load(stream)
+        tempo_weights = tuple(teacher["weights"])
+        if (not args.priority_prior or len(tempo_weights) != len(WEIGHT_NAMES)
+                or teacher["players"] != args.players or teacher.get("policy", "tempo") != "tempo"
+                or not np.isfinite(tempo_weights).all()):
+            p.error("The tempo teacher must match the table size and provide finite weights and a positive prior scale")
+    if args.focus_teacher:
+        from focus_teacher import FOCUS_WEIGHT_NAMES
+
+        teacher = json.loads(args.focus_teacher.read_text())
+        focus_weights = tuple(teacher["weights"])
+        focus_rank_plays = teacher.get("focus_rank_plays", 0)
+        if (not args.priority_prior or args.architecture != "history" or teacher.get("policy") != "focus"
+                or teacher["players"] != args.players or len(focus_weights) != len(FOCUS_WEIGHT_NAMES)
+                or not np.isfinite(focus_weights).all() or type(focus_rank_plays) is not int
+                or not 0 <= focus_rank_plays <= 2):
+            p.error("The focus teacher must match the table size, provide finite weights, and use a positive history prior")
+    if not 0 <= args.partner_fraction <= 1:
+        p.error("Choose a partner fraction in [0, 1]")
+    if args.frozen_partner and (args.players != 2 or not args.partner_fraction):
+        p.error("Fixed recurrent partners require a two-player partner fraction")
+    if not np.isfinite(args.anchor_weight) or args.anchor_weight < 0:
+        p.error("Anchor weight must be finite and nonnegative")
     if args.decks is None and args.validation_deals < 1:
         p.error("validation-deals must be positive")
     if args.envs % args.minibatches or args.iterations % args.interval:
         p.error("envs must divide evenly into minibatches and iterations into intervals")
     env = HanabiEnv(num_agents=args.players, shuffle_player_order=False)
     net = Policy(args.width) if args.players == 2 else multiplayer.MultiplayerPolicy(args.width, env.num_moves - 1)
+    if args.architecture != "flat":
+        net = StructuredPolicy(
+            env, args.width, prior_scale=args.priority_prior, fuse_guard=args.fuse_guard,
+            use_history=args.architecture == "history", playability=args.playability,
+            include_own_event=args.include_own_event, play_threshold=args.play_threshold,
+            tempo_weights=tempo_weights, event_snapshots=args.event_snapshots, clue_guard=args.clue_guard,
+            focus_weights=focus_weights, focus_rank_plays=focus_rank_plays,
+        )
     if args.public_prior:
         from evaluate_multiplayer import guided_policy
 
@@ -227,16 +436,43 @@ def main():
     key, init, reset, rollout = jax.random.split(jax.random.PRNGKey(args.seed), 4)
     initial_params = None
     if not args.start or args.players != 2:
-        initial_params = net.init(init, jnp.zeros((1, env.obs_size)), jnp.zeros((1, args.width)))["params"]
+        initial_params = net.init(init, jnp.zeros((1, getattr(net, "input_size", env.obs_size))),
+                                  jnp.zeros((1, args.width)))["params"]
     params = load(args.start) if args.start else initial_params
     if args.start and args.players != 2:
         compatible = jax.tree.structure(params) == jax.tree.structure(initial_params)
         if not compatible or any(a.shape != b.shape for a, b in zip(jax.tree.leaves(params), jax.tree.leaves(initial_params))):
             p.error("checkpoint shapes do not match the requested player count and width")
+    opponents = []
+    frozen_metadata = {}
+    args.anchor_index = -1
+    if args.frozen_partner:
+        from partner_styles import TRAINING_STYLES
+
+        prototype = net.init(init, jnp.zeros((1, env.obs_size)), jnp.zeros((1, args.width)))["params"]
+        expected = jax.tree.map(lambda value: value.shape, prototype)
+        for argument in args.frozen_partner:
+            name, separator, filename = argument.partition("=")
+            if not separator or not name.isidentifier() or name in TRAINING_STYLES or name in frozen_metadata:
+                p.error("Use NAME=CHECKPOINT with unique partner names")
+            checkpoint = Path(filename).read_bytes()
+            weights = load(BytesIO(checkpoint))
+            if "auxiliary_belief" in weights:
+                weights.pop("auxiliary_belief")
+            if jax.tree.map(lambda value: value.shape, weights) != expected:
+                p.error("Fixed partners must match the learner's recurrent network")
+            opponents.append((name, weights))
+            frozen_metadata[name] = hashlib.sha256(checkpoint).hexdigest()
+    if args.self_play_anchor:
+        from partner_styles import TRAINING_STYLES
+
+        if args.self_play_anchor not in frozen_metadata:
+            p.error("The self-play anchor must name a fixed partner")
+        args.anchor_index = len(TRAINING_STYLES) + list(frozen_metadata).index(args.self_play_anchor)
     if args.start and args.ceiling_shaping:
         # A strong incumbent's predicted remaining score is near its attainable
         # remainder. Change only the value head's initial scale for the shifted target.
-        value_head = "Dense_6" if args.players == 2 else "Dense_3"
+        value_head = "Dense_6" if args.players == 2 else ("Dense_3" if args.architecture == "flat" else "value")
         params[value_head] = jax.tree.map(lambda x: (1 - args.ceiling_shaping) * x, params[value_head])
     if args.belief_loss:
         if "auxiliary_belief" not in params:
@@ -251,31 +487,45 @@ def main():
             decks = data["decks"]
     if args.players != 2:
         decks = multiplayer.checked_decks(decks)
-    evalnet = jax.jit(lambda params, ds: evaluate(env, net, params, ds))
+    evaluation_device = jax.devices("cpu")[0] if args.validation_on_cpu else None
+    evalnet = jax.jit(lambda params, ds: evaluate(env, net, params, ds), device=evaluation_device)
+    mixed_validation = (
+        league_validation(env, net, decks, opponents, device=evaluation_device) if args.partner_fraction else None
+    )
     args.output.mkdir(exist_ok=True, parents=True)
     def assess(params, iteration):
+        if evaluation_device is not None:
+            params = jax.device_put(params, evaluation_device)
         scores, fused, lengths, done = jax.device_get(evalnet(params, decks))
         if not done.all():
             raise ValueError("evaluation exceeded the game turn bound")
         record = {"iteration":iteration, "actions":iteration * args.envs * args.steps,
                   "deals":len(scores), "mean_score":float(scores.mean()), "perfect":int((scores == 25).sum()),
                   "fuses":int(fused.sum()), "mean_turns":float(lengths.mean())}
+        if mixed_validation:
+            record.update(mixed_validation(params, record["mean_score"]))
         print(json.dumps(record), flush=True)
-        return record["mean_score"]
-    best = assess(params, 0)
+        return record.get("selection_score", record["mean_score"]), record["mean_score"]
+    best, best_self = assess(params, 0)
     if args.evaluate_only:
         return
-    metadata = {k:v for k,v in vars(args).items() if not isinstance(v, Path)}
+    metadata = {k:v for k,v in vars(args).items() if not isinstance(v, Path) and k != "frozen_partner"}
+    if frozen_metadata:
+        metadata["frozen_partners"] = frozen_metadata
     metadata["initial_weights_sha256"] = hashlib.sha256(args.start.read_bytes()).hexdigest() if args.start else None
     metadata["evaluation_decks_sha256"] = hashlib.sha256(
         args.decks.read_bytes() if args.decks else decks.tobytes()
     ).hexdigest()
     metadata.update(
-        architecture="slot-recurrent-v1" if args.players == 2 else "multiplayer-gru-v1",
-        observation_size=int(env.obs_size),
+        architecture=("slot-recurrent-v1" if args.players == 2 else
+                      "multiplayer-gru-v1" if args.architecture == "flat" else args.architecture),
+        observation_size=int(getattr(net, "input_size", env.obs_size)),
         hand_size=env.hand_size,
         policy_actions=int(env.num_moves - 1),
         no_op=int(env.num_moves - 1),
+        tempo_weights=tempo_weights,
+        focus_weights=focus_weights,
+        focus_rank_plays=focus_rank_plays,
     )
     if args.training_pool:
         metadata["training_pool_sha256"] = hashlib.sha256(args.training_pool.read_bytes()).hexdigest()
@@ -283,29 +533,40 @@ def main():
     with (args.output / "settings.json").open("x") as f:
         json.dump(metadata, f, indent=2)
     save(args.output / "best.npz", params)
+    if args.partner_fraction:
+        save(args.output / "best-self.npz", params)
     opt = optax.chain(optax.clip_by_global_norm(.5), optax.adam(args.rate, eps=1e-5))
     obs, state = jax.vmap(env.reset)(jax.random.split(reset, args.envs))
-    carry = (rollout, obs, state, jnp.zeros((args.envs, env.num_agents, args.width)))
+    history = empty_history(env, args.envs, getattr(net, "use_history", False), getattr(net, "include_own_event", False),
+                            getattr(net, "event_snapshots", False))
+    frozen = tuple(weights for _, weights in opponents)
+    teams = (league_teams(jax.random.fold_in(reset, 147), args.envs, env.num_agents, args.partner_fraction, len(frozen))
+             if args.partner_fraction else jnp.empty((args.envs, 0), dtype=jnp.int32))
+    partner_memory = jnp.zeros((args.envs, env.num_agents, args.width if frozen else 0))
+    carry = (rollout, obs, state, history, teams, partner_memory, jnp.zeros((args.envs, env.num_agents, args.width)))
     train = (params, opt.init(params), carry, key)
     deck_pool = None
     if args.training_pool:
         with np.load(args.training_pool, allow_pickle=False) as data:
             pool = data["decks"]
         deck_pool = jnp.asarray(pool if args.players == 2 else multiplayer.checked_decks(pool))
-    fitted = optimize(env, net, opt, args, deck_pool)
+    fitted = optimize(env, net, opt, args, deck_pool, frozen)
     for iteration in range(args.interval, args.iterations + 1, args.interval):
         start = time.monotonic()
         train, stats = fitted(train)
         n, score = np.array(stats).sum(axis=0)
         print(json.dumps({"iteration":iteration,"rollout_games":int(n),"sampled_mean":float(score / max(n, 1)),
                           "seconds":round(time.monotonic() - start, 2)}), flush=True)
-        score = assess(train[0], iteration)
+        save(args.output / "latest.npz", train[0])
+        score, self_score = assess(train[0], iteration)
         if score > best:
             save(args.output / "best.npz", train[0])
             best = score
+        if args.partner_fraction and self_score > best_self:
+            save(args.output / "best-self.npz", train[0])
+            best_self = self_score
         if args.save_every and iteration % args.save_every == 0:
             save(args.output / f"iteration-{iteration}.npz", train[0])
-        save(args.output / "latest.npz", train[0])
 
 
 if __name__ == "__main__":

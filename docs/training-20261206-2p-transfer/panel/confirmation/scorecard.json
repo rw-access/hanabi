@@ -1,0 +1,507 @@
+{
+  "format": "hanabi-2p-transfer-confirmation-v1",
+  "tape_sha256": "8acf80c9875f3aaba794b5e6c3161c7e03693b5395cd5c4e59be5a64dbaaa1d6",
+  "panel": "external",
+  "split": "test",
+  "root": 8621308,
+  "start": 0,
+  "deals": 128,
+  "deck_sha256": "c4658f7fe2222a99b0eed233b083b910c3764d20e95303c42e547e8205500c67",
+  "strict": true,
+  "fuse_score": 0,
+  "candidates": {
+    "recurrent-casual": {
+      "sha256": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+      "checkpoint_bytes": 1027352,
+      "move_filter": "browser Casual last-fuse certainty with touch-required clues"
+    },
+    "balance-casual": {
+      "sha256": "ce43d55a4219439dfffe86ae0ca55d44a1fc8cb879224f06564fb440058b65ec",
+      "checkpoint_bytes": 1027217,
+      "move_filter": "browser Casual last-fuse certainty with touch-required clues"
+    },
+    "continued-casual": {
+      "sha256": "b34b691731fe8a5740dda4bb04eac022c64c02328d22244d1853c245ad217b28",
+      "checkpoint_bytes": 1027191,
+      "move_filter": "browser Casual last-fuse certainty with touch-required clues"
+    }
+  },
+  "matched_baselines": {},
+  "shard_sha256": {
+    "obl": "894bac55a408e0446f46f3d6f5c8e60f382d0345f7feba02b6cdf8029c2f19a9",
+    "sad": "e062f07e78ff89bcbbc82a4e6dad9aef653ab5b6097f09cd035a5739c249aa79",
+    "sad-op": "e6d555891340cdcad2477317d63be57ebb5a7f689c2e4731b1741fad1108b074"
+  },
+  "mean_cross_play": {
+    "recurrent-casual": {
+      "mean": 12.026041666666668,
+      "mean_ci95": [
+        11.49267578125,
+        12.555013020833334
+      ],
+      "partners": [
+        "obl",
+        "sad",
+        "sad-op"
+      ],
+      "gains_over_baselines": {
+        "recurrent-casual": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "balance-casual": {
+      "mean": 15.782552083333334,
+      "mean_ci95": [
+        15.3046875,
+        16.26953125
+      ],
+      "partners": [
+        "obl",
+        "sad",
+        "sad-op"
+      ],
+      "gains_over_baselines": {
+        "recurrent-casual": {
+          "mean": 3.7565104166666665,
+          "ci95": [
+            3.1731770833333335,
+            4.336751302083334
+          ]
+        }
+      }
+    },
+    "continued-casual": {
+      "mean": 12.264322916666668,
+      "mean_ci95": [
+        11.733072916666668,
+        12.848470052083332
+      ],
+      "partners": [
+        "obl",
+        "sad",
+        "sad-op"
+      ],
+      "gains_over_baselines": {
+        "recurrent-casual": {
+          "mean": 0.23828125000000006,
+          "ci95": [
+            -0.41617838541666663,
+            0.9101562500000002
+          ]
+        }
+      }
+    }
+  },
+  "external_runtime": {
+    "actor_source_commit": "415804b531447bb4b8adb12100f994d588589cd8",
+    "encoder_commit": "273c5ca7f583f178c63693ab58161ca7887f3a89",
+    "actor_action_entry_point": "full upstream act at epsilon zero",
+    "bridge_sha256": "7ebac73eb5c61ca562342ae8f5e0113ca1f07785a53443f87c364e314d92aeab",
+    "torch": "2.9.1+cpu",
+    "numpy": "2.3.5",
+    "checkpoint_digests": {
+      "obl": "5d1b70c7fe653e61513557006c2c5f0736c053c31e81a5ee07e91fbaac455cec",
+      "sad": "ed105dec9c7f62a0c0013169d8cc08bd2fac5602fc78f6c6955a2882779670ac",
+      "sad-op": "0ca92a9ca620f1f593b49b090b516262559576e0deb4f5c81b74815727d82d4d"
+    }
+  },
+  "external_checks": {
+    "feature_vectors": 147951,
+    "largest_knowledge_difference": 0.0
+  },
+  "primary_deck_sha256": "75342f72371efea74fb80192bfc91be53f69b28cc162042cb093ab58d671252b",
+  "overlap_with_primary_deals": 0,
+  "independent_replay": {
+    "obl": {
+      "recurrent-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 17568
+      },
+      "balance-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 17603
+      },
+      "continued-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 17576
+      }
+    },
+    "sad": {
+      "recurrent-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 15050
+      },
+      "balance-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 17011
+      },
+      "continued-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 15312
+      }
+    },
+    "sad-op": {
+      "recurrent-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 15158
+      },
+      "balance-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 17063
+      },
+      "continued-casual": {
+        "verified_deals": 128,
+        "verified_games": 256,
+        "verified_turns": 15610
+      }
+    }
+  },
+  "results": {
+    "obl": {
+      "recurrent-casual": {
+        "mean": 22.1328125,
+        "mean_ci95": [
+          21.6953125,
+          22.5078125
+        ],
+        "games": 256,
+        "perfect": 21,
+        "fuse_outs": 3,
+        "by_candidate_seat": [
+          22.3828125,
+          21.8828125
+        ],
+        "replayed_turns": 17568,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 2982,
+            "misplays": 129,
+            "just_clued_plays": 2188,
+            "just_clued_misplays": 104,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 2974,
+            "misplays": 118,
+            "just_clued_plays": 2096,
+            "just_clued_misplays": 46,
+            "third_misplays": 3
+          }
+        }
+      },
+      "balance-casual": {
+        "mean": 22.03515625,
+        "mean_ci95": [
+          21.74609375,
+          22.30859375
+        ],
+        "games": 256,
+        "perfect": 17,
+        "fuse_outs": 1,
+        "by_candidate_seat": [
+          22.296875,
+          21.7734375
+        ],
+        "replayed_turns": 17603,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 2968,
+            "misplays": 145,
+            "just_clued_plays": 2164,
+            "just_clued_misplays": 112,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 2952,
+            "misplays": 121,
+            "just_clued_plays": 2058,
+            "just_clued_misplays": 41,
+            "third_misplays": 1
+          }
+        },
+        "matched_gain_over_incumbent_casual": {
+          "mean": -0.09765625,
+          "ci95": [
+            -0.421875,
+            0.26953125
+          ],
+          "fuse_outs_delta": -2
+        }
+      },
+      "continued-casual": {
+        "mean": 21.83984375,
+        "mean_ci95": [
+          21.53515625,
+          22.13134765625
+        ],
+        "games": 256,
+        "perfect": 13,
+        "fuse_outs": 1,
+        "by_candidate_seat": [
+          22.15625,
+          21.5234375
+        ],
+        "replayed_turns": 17576,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 2962,
+            "misplays": 144,
+            "just_clued_plays": 2199,
+            "just_clued_misplays": 115,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 2891,
+            "misplays": 107,
+            "just_clued_plays": 2047,
+            "just_clued_misplays": 54,
+            "third_misplays": 1
+          }
+        },
+        "matched_gain_over_incumbent_casual": {
+          "mean": -0.29296875,
+          "ci95": [
+            -0.69140625,
+            0.11328125
+          ],
+          "fuse_outs_delta": -2
+        }
+      }
+    },
+    "sad": {
+      "recurrent-casual": {
+        "mean": 6.484375,
+        "mean_ci95": [
+          5.5810546875,
+          7.41650390625
+        ],
+        "games": 256,
+        "perfect": 0,
+        "fuse_outs": 135,
+        "by_candidate_seat": [
+          6.234375,
+          6.734375
+        ],
+        "replayed_turns": 15050,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 1916,
+            "misplays": 229,
+            "just_clued_plays": 1576,
+            "just_clued_misplays": 214,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 1430,
+            "misplays": 407,
+            "just_clued_plays": 997,
+            "just_clued_misplays": 284,
+            "third_misplays": 135
+          }
+        }
+      },
+      "balance-casual": {
+        "mean": 11.51171875,
+        "mean_ci95": [
+          10.53662109375,
+          12.5078125
+        ],
+        "games": 256,
+        "perfect": 0,
+        "fuse_outs": 60,
+        "by_candidate_seat": [
+          11.9375,
+          11.0859375
+        ],
+        "replayed_turns": 17011,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 2305,
+            "misplays": 200,
+            "just_clued_plays": 1861,
+            "just_clued_misplays": 185,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 1695,
+            "misplays": 317,
+            "just_clued_plays": 1124,
+            "just_clued_misplays": 169,
+            "third_misplays": 60
+          }
+        },
+        "matched_gain_over_incumbent_casual": {
+          "mean": 5.02734375,
+          "ci95": [
+            3.88671875,
+            6.17431640625
+          ],
+          "fuse_outs_delta": -75
+        }
+      },
+      "continued-casual": {
+        "mean": 6.6953125,
+        "mean_ci95": [
+          5.73193359375,
+          7.66015625
+        ],
+        "games": 256,
+        "perfect": 0,
+        "fuse_outs": 132,
+        "by_candidate_seat": [
+          6.3515625,
+          7.0390625
+        ],
+        "replayed_turns": 15312,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 2016,
+            "misplays": 241,
+            "just_clued_plays": 1673,
+            "just_clued_misplays": 224,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 1413,
+            "misplays": 381,
+            "just_clued_plays": 957,
+            "just_clued_misplays": 255,
+            "third_misplays": 132
+          }
+        },
+        "matched_gain_over_incumbent_casual": {
+          "mean": 0.2109375,
+          "ci95": [
+            -1.0078125,
+            1.43359375
+          ],
+          "fuse_outs_delta": -3
+        }
+      }
+    },
+    "sad-op": {
+      "recurrent-casual": {
+        "mean": 7.4609375,
+        "mean_ci95": [
+          6.38818359375,
+          8.53515625
+        ],
+        "games": 256,
+        "perfect": 0,
+        "fuse_outs": 147,
+        "by_candidate_seat": [
+          7.109375,
+          7.8125
+        ],
+        "replayed_turns": 15158,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 1948,
+            "misplays": 280,
+            "just_clued_plays": 1608,
+            "just_clued_misplays": 262,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 2151,
+            "misplays": 362,
+            "just_clued_plays": 1388,
+            "just_clued_misplays": 242,
+            "third_misplays": 147
+          }
+        }
+      },
+      "balance-casual": {
+        "mean": 13.80078125,
+        "mean_ci95": [
+          12.828125,
+          14.78515625
+        ],
+        "games": 256,
+        "perfect": 0,
+        "fuse_outs": 58,
+        "by_candidate_seat": [
+          13.5,
+          14.1015625
+        ],
+        "replayed_turns": 17063,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 2311,
+            "misplays": 214,
+            "just_clued_plays": 1829,
+            "just_clued_misplays": 193,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 2397,
+            "misplays": 295,
+            "just_clued_plays": 1572,
+            "just_clued_misplays": 152,
+            "third_misplays": 58
+          }
+        },
+        "matched_gain_over_incumbent_casual": {
+          "mean": 6.33984375,
+          "ci95": [
+            4.92578125,
+            7.78759765625
+          ],
+          "fuse_outs_delta": -89
+        }
+      },
+      "continued-casual": {
+        "mean": 8.2578125,
+        "mean_ci95": [
+          7.15234375,
+          9.46337890625
+        ],
+        "games": 256,
+        "perfect": 0,
+        "fuse_outs": 136,
+        "by_candidate_seat": [
+          8.484375,
+          8.03125
+        ],
+        "replayed_turns": 15610,
+        "moves_by_policy": {
+          "candidate": {
+            "plays": 2101,
+            "misplays": 298,
+            "just_clued_plays": 1698,
+            "just_clued_misplays": 276,
+            "third_misplays": 0
+          },
+          "partner": {
+            "plays": 2113,
+            "misplays": 325,
+            "just_clued_plays": 1372,
+            "just_clued_misplays": 214,
+            "third_misplays": 136
+          }
+        },
+        "matched_gain_over_incumbent_casual": {
+          "mean": 0.796875,
+          "ci95": [
+            -0.65234375,
+            2.30859375
+          ],
+          "fuse_outs_delta": -11
+        }
+      }
+    }
+  }
+}

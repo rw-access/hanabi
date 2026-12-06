@@ -22,7 +22,7 @@ HEURISTICS = ("literal", "priority")
 MAX_TURNS = 128
 
 
-def heuristic_logits(obs, env, priority):
+def heuristic_logits(obs, env, priority, *, features=False):
     """Evaluate actions from the acting seat's canonical observation and rule dimensions."""
     players, hand = env.num_agents, env.hand_size
     seen = obs[:(players - 1) * hand * 25].reshape(players - 1, hand, 5, 5)
@@ -53,8 +53,11 @@ def heuristic_logits(obs, env, priority):
     play_odds = probability(own, playable)
     five_odds = probability(own, ranks == 4)
     play = jnp.where(play_odds == 1, 20 + five_odds, -6 + play_odds)
-    discard = 1.2 + 3 * probability(own, dead) - 2.7 * probability(own, critical) - play_odds
-    discard += .15 * (knowledge[0, :, 25:].sum(axis=1) == 0)
+    dead_odds = probability(own, dead)
+    critical_odds = probability(own, critical)
+    unmarked = knowledge[0, :, 25:].sum(axis=1) == 0
+    discard = 1.2 + 3 * dead_odds - 2.7 * critical_odds - play_odds
+    discard += .15 * unmarked
     if priority:
         # The fast policy will risk a probable play with a spare fuse.
         risk_allowed = (lives > 1) & (play_odds >= jnp.where(lives > 2, .8, .9))
@@ -77,10 +80,9 @@ def heuristic_logits(obs, env, priority):
     new_plays = ((new_odds == 1) & (old_odds < 1) & actual_playable[:, None, :]).sum(axis=-1)
     informative = ((posterior > 0).sum(axis=(-2, -1)) < (prior > 0).sum(axis=(-2, -1))[:, None, :])
     saves = (touched & informative & actual_critical[:, None, :]).sum(axis=-1)
-    hint = (
-        6 * new_plays + 2 * ((new_odds - old_odds).clip(min=0) * actual_playable[:, None, :]).sum(axis=-1)
-        + .5 * saves + .25 * informative.sum(axis=-1)
-    )
+    play_gain = ((new_odds - old_odds).clip(min=0) * actual_playable[:, None, :]).sum(axis=-1)
+    information = informative.sum(axis=-1)
+    hint = 6 * new_plays + 2 * play_gain + .5 * saves + .25 * information
     if priority:
         # Positional convention: an otherwise ambiguous clue can focus the newest
         # newly marked card. Protect an unmarked last copy before a likely discard.
@@ -104,7 +106,24 @@ def heuristic_logits(obs, env, priority):
         play = jnp.where(use_signal & (play_odds < 1), 4.2 + play_odds, play)
     hint -= .08 * (clues < 3)
     # JaxMARL lists all recipients' color clues, followed by all rank clues.
-    return jnp.concatenate([discard, play, hint[:, :5].ravel(), hint[:, 5:].ravel()])
+    logits = jnp.concatenate([discard, play, hint[:, :5].ravel(), hint[:, 5:].ravel()])
+    if not features:
+        return logits
+
+    next_hole = jnp.where(unreachable, ranks, 5).min(axis=1)
+    blocked = (next_hole[:, None] - ranks).clip(min=0) * critical
+    loss = (own * blocked).sum(axis=(-2, -1)) / jnp.maximum(1, own.sum(axis=(-2, -1)))
+    slots = jnp.arange(hand) / (hand - 1)
+    card_rows = jnp.stack([play_odds, five_odds, dead_odds, critical_odds, loss / 5, unmarked, slots], axis=-1)
+    recipients = jnp.broadcast_to(jnp.arange(1, players)[:, None] / (players - 1), new_plays.shape)
+    hint_rows = jnp.stack([
+        new_plays / hand, play_gain / hand, saves / hand, information / hand,
+        touched.sum(axis=-1) / hand, recipients, jnp.broadcast_to(jnp.arange(10) % 5 / 4, new_plays.shape),
+    ], axis=-1)
+    rows = jnp.concatenate([card_rows, card_rows, hint_rows[:, :5].reshape(-1, 7), hint_rows[:, 5:].reshape(-1, 7)])
+    types = jax.nn.one_hot(jnp.repeat(jnp.arange(4), jnp.array([hand, hand, 5 * (players - 1), 5 * (players - 1)]),
+                                     total_repeat_length=env.num_moves - 1), 4)
+    return logits, jnp.concatenate([rows, types, logits[:, None] / 20], axis=-1), play_odds
 
 
 def public_prior(obs, env, scale):

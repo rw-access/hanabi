@@ -10,49 +10,78 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import optax
+from flax.errors import FlaxError
 from jaxmarl.environments.hanabi.hanabi import HanabiEnv
 
 from evaluate_multiplayer import heuristic_logits
-from multiplayer import MultiplayerPolicy, actions, actor, acting_agent, legal_mask, masked_logits, seeded_decks
+from evaluate_multiplayer_league import load_candidate
+from multiplayer import MultiplayerPolicy, actions, acting_agent, legal_mask, masked_logits, seeded_decks
 from network import apply_actor, save
-from optimize import evaluate
+from optimize import evaluate, league_teams, league_validation, partner_moves
+from structured_multiplayer import StructuredPolicy, empty_history, reset_history, view_with_history
 
 
-def clone(env, net, optimizer, config):
+def clone(env, net, optimizer, config, neural_teacher=None):
     step_all = jax.vmap(env.step)
-    teacher = jax.vmap(lambda observation: heuristic_logits(observation, env, priority=False))
+    teacher = jax.vmap(lambda observation: heuristic_logits(observation, env, priority=config.teacher == "priority"))
 
     def collect(params, rollout, teacher_fraction):
         def step(carry, _):
-            key, observations, state, memory = carry
+            key, observations, state, history, teacher_state, teams, memory = carry
             key, sample, selection, reset = jax.random.split(key, 4)
             seat = acting_agent(state)
-            view = actor(env, observations, state)
+            view, history = view_with_history(env, observations, state, history)
             legal = legal_mask(env, state)
             memory, logits, _ = apply_actor(net, params, view, memory, seat)
-            target = masked_logits(teacher(view), legal).argmax(axis=-1)
+            if neural_teacher is None:
+                teach_move = masked_logits(teacher(view[:, :env.obs_size]), legal).argmax(axis=-1)
+                target = teach_move
+            else:
+                teacher_net, teacher_params = neural_teacher
+                teacher_history, teacher_memory = teacher_state
+                teacher_view, teacher_history = view_with_history(env, observations, state, teacher_history)
+                teacher_memory, teacher_logits, _ = apply_actor(
+                    teacher_net, teacher_params, teacher_view, teacher_memory, seat,
+                )
+                teacher_logits = jnp.where(legal, teacher_logits, -jnp.inf)
+                teach_move = teacher_logits.argmax(axis=-1)
+                target = jax.nn.softmax(teacher_logits, axis=-1)
             student = jax.random.categorical(sample, masked_logits(logits, legal)).astype(int)
-            move = jnp.where(jax.random.bernoulli(selection, teacher_fraction, target.shape), target, student)
+            move = jnp.where(jax.random.bernoulli(selection, teacher_fraction, teach_move.shape), teach_move, student)
+            if config.partner_fraction:
+                style = teams[jnp.arange(len(seat)), seat]
+                learning = style < 0
+                move = jnp.where(learning, move, partner_moves(env, view, style, legal))
+            else:
+                learning = jnp.ones(len(seat), dtype=bool)
             observations, state, _, done, _ = step_all(
                 jax.random.split(reset, config.envs), state, actions(env, state, move),
             )
             ended = done["__all__"]
+            if neural_teacher is not None:
+                teacher_state = (reset_history(teacher_history, ended), jnp.where(ended[:, None, None], 0, teacher_memory))
             memory = jnp.where(ended[:, None, None], 0, memory)
-            transition = (view.astype(jnp.float16), legal, target, seat, ended)
-            return (key, observations, state, memory), transition
+            if config.partner_fraction:
+                fresh = league_teams(jax.random.fold_in(reset, 147), config.envs, env.num_agents, config.partner_fraction)
+                teams = jnp.where(ended[:, None], fresh, teams)
+            transition = (view.astype(jnp.float16), legal, target, seat, ended, learning)
+            return (key, observations, state, reset_history(history, ended), teacher_state, teams, memory), transition
 
         return jax.lax.scan(step, rollout, None, length=config.steps)
 
     def loss(params, initial_memory, transitions):
         def step(memory, transition):
-            view, legal, target, seat, ended = transition
+            view, legal, target, seat, ended, learning = transition
             memory, logits, _ = apply_actor(net, params, view, memory, seat)
             logit = masked_logits(logits, legal)
-            error = optax.softmax_cross_entropy_with_integer_labels(logit, target)
-            return jnp.where(ended[:, None, None], 0, memory), error
+            if neural_teacher is None:
+                error = optax.softmax_cross_entropy_with_integer_labels(logit, target)
+            else:
+                error = optax.softmax_cross_entropy(logit, target)
+            return jnp.where(ended[:, None, None], 0, memory), error * learning
 
         _, error = jax.lax.scan(step, initial_memory, transitions)
-        return error.mean()
+        return error.sum() / jnp.maximum(1, transitions[-1].sum())
 
     def update(train, teacher_fraction):
         params, opt, rollout, key = train
@@ -99,6 +128,14 @@ def main():
     parser.add_argument("--interval", type=int, default=16)
     parser.add_argument("--warmup", type=int, default=192, help="Use only teacher actions for this many iterations")
     parser.add_argument("--teacher-fraction", type=float, default=.85)
+    teachers = parser.add_mutually_exclusive_group()
+    teachers.add_argument("--teacher", choices=("literal", "priority"), default="literal")
+    teachers.add_argument("--teacher-model", type=Path, help="Directory containing settings.json and best.npz")
+    parser.add_argument("--architecture", choices=("flat", "moves", "history"), default="flat")
+    parser.add_argument("--fuse-guard", action="store_true")
+    parser.add_argument("--priority-prior", type=float, default=0., help="Optional structured prior for the student")
+    parser.add_argument("--partner-fraction", type=float, default=0.,
+                        help="Fraction of games with one student seat and frozen synthetic partners")
     args = parser.parse_args()
     if min(args.envs, args.steps, args.minibatches, args.epochs, args.iterations, args.interval,
            args.width, args.validation_deals) < 1:
@@ -107,22 +144,46 @@ def main():
         parser.error("Environments must divide into minibatches, and both iteration counts into intervals")
     if not 0 <= args.warmup <= args.iterations or not 0 <= args.teacher_fraction <= 1:
         parser.error("Warmup must fit inside the run and teacher fraction must be within [0, 1]")
+    if not 0 <= args.priority_prior <= 1 or (args.architecture == "flat" and (args.priority_prior or args.fuse_guard)):
+        parser.error("A priority prior in [0, 1] and the last-fuse guard require a structured architecture")
+    if not 0 <= args.partner_fraction <= 1:
+        parser.error("Partner fraction must be within [0, 1]")
 
-    args.output.mkdir(parents=True, exist_ok=True)
     env = HanabiEnv(num_agents=args.players, shuffle_player_order=False)
-    net = MultiplayerPolicy(args.width, env.num_moves - 1)
+    teacher_state, neural_teacher, provenance = None, None, None
+    if args.teacher_model is not None:
+        try:
+            teacher, teacher_params, provenance = load_candidate(env, args.teacher_model)
+        except (KeyError, OSError, TypeError, ValueError, FlaxError) as exc:
+            parser.error(f"Could not load teacher model: {exc}")
+        neural_teacher = (teacher, teacher_params)
+        teacher_state = (
+            empty_history(env, args.envs, getattr(teacher, "use_history", False),
+                          getattr(teacher, "include_own_event", False), getattr(teacher, "event_snapshots", False)),
+            jnp.zeros((args.envs, args.players, teacher.width)),
+        )
+    use_history = args.architecture == "history"
+    net = (MultiplayerPolicy(args.width, env.num_moves - 1) if args.architecture == "flat"
+           else StructuredPolicy(env, args.width, args.priority_prior, args.fuse_guard, use_history))
     key, init, reset, sampling = jax.random.split(jax.random.PRNGKey(args.seed), 4)
-    params = net.init(init, jnp.zeros((1, env.obs_size)), jnp.zeros((1, args.width)))["params"]
+    params = net.init(init, jnp.zeros((1, getattr(net, "input_size", env.obs_size))), jnp.zeros((1, args.width)))["params"]
     optimizer = optax.chain(optax.clip_by_global_norm(.5), optax.adam(args.rate))
     obs, state = jax.vmap(env.reset)(jax.random.split(reset, args.envs))
-    rollout = (sampling, obs, state, jnp.zeros((args.envs, args.players, args.width)))
+    teams = (league_teams(jax.random.fold_in(reset, 147), args.envs, env.num_agents, args.partner_fraction)
+             if args.partner_fraction else jnp.empty((args.envs, 0), dtype=jnp.int32))
+    rollout = (sampling, obs, state, empty_history(env, args.envs, use_history),
+               teacher_state, teams, jnp.zeros((args.envs, args.players, args.width)))
     train = (params, optimizer.init(params), rollout, key)
-    fit = clone(env, net, optimizer, args)
+    fit = clone(env, net, optimizer, args, neural_teacher)
     decks = seeded_decks(args.players, args.validation_deals, args.validation_seed)
     validate = jax.jit(lambda weights: evaluate(env, net, weights, decks))
+    mixed_validation = league_validation(env, net, decks) if args.partner_fraction else None
 
-    settings = {key: value for key, value in vars(args).items() if key != "output"}
-    settings.update(teacher="literal", validation_sha256=sha256(decks.tobytes()).hexdigest())
+    settings = {key: value for key, value in vars(args).items() if key not in ("output", "teacher_model")}
+    if provenance is not None:
+        settings.update(teacher="neural", teacher_model=provenance)
+    settings.update(validation_sha256=sha256(decks.tobytes()).hexdigest())
+    args.output.mkdir(parents=True, exist_ok=True)
     with (args.output / "settings.json").open("x") as stream:
         json.dump(settings, stream, indent=2)
 
@@ -139,6 +200,9 @@ def main():
             raise RuntimeError("Validation did not finish every deal")
         score = float(scores.mean())
         record.update(mean_score=score, fuse_outs=int(fuses.sum()), perfect=int((scores == 25).sum()))
+        if mixed_validation:
+            record.update(mixed_validation(train[0], score))
+            score = record["selection_score"]
         print(json.dumps(record), flush=True)
         if iteration and score > best:
             best = score

@@ -1,0 +1,61 @@
+{
+  "initial": {
+    "iteration": 0,
+    "actions": 0,
+    "deals": 384,
+    "mean_score": 24.018229166666668,
+    "perfect": 185,
+    "fuses": 0,
+    "mean_turns": 67.32552083333333,
+    "mixed_scores": {
+      "literal": 16.803385416666668,
+      "priority": 18.826822916666668,
+      "token_saver": 16.64453125,
+      "color_focus": 19.763020833333332,
+      "anchor": 24.018229166666668,
+      "independent": 17.3359375,
+      "broad": 23.151041666666668
+    },
+    "mixed_fuse_outs": [
+      20,
+      20,
+      12,
+      2,
+      0,
+      84,
+      1
+    ],
+    "selection_score": 21.04678199404762
+  },
+  "best": {
+    "iteration": 950,
+    "actions": 9728000,
+    "deals": 384,
+    "mean_score": 23.96875,
+    "perfect": 175,
+    "fuses": 0,
+    "mean_turns": 67.41666666666667,
+    "mixed_scores": {
+      "literal": 17.11328125,
+      "priority": 19.341145833333332,
+      "token_saver": 17.052083333333332,
+      "color_focus": 19.993489583333332,
+      "anchor": 23.998697916666668,
+      "independent": 17.5,
+      "broad": 23.305989583333332
+    },
+    "mixed_fuse_outs": [
+      14,
+      12,
+      4,
+      3,
+      0,
+      83,
+      0
+    ],
+    "selection_score": 21.186848958333332
+  },
+  "mixed_gain": 0.25167410714285765,
+  "qualified": true,
+  "sha256": "a9aae958f78a78d4272578fe87ea59881ac1ac6fb54bf68858126d07be633cbe"
+}

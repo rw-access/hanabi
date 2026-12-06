@@ -1,0 +1,211 @@
+{
+  "validation": {
+    "phase": "validation",
+    "seed": 8621351,
+    "deals": 192,
+    "physical_deck_sha256": "005cc4e26933a6314dd9be3979d858d5f44c45b5c5699bc2aa8ce4e5788e1b45",
+    "frozen": {
+      "checkpoint_sha256": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+      "bridge_sha256": "19a7a0d5493b85cf5f37a1b8503148f587899808d44989ed29b1203c5e9eae6b",
+      "original_stock_sha256": "f5adf70de27a426721d3ecb329a52cbfb7ec76986fba303d5483b66542f8d503",
+      "evaluator_sha256": "517b5b95766ad6b0566a69bf173730086090ab4956cd25e165a1fa141dd36c9e",
+      "fixed_guard": "public",
+      "initial_penalty": 1.5,
+      "raised_penalty": 3.0
+    },
+    "stock": {
+      "tapes_equal": 192,
+      "mean": 23.026041666666668,
+      "fuse_outs": 1,
+      "turns": 12278
+    },
+    "results": {
+      "self": {
+        "fixed": {
+          "games": 192,
+          "score": 23.78125,
+          "fuse_outs": 0,
+          "perfect": 73,
+          "games_with_observed_trigger": 17,
+          "seats_with_observed_trigger": 17,
+          "hints_after_trigger": 116,
+          "turns": 12984,
+          "compared_legal_masks": 0
+        },
+        "adaptive": {
+          "games": 192,
+          "score": 23.78125,
+          "fuse_outs": 0,
+          "perfect": 73,
+          "games_with_observed_trigger": 17,
+          "seats_with_observed_trigger": 17,
+          "hints_after_trigger": 119,
+          "turns": 12985,
+          "compared_legal_masks": 0
+        },
+        "adaptive_minus_fixed": {
+          "paired_score": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "paired_fuse_out_percentage_points": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "smartbot": {
+        "fixed": {
+          "games": 384,
+          "score": 15.559895833333334,
+          "fuse_outs": 100,
+          "perfect": 13,
+          "games_with_observed_trigger": 243,
+          "seats_with_observed_trigger": 243,
+          "hints_after_trigger": 1908,
+          "turns": 23611,
+          "compared_legal_masks": 11758
+        },
+        "adaptive": {
+          "games": 384,
+          "score": 15.846354166666666,
+          "fuse_outs": 94,
+          "perfect": 13,
+          "games_with_observed_trigger": 243,
+          "seats_with_observed_trigger": 243,
+          "hints_after_trigger": 1926,
+          "turns": 23699,
+          "compared_legal_masks": 11803
+        },
+        "adaptive_minus_fixed": {
+          "paired_score": {
+            "mean": 0.2864583333333333,
+            "ci95": [
+              0.0390625,
+              0.5885416666666666
+            ]
+          },
+          "paired_fuse_out_percentage_points": {
+            "mean": -1.5625,
+            "ci95": [
+              -3.125,
+              -0.2604166666666667
+            ]
+          }
+        }
+      }
+    },
+    "opened_test_under_frozen_gate": true
+  },
+  "test": {
+    "phase": "test",
+    "seed": 8621352,
+    "deals": 192,
+    "physical_deck_sha256": "a168de7ddd8261f02ac513c72d356c1eafe897e496406ee90df654138e73afec",
+    "frozen": {
+      "checkpoint_sha256": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+      "bridge_sha256": "19a7a0d5493b85cf5f37a1b8503148f587899808d44989ed29b1203c5e9eae6b",
+      "original_stock_sha256": "f5adf70de27a426721d3ecb329a52cbfb7ec76986fba303d5483b66542f8d503",
+      "evaluator_sha256": "517b5b95766ad6b0566a69bf173730086090ab4956cd25e165a1fa141dd36c9e",
+      "fixed_guard": "public",
+      "initial_penalty": 1.5,
+      "raised_penalty": 3.0
+    },
+    "stock": {
+      "tapes_equal": 192,
+      "mean": 22.958333333333332,
+      "fuse_outs": 2,
+      "turns": 12237
+    },
+    "results": {
+      "self": {
+        "fixed": {
+          "games": 192,
+          "score": 23.880208333333332,
+          "fuse_outs": 0,
+          "perfect": 74,
+          "games_with_observed_trigger": 13,
+          "seats_with_observed_trigger": 13,
+          "hints_after_trigger": 87,
+          "turns": 12996,
+          "compared_legal_masks": 0
+        },
+        "adaptive": {
+          "games": 192,
+          "score": 23.880208333333332,
+          "fuse_outs": 0,
+          "perfect": 74,
+          "games_with_observed_trigger": 13,
+          "seats_with_observed_trigger": 13,
+          "hints_after_trigger": 87,
+          "turns": 12996,
+          "compared_legal_masks": 0
+        },
+        "adaptive_minus_fixed": {
+          "paired_score": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "paired_fuse_out_percentage_points": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "smartbot": {
+        "fixed": {
+          "games": 384,
+          "score": 15.223958333333334,
+          "fuse_outs": 100,
+          "perfect": 11,
+          "games_with_observed_trigger": 252,
+          "seats_with_observed_trigger": 252,
+          "hints_after_trigger": 1935,
+          "turns": 23750,
+          "compared_legal_masks": 11818
+        },
+        "adaptive": {
+          "games": 384,
+          "score": 15.408854166666666,
+          "fuse_outs": 97,
+          "perfect": 11,
+          "games_with_observed_trigger": 252,
+          "seats_with_observed_trigger": 252,
+          "hints_after_trigger": 1959,
+          "turns": 23858,
+          "compared_legal_masks": 11872
+        },
+        "adaptive_minus_fixed": {
+          "paired_score": {
+            "mean": 0.18489583333333334,
+            "ci95": [
+              -0.10690104166666665,
+              0.4921875
+            ]
+          },
+          "paired_fuse_out_percentage_points": {
+            "mean": -0.78125,
+            "ci95": [
+              -2.34375,
+              0.78125
+            ]
+          }
+        }
+      }
+    }
+  },
+  "upstream_commit": "daef9de823119cf930237dfadc1ac4f98234361f",
+  "outcomes_sha256": "e260b6c60ede1d3f4bac1a2e9706e1758d35fbf7c8453d63e5c065d5ddb04193"
+}

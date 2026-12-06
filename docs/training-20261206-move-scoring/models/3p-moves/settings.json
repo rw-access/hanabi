@@ -1,0 +1,20 @@
+{
+  "players": 3,
+  "seed": 6303,
+  "validation_seed": 8612061,
+  "validation_deals": 256,
+  "width": 128,
+  "envs": 256,
+  "steps": 32,
+  "minibatches": 4,
+  "epochs": 3,
+  "rate": 0.0006,
+  "iterations": 192,
+  "interval": 32,
+  "warmup": 96,
+  "teacher_fraction": 0.9,
+  "teacher": "priority",
+  "architecture": "moves",
+  "fuse_guard": false,
+  "validation_sha256": "056de5c4e80d3dbcda415c2f3d1516adcd97566ee3a51d9dc4eb7c8ad89eb439"
+}

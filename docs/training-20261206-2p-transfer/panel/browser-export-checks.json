@@ -1,0 +1,35 @@
+{
+  "format": "hanabi-2p-browser-export-check-v1",
+  "results": {
+    "balance": {
+      "actions": 2181,
+      "browser_weights_bytes": 1098268,
+      "browser_weights_sha256": "eebc8fbbd739393750bc473468ff4efd4f37bc8450ec3567efa6cbed73afb399",
+      "checkpoint_bytes": 1027217,
+      "checkpoint_sha256": "ce43d55a4219439dfffe86ae0ca55d44a1fc8cb879224f06564fb440058b65ec",
+      "games": 32,
+      "matching_native_games": 32,
+      "mean": 23.65625,
+      "mode": "casual",
+      "root": 8621310,
+      "score_mismatches": 0,
+      "training_parameters": 274694,
+      "inference_parameters": 274565
+    },
+    "transfer": {
+      "actions": 2187,
+      "browser_weights_bytes": 1098268,
+      "browser_weights_sha256": "b4bb692211b1ea48f5ed44120d26a879f8562d0f8cf507fbfe5a3cd52051f2dd",
+      "checkpoint_bytes": 1027153,
+      "checkpoint_sha256": "4794caa2920a51fc266e8d4259b3fc1676ba711c24ad210d815d7641bf106db5",
+      "games": 32,
+      "matching_native_games": 32,
+      "mean": 22.5625,
+      "mode": "casual",
+      "root": 8621310,
+      "score_mismatches": 0,
+      "training_parameters": 274694,
+      "inference_parameters": 274565
+    }
+  }
+}

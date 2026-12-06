@@ -1,0 +1,14 @@
+{
+  "pure": {
+    "parameters": 274565,
+    "packed_binary_bytes": 549138,
+    "checkpoint": "a3f49d3ca24a1f7b8da62e4ec35a991c45c614bd72f90f8f905d26c9ea030b12"
+  },
+  "balanced": {
+    "parameters": 274565,
+    "packed_binary_bytes": 549138,
+    "checkpoint": "3d840742c900d7e87d11c152ce0388033adc9dd7f22386960cfed4fe932d917b"
+  },
+  "combined_raw": 1098276,
+  "combined_compressed": 1027709
+}

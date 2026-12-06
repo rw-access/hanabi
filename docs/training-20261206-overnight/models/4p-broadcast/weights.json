@@ -1,0 +1,31 @@
+{
+  "players": 4,
+  "weight_names": [
+    "new_play_clue",
+    "three_fuse_threshold",
+    "two_fuse_threshold",
+    "last_copy_priority",
+    "rank_priority",
+    "oldest_play_priority",
+    "discard_dead",
+    "discard_last_copy_cost",
+    "oldest_discard_priority",
+    "uncertain_play",
+    "safe_discard_clue",
+    "literal_information"
+  ],
+  "settings": [
+    2.3059000968933105,
+    0.7524726390838623,
+    0.8089783191680908,
+    6.127318859100342,
+    -0.390869677066803,
+    0.008690151385962963,
+    2.034776210784912,
+    11.478130340576172,
+    -0.30268216133117676,
+    4.825587749481201,
+    2.1811704635620117,
+    1.0205285549163818
+  ]
+}

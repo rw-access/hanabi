@@ -1,0 +1,261 @@
+{
+  "metadata": {
+    "seed": 8621331,
+    "split": "test",
+    "deals": 128,
+    "physical_deck_sha256": "e1ccfe3b2ac428c1142e689e31179a82c347ef091ce9681ca3694b53f97aa571",
+    "bridge_sha256": "19a7a0d5493b85cf5f37a1b8503148f587899808d44989ed29b1203c5e9eae6b",
+    "touch_required": true,
+    "upstream_commit": "daef9de823119cf930237dfadc1ac4f98234361f",
+    "original_stock_sha256": "f5adf70de27a426721d3ecb329a52cbfb7ec76986fba303d5483b66542f8d503",
+    "checkpoints": {
+      "incumbent": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+      "balance": "ce43d55a4219439dfffe86ae0ca55d44a1fc8cb879224f06564fb440058b65ec",
+      "transfer": "4794caa2920a51fc266e8d4259b3fc1676ba711c24ad210d815d7641bf106db5"
+    },
+    "profiles": {
+      "casual": [
+        "last",
+        0
+      ],
+      "clearer-clues": [
+        "public",
+        1.5
+      ]
+    },
+    "confirmed_stock_action_tapes": 128
+  },
+  "stock": {
+    "games": 128,
+    "mean_score": 23.0625,
+    "end_reasons": {
+      "perfect": 42,
+      "fuse": 1,
+      "deck": 85
+    },
+    "compared_legal_masks": 0,
+    "perfect_native_draws": 20
+  },
+  "groups": {
+    "incumbent:casual": {
+      "games": 256,
+      "mean_score": 15.46484375,
+      "end_reasons": {
+        "fuse": 63,
+        "deck": 188,
+        "perfect": 5
+      },
+      "compared_legal_masks": 8051,
+      "perfect_native_draws": 3,
+      "candidate_misplays": 72,
+      "smartbot_misplays": 374,
+      "candidate_third_misplays": 0,
+      "smartbot_third_misplays": 63,
+      "by_seat": [
+        {
+          "seat": 0,
+          "games": 128,
+          "mean_score": 15.4453125,
+          "fuse_outs": 30,
+          "perfect": 1
+        },
+        {
+          "seat": 1,
+          "games": 128,
+          "mean_score": 15.484375,
+          "fuse_outs": 33,
+          "perfect": 4
+        }
+      ]
+    },
+    "incumbent:clearer-clues": {
+      "games": 256,
+      "mean_score": 16.4609375,
+      "end_reasons": {
+        "fuse": 50,
+        "deck": 202,
+        "perfect": 4
+      },
+      "compared_legal_masks": 8174,
+      "perfect_native_draws": 3,
+      "candidate_misplays": 66,
+      "smartbot_misplays": 345,
+      "candidate_third_misplays": 0,
+      "smartbot_third_misplays": 50,
+      "paired_vs_incumbent:casual": {
+        "score": {
+          "mean": 0.99609375,
+          "ci95": [
+            0.33193359375,
+            1.6719726562499995
+          ]
+        },
+        "fuse_out_percentage_points": {
+          "mean": -5.078125,
+          "ci95": [
+            -8.203125,
+            -1.5625
+          ]
+        }
+      },
+      "by_seat": [
+        {
+          "seat": 0,
+          "games": 128,
+          "mean_score": 16.078125,
+          "fuse_outs": 26,
+          "perfect": 1
+        },
+        {
+          "seat": 1,
+          "games": 128,
+          "mean_score": 16.84375,
+          "fuse_outs": 24,
+          "perfect": 3
+        }
+      ]
+    },
+    "balance:casual": {
+      "games": 256,
+      "mean_score": 15.71484375,
+      "end_reasons": {
+        "deck": 190,
+        "fuse": 62,
+        "perfect": 4
+      },
+      "compared_legal_masks": 8042,
+      "perfect_native_draws": 1,
+      "candidate_misplays": 72,
+      "smartbot_misplays": 372,
+      "candidate_third_misplays": 0,
+      "smartbot_third_misplays": 62,
+      "paired_vs_incumbent:casual": {
+        "score": {
+          "mean": 0.25,
+          "ci95": [
+            -1.22265625,
+            1.6917968749999979
+          ]
+        },
+        "fuse_out_percentage_points": {
+          "mean": -0.390625,
+          "ci95": [
+            -7.8125,
+            6.640625
+          ]
+        }
+      },
+      "by_seat": [
+        {
+          "seat": 0,
+          "games": 128,
+          "mean_score": 15.1015625,
+          "fuse_outs": 34,
+          "perfect": 2
+        },
+        {
+          "seat": 1,
+          "games": 128,
+          "mean_score": 16.328125,
+          "fuse_outs": 28,
+          "perfect": 2
+        }
+      ]
+    },
+    "transfer:casual": {
+      "games": 256,
+      "mean_score": 13.7109375,
+      "end_reasons": {
+        "deck": 162,
+        "perfect": 8,
+        "fuse": 86
+      },
+      "compared_legal_masks": 7749,
+      "perfect_native_draws": 3,
+      "candidate_misplays": 51,
+      "smartbot_misplays": 412,
+      "candidate_third_misplays": 0,
+      "smartbot_third_misplays": 86,
+      "paired_vs_incumbent:casual": {
+        "score": {
+          "mean": -1.75390625,
+          "ci95": [
+            -3.40634765625,
+            -0.07021484375000053
+          ]
+        },
+        "fuse_out_percentage_points": {
+          "mean": 8.984375,
+          "ci95": [
+            0.78125,
+            16.796875
+          ]
+        }
+      },
+      "by_seat": [
+        {
+          "seat": 0,
+          "games": 128,
+          "mean_score": 13.9140625,
+          "fuse_outs": 42,
+          "perfect": 3
+        },
+        {
+          "seat": 1,
+          "games": 128,
+          "mean_score": 13.5078125,
+          "fuse_outs": 44,
+          "perfect": 5
+        }
+      ]
+    },
+    "balance:clearer-clues": {
+      "games": 256,
+      "mean_score": 16.26953125,
+      "end_reasons": {
+        "deck": 197,
+        "fuse": 55,
+        "perfect": 4
+      },
+      "compared_legal_masks": 8162,
+      "perfect_native_draws": 1,
+      "candidate_misplays": 62,
+      "smartbot_misplays": 349,
+      "candidate_third_misplays": 0,
+      "smartbot_third_misplays": 55,
+      "paired_vs_incumbent:clearer-clues": {
+        "score": {
+          "mean": -0.19140625,
+          "ci95": [
+            -1.48837890625,
+            1.0586914062499995
+          ]
+        },
+        "fuse_out_percentage_points": {
+          "mean": 1.953125,
+          "ci95": [
+            -3.90625,
+            8.203125
+          ]
+        }
+      },
+      "by_seat": [
+        {
+          "seat": 0,
+          "games": 128,
+          "mean_score": 15.671875,
+          "fuse_outs": 30,
+          "perfect": 2
+        },
+        {
+          "seat": 1,
+          "games": 128,
+          "mean_score": 16.8671875,
+          "fuse_outs": 25,
+          "perfect": 2
+        }
+      ]
+    }
+  },
+  "tapes_sha256": "4e855530c08f0549284e620f51b3265923971e9601c77910534cd9caafc88d07"
+}

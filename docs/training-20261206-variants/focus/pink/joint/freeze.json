@@ -1,0 +1,40 @@
+{
+  "recipe": {
+    "epochs": 28,
+    "fit_seed": 3283,
+    "teacher_save_weight": 8,
+    "teacher_deals_each_variant": 320,
+    "classic_rainbow_training_seed_starts": [
+      13630000000000000000,
+      13640000000000000000
+    ],
+    "pink_training_seed_start": 13650000000000000000,
+    "classic_rainbow_sample_seed": 3284,
+    "pink_sample_seed": 3384,
+    "training_rows_both_fits": 8192,
+    "joint_rows_by_variant": {
+      "classic": 2731,
+      "rainbow": 2730,
+      "pink": 2731
+    },
+    "pink_only_same_unique_examples": 2731,
+    "pink_unique_rows_sha256": "b654aa824eea05de73f928a5ab29f2d47f4526fc39c0b1819eee32bb8138e3d2"
+  },
+  "classic_rainbow_sha256": "3ad11a983b840b8ef4717e29aa548d03b5b11ea313e21365e85c771188bc3d73",
+  "test_seed": 8616629,
+  "test_deals": 128,
+  "checkpoints": {
+    "joint": {
+      "parameters": 960,
+      "float32_bytes": 3840,
+      "checkpoint_bytes": 4238,
+      "sha256": "6b3d01bfbff077336fa0e4b22f4397ecede65a4503708d048fef3e3c98dd6914"
+    },
+    "pink_only": {
+      "parameters": 960,
+      "float32_bytes": 3840,
+      "checkpoint_bytes": 4235,
+      "sha256": "d7b092f2637f0953f539c481c52736f865d67d4cd63d732c4909c768d677e3b8"
+    }
+  }
+}

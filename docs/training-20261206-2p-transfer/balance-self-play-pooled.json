@@ -1,0 +1,33 @@
+{
+  "deals": 4096,
+  "results": {
+    "incumbent": {
+      "mean": 23.929931640625,
+      "perfect": 1835,
+      "fuse_outs": 3
+    },
+    "balance": {
+      "mean": 23.98486328125,
+      "perfect": 1909,
+      "fuse_outs": 2
+    }
+  },
+  "paired_gain": 0.054931640625,
+  "paired_ci95": [
+    0.006536865234375001,
+    0.103759765625
+  ],
+  "bootstrap": "resample whole deals independently within each test panel",
+  "panels": [
+    {
+      "root": 8614552,
+      "deals": 2048,
+      "report_sha256": "1e9d5f0e4b171aab6c0020994c81552887f9143dd43935566efbf6ba2de7d414"
+    },
+    {
+      "root": 8614567,
+      "deals": 2048,
+      "report_sha256": "5cbd7d1ac2f22313856f387fa78434e4d17b89db1dd48c1a7bf3324d75698d6e"
+    }
+  ]
+}

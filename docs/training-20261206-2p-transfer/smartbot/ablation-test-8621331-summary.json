@@ -1,0 +1,208 @@
+{
+  "metadata": {
+    "seed": 8621331,
+    "split": "test",
+    "deals": 128,
+    "physical_deck_sha256": "e1ccfe3b2ac428c1142e689e31179a82c347ef091ce9681ca3694b53f97aa571",
+    "bridge_sha256": "19a7a0d5493b85cf5f37a1b8503148f587899808d44989ed29b1203c5e9eae6b",
+    "checkpoint_sha256": {
+      "incumbent": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31"
+    }
+  },
+  "profiles": {
+    "incumbent:raw": {
+      "game_summary": {
+        "games": 256,
+        "mean_score": 15.89453125,
+        "end_reasons": {
+          "fuse": 59,
+          "deck": 192,
+          "perfect": 5
+        },
+        "compared_legal_masks": 8153,
+        "perfect_native_draws": 3,
+        "candidate_misplays": 83,
+        "smartbot_misplays": 359,
+        "candidate_third_misplays": 11,
+        "smartbot_third_misplays": 48,
+        "paired_vs_incumbent:casual": {
+          "score": {
+            "mean": 0.4296875,
+            "ci95": [
+              -0.25400390625,
+              1.164257812499999
+            ]
+          },
+          "fuse_out_percentage_points": {
+            "mean": -1.5625,
+            "ci95": [
+              -5.46875,
+              1.953125
+            ]
+          }
+        }
+      },
+      "response_audit": {
+        "smartbot_plays": 3217,
+        "smartbot_misplays": 359,
+        "plays_on_immediately_touched_slots": 2590,
+        "misplays_on_immediately_touched_slots": 265,
+        "third_misplays_on_immediately_touched_slots": 38
+      }
+    },
+    "incumbent:casual": {
+      "game_summary": {
+        "games": 256,
+        "mean_score": 15.46484375,
+        "end_reasons": {
+          "fuse": 63,
+          "deck": 188,
+          "perfect": 5
+        },
+        "compared_legal_masks": 8051,
+        "perfect_native_draws": 3,
+        "candidate_misplays": 72,
+        "smartbot_misplays": 374,
+        "candidate_third_misplays": 0,
+        "smartbot_third_misplays": 63
+      },
+      "response_audit": {
+        "smartbot_plays": 3177,
+        "smartbot_misplays": 374,
+        "plays_on_immediately_touched_slots": 2549,
+        "misplays_on_immediately_touched_slots": 264,
+        "third_misplays_on_immediately_touched_slots": 37
+      }
+    },
+    "incumbent:clearer-clues": {
+      "game_summary": {
+        "games": 256,
+        "mean_score": 16.4609375,
+        "end_reasons": {
+          "fuse": 50,
+          "deck": 202,
+          "perfect": 4
+        },
+        "compared_legal_masks": 8174,
+        "perfect_native_draws": 3,
+        "candidate_misplays": 66,
+        "smartbot_misplays": 345,
+        "candidate_third_misplays": 0,
+        "smartbot_third_misplays": 50,
+        "paired_vs_incumbent:casual": {
+          "score": {
+            "mean": 0.99609375,
+            "ci95": [
+              0.33193359375,
+              1.6719726562499995
+            ]
+          },
+          "fuse_out_percentage_points": {
+            "mean": -5.078125,
+            "ci95": [
+              -8.203125,
+              -1.5625
+            ]
+          }
+        }
+      },
+      "response_audit": {
+        "smartbot_plays": 3188,
+        "smartbot_misplays": 345,
+        "plays_on_immediately_touched_slots": 2553,
+        "misplays_on_immediately_touched_slots": 237,
+        "third_misplays_on_immediately_touched_slots": 27
+      }
+    },
+    "incumbent:impossible": {
+      "game_summary": {
+        "games": 256,
+        "mean_score": 15.70703125,
+        "end_reasons": {
+          "fuse": 60,
+          "deck": 191,
+          "perfect": 5
+        },
+        "compared_legal_masks": 8075,
+        "perfect_native_draws": 3,
+        "candidate_misplays": 64,
+        "smartbot_misplays": 373,
+        "candidate_third_misplays": 0,
+        "smartbot_third_misplays": 60
+      },
+      "response_audit": {
+        "smartbot_plays": 3183,
+        "smartbot_misplays": 373,
+        "plays_on_immediately_touched_slots": 2553,
+        "misplays_on_immediately_touched_slots": 263,
+        "third_misplays_on_immediately_touched_slots": 35
+      }
+    }
+  },
+  "contrasts": {
+    "impossible_vs_casual": {
+      "points": {
+        "mean": 0.2421875,
+        "ci95": [
+          0.0,
+          0.5548828124999989
+        ]
+      },
+      "fuse_out_percentage_points": {
+        "mean": -1.171875,
+        "ci95": [
+          -2.734375,
+          0.0
+        ]
+      }
+    },
+    "clearer-clues_vs_impossible": {
+      "points": {
+        "mean": 0.75390625,
+        "ci95": [
+          0.1365234375,
+          1.4024414062499995
+        ]
+      },
+      "fuse_out_percentage_points": {
+        "mean": -3.90625,
+        "ci95": [
+          -7.03125,
+          -0.78125
+        ]
+      }
+    },
+    "clearer-clues_vs_casual": {
+      "points": {
+        "mean": 0.99609375,
+        "ci95": [
+          0.33193359375,
+          1.6719726562499995
+        ]
+      },
+      "fuse_out_percentage_points": {
+        "mean": -5.078125,
+        "ci95": [
+          -8.203125,
+          -1.5625
+        ]
+      }
+    },
+    "impossible_vs_raw": {
+      "points": {
+        "mean": -0.1875,
+        "ci95": [
+          -0.88671875,
+          0.48056640624999947
+        ]
+      },
+      "fuse_out_percentage_points": {
+        "mean": 0.390625,
+        "ci95": [
+          -3.125,
+          3.90625
+        ]
+      }
+    }
+  }
+}
