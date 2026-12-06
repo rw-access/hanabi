@@ -1,0 +1,353 @@
+{
+  "unit": "Recorded training environment actions through the last completed evaluation interval in each PPO process. Counts exclude offline imitation, counterfactual simulations and evaluation games.",
+  "total_recorded_ppo_actions": 409272320,
+  "experiments": [
+    {
+      "experiment": "from-scratch initial",
+      "recorded_training_actions": 27525120,
+      "best_screen_score": 22.799479166666668,
+      "completed_iterations": 3360
+    },
+    {
+      "experiment": "imitation-initialized initial",
+      "recorded_training_actions": 8192000,
+      "best_screen_score": 22.9921875,
+      "completed_iterations": 1000
+    },
+    {
+      "experiment": "imitation-initialized continuation",
+      "recorded_training_actions": 18022400,
+      "best_screen_score": 23.411458333333332,
+      "completed_iterations": 550,
+      "training_settings": {
+        "seed": 834,
+        "envs": 512,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 8,
+        "width": 128,
+        "rate": 9e-05,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.025,
+        "initial_weights_sha256": "c422cd5d1661893569720a096147dd1a9da15dcbd777a9889c711a25f0cba0de"
+      }
+    },
+    {
+      "experiment": "imitation-initialized resumed segment 1",
+      "recorded_training_actions": 65536000,
+      "best_screen_score": 23.822916666666668,
+      "completed_iterations": 2000,
+      "training_settings": {
+        "seed": 22200,
+        "envs": 512,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 8,
+        "width": 128,
+        "rate": 8.5e-05,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.025,
+        "initial_weights_sha256": "86993d6fbf544999e85ca762cc1a8ed3218bd950b1c6698f918befe315d54d9e"
+      }
+    },
+    {
+      "experiment": "imitation-initialized resumed segment 2",
+      "recorded_training_actions": 65536000,
+      "best_screen_score": 23.9140625,
+      "completed_iterations": 2000,
+      "training_settings": {
+        "seed": 24729,
+        "envs": 512,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 8,
+        "width": 128,
+        "rate": 8.5e-05,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.025,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "initial_weights_sha256": "ab22f8d0ea46c9d5570630add2c03feb514282b37abe853c45a00f17073c143d"
+      }
+    },
+    {
+      "experiment": "imitation-initialized resumed segment 3",
+      "recorded_training_actions": 45056000,
+      "best_screen_score": 24.015625,
+      "completed_iterations": 1375,
+      "training_settings": {
+        "seed": 27366,
+        "envs": 512,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 8,
+        "width": 128,
+        "rate": 8.5e-05,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.025,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "pool_fraction": 0.4,
+        "initial_weights_sha256": "61f42e3d9635f8f04a1589870c526986807a1a0ae72dabd6c99f831f5f42ab84"
+      }
+    },
+    {
+      "experiment": "imitation-initialized resumed segment 4",
+      "recorded_training_actions": 3276800,
+      "best_screen_score": 24.0234375,
+      "completed_iterations": 100,
+      "training_settings": {
+        "seed": 28763,
+        "envs": 512,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 8,
+        "width": 128,
+        "rate": 8.5e-05,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.025,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "pool_fraction": 0.4,
+        "initial_weights_sha256": "e829c54451d9a9669fbd5ce8bf38edc9e6f7b574d2aabd988a704b8613326830"
+      }
+    },
+    {
+      "experiment": "from-scratch resumed segment 1",
+      "recorded_training_actions": 16384000,
+      "best_screen_score": 23.190104166666668,
+      "completed_iterations": 2000,
+      "training_settings": {
+        "seed": 22204,
+        "envs": 256,
+        "steps": 32,
+        "epochs": 3,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 0.00018,
+        "gamma": 0.999,
+        "gae": 0.9,
+        "entropy": 0.045,
+        "initial_weights_sha256": "e2e4ae26bfc5198de0cadbaaa5ceb13db5fbc99da9b96b47ed61c7ec3430b756"
+      }
+    },
+    {
+      "experiment": "from-scratch resumed segment 2",
+      "recorded_training_actions": 32768000,
+      "best_screen_score": 23.489583333333332,
+      "completed_iterations": 2000,
+      "training_settings": {
+        "seed": 23156,
+        "envs": 256,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 0.00012,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.03,
+        "belief_loss": 0.0,
+        "initial_weights_sha256": "4bb1bf7e5151acd54fe00f2c9046e9009210e5aee6813866363a88ba01aa584c"
+      }
+    },
+    {
+      "experiment": "from-scratch resumed segment 3",
+      "recorded_training_actions": 32768000,
+      "best_screen_score": 23.6015625,
+      "completed_iterations": 2000,
+      "training_settings": {
+        "seed": 24941,
+        "envs": 256,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 0.00012,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.03,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "initial_weights_sha256": "7bdd5ce3c97d126ab37197fc2f330ebf6ce9189d660d63cc9032dc4b1d16e4d4"
+      }
+    },
+    {
+      "experiment": "from-scratch resumed segment 4",
+      "recorded_training_actions": 32768000,
+      "best_screen_score": 23.6953125,
+      "completed_iterations": 2000,
+      "training_settings": {
+        "seed": 26898,
+        "envs": 256,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 0.00012,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.03,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "pool_fraction": 0.4,
+        "initial_weights_sha256": "64eb6133ceb94527a9aba1252c66d41e476fa0a5791e4343623f294740ff26e6"
+      }
+    },
+    {
+      "experiment": "from-scratch resumed segment 5",
+      "recorded_training_actions": 12288000,
+      "best_screen_score": 23.692708333333332,
+      "completed_iterations": 750,
+      "training_settings": {
+        "seed": 28294,
+        "envs": 256,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 0.00012,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.03,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "pool_fraction": 0.4,
+        "initial_weights_sha256": "0cfdb2b9b4168845cc8f0910676d6009342f7e6d8b2dc136eb5760f0182e43af"
+      }
+    },
+    {
+      "experiment": "auxiliary belief",
+      "recorded_training_actions": 4096000,
+      "best_screen_score": 23.453125,
+      "completed_iterations": 500,
+      "training_settings": {
+        "seed": 98106,
+        "envs": 256,
+        "steps": 32,
+        "epochs": 3,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 0.00012,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.025,
+        "belief_loss": 0.12,
+        "initial_weights_sha256": "86993d6fbf544999e85ca762cc1a8ed3218bd950b1c6698f918befe315d54d9e"
+      }
+    },
+    {
+      "experiment": "auxiliary control",
+      "recorded_training_actions": 4096000,
+      "best_screen_score": 23.453125,
+      "completed_iterations": 500,
+      "training_settings": {
+        "seed": 98106,
+        "envs": 256,
+        "steps": 32,
+        "epochs": 3,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 0.00012,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.025,
+        "belief_loss": 0.0,
+        "initial_weights_sha256": "86993d6fbf544999e85ca762cc1a8ed3218bd950b1c6698f918befe315d54d9e"
+      }
+    },
+    {
+      "experiment": "attainable score shaping",
+      "recorded_training_actions": 12288000,
+      "best_screen_score": 23.755208333333332,
+      "completed_iterations": 500,
+      "training_settings": {
+        "seed": 64037,
+        "envs": 384,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 6,
+        "width": 128,
+        "rate": 8e-05,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.025,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.8,
+        "initial_weights_sha256": "a3acdb6dfb53b1c80743004b4e10184b8de0179514f1b123e23c3ebcc8fa3b89"
+      }
+    },
+    {
+      "experiment": "shaping control",
+      "recorded_training_actions": 12288000,
+      "best_screen_score": 23.8046875,
+      "completed_iterations": 500,
+      "training_settings": {
+        "seed": 64037,
+        "envs": 384,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 6,
+        "width": 128,
+        "rate": 8e-05,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.025,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "initial_weights_sha256": "a3acdb6dfb53b1c80743004b4e10184b8de0179514f1b123e23c3ebcc8fa3b89"
+      }
+    },
+    {
+      "experiment": "difficult deal replay",
+      "recorded_training_actions": 8192000,
+      "best_screen_score": 23.908854166666668,
+      "completed_iterations": 500,
+      "training_settings": {
+        "seed": 62691,
+        "envs": 256,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 6e-05,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.02,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "pool_fraction": 0.4,
+        "initial_weights_sha256": "9f71cef92861483696d0dc923c706a3a1e3919a21ef98116255e617737e9c274",
+        "training_pool_sha256": "916f591b9b74d497059a2a77e9603d50ee60f5d59fb1587bb430c865795b660c"
+      }
+    },
+    {
+      "experiment": "uniform replay control",
+      "recorded_training_actions": 8192000,
+      "best_screen_score": 23.908854166666668,
+      "completed_iterations": 500,
+      "training_settings": {
+        "seed": 62691,
+        "envs": 256,
+        "steps": 64,
+        "epochs": 3,
+        "minibatches": 4,
+        "width": 128,
+        "rate": 6e-05,
+        "gamma": 0.999,
+        "gae": 0.92,
+        "entropy": 0.02,
+        "belief_loss": 0.0,
+        "ceiling_shaping": 0.0,
+        "pool_fraction": 0.4,
+        "initial_weights_sha256": "9f71cef92861483696d0dc923c706a3a1e3919a21ef98116255e617737e9c274",
+        "training_pool_sha256": "5816b552d9b32632df5186a8dc6cc2b370f8e9ae0d4a05f662c2299771378cbd"
+      }
+    }
+  ]
+}

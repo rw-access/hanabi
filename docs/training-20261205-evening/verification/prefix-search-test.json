@@ -1,0 +1,78 @@
+{
+  "format": "hanabi-official-selfplay-replay-v1",
+  "candidate": "search",
+  "seats": [
+    "search",
+    "search"
+  ],
+  "freeze_commit": "157ccd1276702286668e6477ffa669cab65df8ce",
+  "freeze_sha256": "08cca530b193b29f8a05f96f0451e66f8b6f564d0a368c4eb72449650b218aca",
+  "native_python_sources_verified": 58,
+  "checkpoint": "clues/prefix-search.npz",
+  "checkpoint_sha256": "4c1f49192ca0470e43ea4027ce1aad3b5af7c81ddc644983202e59ac334cf101",
+  "official_panel": "selfplay.json.gz",
+  "official_panel_sha256": "f1312cf221bdea2d0adcc9a3bdce210e32ff9f07df786a7986d181eecfb79ee9",
+  "tape": "prefix-search-test.trace.npz",
+  "tape_sha256": "40e45694fca586605bfbafd96cef8062d36d0f635a5e1bba6b05831ecf9b5a49",
+  "deal_stream": {
+    "split": "test",
+    "root": 8612053,
+    "deals": 1024,
+    "touch_required": true,
+    "third_misplay_scores_zero": true
+  },
+  "native": {
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "physical_decks_matched": 1024,
+    "deck_and_seat_seed_rows_matched": 1024,
+    "official_final_scores_matched": 1024,
+    "official_end_reasons_matched": 1024,
+    "official_turn_counts_matched": 1024,
+    "official_per_seat_action_counts_matched": 1024,
+    "actions": 69279,
+    "action_counts": {
+      "hint": 27447,
+      "play": 24896,
+      "discard": 16936
+    },
+    "total_score": 24541,
+    "mean_score": 23.9658203125,
+    "end_reasons": {
+      "perfect": 441,
+      "deck": 583
+    }
+  },
+  "method": "Both seats ran the frozen native policy. JaxMARL replayed the resulting actions on the same physical decks.",
+  "jaxmarl": {
+    "action_legality_masks_matched": 69279,
+    "post_action_scores_matched": 69279,
+    "post_action_terminal_flags_matched": 69279,
+    "game_lengths_matched": 1024,
+    "acting_observations_matched": 69279,
+    "features_per_observation": 658,
+    "stored_observation_dtype": "float16",
+    "observation_absolute_tolerance": 0.0003,
+    "maximum_observation_absolute_error": 0.0001627802848815918,
+    "backend": "gpu",
+    "jax": "0.6.2",
+    "jaxlib": "0.6.2",
+    "numpy": "2.5.5",
+    "jaxmarl_commit": "3f4f3d3fc5de08cf179b6dae7db68d40abe85b5f",
+    "jaxmarl_sources": {
+      "hanabi.py": "424626d1199580628ff95614209f822443f0cb30c9ab26fed64b0a4b3162dc9d",
+      "hanabi_game.py": "5b4fd0a8d214ab4428f5a025160d9f8ca7a0a0a79d58d85c43c0bdec16f215e5",
+      "multi_agent_env.py": "66bb4fea6cc35b60ce6aacf69bee3e1176526a6667070a3436381c5b7739de2b",
+      "spaces.py": "2301df58258c3939820a7b1fb5093fe02545da725ab35bb5183ee0d2db51843f"
+    },
+    "replay_script_sha256": "50f4fcc45921177795e6a1d6dd5f8006b0eb0f3d1583a09faad7c7f96e69d7b0"
+  },
+  "arrays": {
+    "decks": "Physical cards in JaxMARL initial-hand order, with zero-based color and rank",
+    "moves": "Action identifiers, 0\u201319. Padding is 20",
+    "masks": "Pre-action bitsets for the 20 moves",
+    "scores": "Official team score immediately after each action",
+    "lengths": "Valid actions per row"
+  },
+  "replay_command": "python scripts/accelerated_hanabi/replay.py docs/training-20261205-evening/verification/prefix-search-test.trace.npz replay-output --batch 128"
+}

@@ -96,7 +96,7 @@ There are two useful tests, and a policy can excel at one and fail the other. Ke
 
 Start with Track A for a clean learning signal; use Track B to expose brittle conventions. Results from both can inform which objective to pursue next.
 
-The [December training report](docs/training-20261205/README.md) includes playable checkpoints, a matched 1,024-deal scorecard, and separate results for shared conventions and unfamiliar partners.
+The [December training report](docs/training-20261205/README.md) includes playable checkpoints, a matched 1,024-deal scorecard, and separate results for shared conventions and unfamiliar partners. The strict two-player follow-up reached 23.97/25 in self-play and 18.11 with Lantern using a separately trained mixed-partner model. [Evening training results and checkpoints](docs/training-20261205-evening/README.md)
 
 ### First proposed self-play experiment
 

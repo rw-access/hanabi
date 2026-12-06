@@ -1,0 +1,96 @@
+{
+  "format": "hanabi-strict-freeze-v1",
+  "split": "test",
+  "seed": 8612053,
+  "deals_per_order": 1024,
+  "empty_clues": false,
+  "participants": {
+    "search": {
+      "kind": "recurrent-search",
+      "sha256": "4c1f49192ca0470e43ea4027ce1aad3b5af7c81ddc644983202e59ac334cf101",
+      "file": "clues/prefix-search.npz"
+    }
+  },
+  "source_sha256": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "accelerated.py": "dbe44f20fa1a0a9f9755dd32ccb6fd9605f585fc0b4e78e77671c03306bb5495",
+    "action_student.py": "17e0aaca18581a7f7dcb7a3830e9212b177c1e5a981cd6bbcd9ae65c0b702742",
+    "advantage_net.py": "c3b848a3316d60ebd4e8dd45f3f03d6a5e8708fc501db508fa1c1a8dfb8839a2",
+    "apprentice.py": "fd8c61d086bfab830a1236bbd1b761aea0e2adcc93d293a04a768c7f7b55a29f",
+    "arena.py": "342aa3a38cab10d323c42510c761964bf89fa7a13d716917b2a7419b64f1ce11",
+    "beliefs.py": "2f1d1129e11f383f2c32855ab02ba2d6220b616839bb539a9f37fe8444e994af",
+    "bots.py": "14dfd9aedd74dc0dfb9a0df5288bdea49e411dd38f59f22632529a317ed62a60",
+    "clue_probe.py": "9b2ac0d3c6615ffaae2be19d3f14bbe5aaf2144148cbf6d4a111ea0392f0ef17",
+    "clue_ranker.py": "31e93664a618bde9dafe2d03a368d4d3cc42c0db753b5c4162381bdb0b9b9019",
+    "conventions.py": "47d70fa69b2d9f31f3cea08980f09724bf92d0d409bdb95c5c5d7a45a5e813ea",
+    "discard_policy.py": "de335c12d767d9d04d81832b60552253da6e6c9ea2c8563bfbc6ae426445f194",
+    "distill_ranker.py": "585ad5ea1400441842813e46bc2ebc1dbf0c9060dd79bcc230d421f0726f6166",
+    "distill_rl.py": "7929328146cf3e8a8e1b116a388e8660c2439fbf7deca676d87f235ff3ce63f3",
+    "endgame.py": "247fb406d7537c0262822539aaf3c242a8572de18c31919f71d372c6bacfb405",
+    "evaluate.py": "e40e68bbadc64314a1bbff7dd42a31520ed4d217a716dcadd73f7aab004a5c95",
+    "game.py": "e4e6e8ad000c9434936b0bb3693e4cd89f2733c30f7718863449daac2b6d37d9",
+    "group_policy.py": "c00b3f955040a10d67fc87d019614d1dc0762a071014faea275d33bba3083957",
+    "joint_response.py": "e568ef8851f1c9b93c7c553e422e9f6c741e97ae23e549a93c15d32678ecc6c5",
+    "late_search.py": "09fc46b425f0f9c533eec94cdff64f6e6b755a71bcc9d34f7f71b206b9a4c17e",
+    "learner.py": "50ffe06cb7d755774e7f0f182dc7d4bc83537eed4c92826347ae71d8c34c34f1",
+    "literal_specialist.py": "b938d4e82ea394f7cf70112f82505b989eb7d7ee8eb68b94c6b5d2272be1e344",
+    "overnight_eval.py": "9599dd2dd3f831423a86e0c16fc72d7bc7e79e60ed2ec1f2e3e05ab728014243",
+    "partner_model.py": "aaeb29fadc5d5f62927879f73c4fa21cd9cac251ab58d2408f49a47c319b8922",
+    "partner_probe.py": "e4937e51008087f34f3a540c4735810df7ac58743bb7d986405e5ea575870b02",
+    "partner_team.py": "cddf80f0194f3fa7316923879d0a7405d112d7f54c50d0254fc14947fa2d6060",
+    "policy_search.py": "f591907a1fe76d2d0f930ab2ab4e835b2a5d6518a865caa2252f10dc69df0a5e",
+    "pragmatic_belief.py": "c6020d1e7823bebe3df29096a1eaa49df0167f906ccb3e5a09b5e4c28119287c",
+    "protocol.py": "c4998a044b7eee1e7f45077f81ffa3c9e8897fd766cab5135cbbaa512b01e64e",
+    "protocol_address.py": "6e38407c116836f6140e0c8ed30dbdfaaee123bb7efbc54d781e7c94516df51f",
+    "protocol_omission.py": "36ed60a4b4eebc8a9802229cbf1fba40753b24074bf59cdebb142aef3f334450",
+    "protocol_retention.py": "51a81985acccd4ce9a3325762fa9f366394c843a33698a28c3ee562c7f4cc427",
+    "protocol_saves.py": "4fe07f3708397c923cd37ff9e2923c3118bf56af1adc82e5fab9f64390a90139",
+    "protocol_terminal.py": "7a4c7e5eb431ebd292d3bed515167208d1c272feee138852d113d44345a85ea5",
+    "protocol_touch.py": "ac3fa515dc2ebf796a4865fc1bd11706150dd1d78c43dc652ca706361e0565d3",
+    "protocol_tune.py": "acfc47882c387cba1342ad189fb06fdcf64d31139813e7a6df278ef94419ce79",
+    "protocol_value.py": "3fb9669d8c49e4a08daacaa7920eecea5862dcabe57c10f91a843eea62f5b399",
+    "ranker_iteration.py": "06e25671b3544f8b219871e78d7c34620174b1c5cabf2e511d4c797e1aa4ecc1",
+    "recordings.py": "42cbb76b990a9f4c0285259f927903768c56cc3752d1d00b80ea116520ccc060",
+    "recurrent_belief.py": "5bf4a7fbca32c5287965f1ec9f9895fc1f2b4dbd55904109b66ec392df186fb4",
+    "recurrent_light.py": "71137c759d840a69a6f5f6c159ec7ac42c4c683f1956d452323d3759c9e4e0e5",
+    "recurrent_reply.py": "1b5cf927e24db5df89f62fdfaa63dfd6775f44974f410c9b707535021009cc24",
+    "recurrent_saves.py": "c5a953280bb03832ebeb16514dceb0ec991b13cc5316e0f3540930861275cd40",
+    "recurrent_search.py": "7def3b2d7a199161f785d65be8487ec14e70c036c0a4076dc0c13d9ca504b2ed",
+    "response_clues.py": "6a76fcbace0a77f7fd69ed52cf54e205479d71e6a9064d7e6b843459fd3c645f",
+    "response_receiver.py": "f610a868c0598d0b588bb7a2402374e06e3a4e84945a9bd30b248fc3ea699186",
+    "response_recurrent.py": "8862c0e099b4a79447cc7931893a2dce2bcd6c301017ef48c114cbba2db8b47c",
+    "response_risk.py": "87bec1e2aa4fb50672bebd79df89107b8f43a68b3d8e73866537ea9bbc06ec7e",
+    "response_saves.py": "3add423578f9212aae139820758d9a546603510cac586951b24ba549bf8acce9",
+    "response_value.py": "6b490bff7783f5452eac3e851e28831580b3d0c6de5731f4f82a85b406a42cb5",
+    "rooms.py": "32563f92031ac5e856b963f5623f98e926ebc62f1d812d8eeffb60d515f3e93a",
+    "server.py": "c3a9a3d9bae4f8ea4842d50cdd41eac7efe5c34b86a4deb027f509b0c7ae17b3",
+    "slot_guide.py": "97c4ed13c919a0343d08d9489c7b316c40c791e3b213fde26c11921a3d2d1546",
+    "team_curriculum.py": "62a59f0c89b07bd33edc3baaa4e50094dc45a2b320bdb6e30fbf3d0b0ba3b702",
+    "team_distill.py": "4803de4917e9db86743512fa1abe9dc921ec800e61537f1305abe7cc1a433818",
+    "terminal_dominance.py": "570cfc5a145063d19750f1b057682e44e43047f40fe23a671b619dca73469c25",
+    "terminal_signal.py": "0d274a58eb31165a301c4c44b0b46f240491d7b5a785f1462280189132e5ecf1",
+    "train.py": "ad6c09d5abed491a54c43599d6f5b79b2dc3a361f8d0a98d4ef4376fa282900c"
+  },
+  "panels": {
+    "search-lantern": {
+      "file": "search-lantern.json.gz",
+      "baselines": [
+        "lantern"
+      ],
+      "candidates": [
+        "search"
+      ],
+      "partners": [
+        "lantern"
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "panel": "search-lantern",
+      "candidate": "search",
+      "reference": "lantern",
+      "partner": "lantern"
+    }
+  ]
+}

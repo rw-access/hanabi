@@ -1,0 +1,88 @@
+{
+  "source_sha256": "311593ecf130e79ed33241ce8c39b578ba88d4b0b4abcfcaa129a88979cc8d09",
+  "games_replayed": 8192,
+  "counts": {
+    "recurrent/lantern": {
+      "recurrent": {
+        "plays": 16528,
+        "after_clue_plays": 13041,
+        "after_clue_misplays": 2507,
+        "just_touched_slot_plays": 12451,
+        "just_touched_slot_misplays": 2479,
+        "misplays": 2863,
+        "third_misplays": 332
+      },
+      "lantern": {
+        "plays": 17525,
+        "after_clue_plays": 15150,
+        "after_clue_misplays": 67,
+        "just_touched_slot_plays": 13624,
+        "just_touched_slot_misplays": 60,
+        "misplays": 169,
+        "third_misplays": 0
+      }
+    },
+    "partner-trained/lantern": {
+      "partner-trained": {
+        "plays": 17501,
+        "after_clue_plays": 13024,
+        "after_clue_misplays": 397,
+        "just_touched_slot_plays": 11830,
+        "just_touched_slot_misplays": 303,
+        "misplays": 1150,
+        "third_misplays": 0
+      },
+      "lantern": {
+        "plays": 20882,
+        "after_clue_plays": 17056,
+        "after_clue_misplays": 17,
+        "just_touched_slot_plays": 14143,
+        "just_touched_slot_misplays": 16,
+        "misplays": 150,
+        "third_misplays": 0
+      }
+    },
+    "from-scratch/recurrent": {
+      "recurrent": {
+        "plays": 18638,
+        "after_clue_plays": 16155,
+        "after_clue_misplays": 2392,
+        "just_touched_slot_plays": 15628,
+        "just_touched_slot_misplays": 2332,
+        "misplays": 2592,
+        "third_misplays": 475
+      },
+      "from-scratch": {
+        "plays": 15817,
+        "after_clue_plays": 13027,
+        "after_clue_misplays": 1958,
+        "just_touched_slot_plays": 12029,
+        "just_touched_slot_misplays": 1894,
+        "misplays": 2184,
+        "third_misplays": 565
+      }
+    },
+    "lantern/lantern": {
+      "lantern": {
+        "plays": 16340,
+        "after_clue_plays": 12731,
+        "after_clue_misplays": 24,
+        "just_touched_slot_plays": 11076,
+        "just_touched_slot_misplays": 23,
+        "misplays": 310,
+        "third_misplays": 0
+      }
+    },
+    "recurrent/recurrent": {
+      "recurrent": {
+        "plays": 24756,
+        "after_clue_plays": 19999,
+        "after_clue_misplays": 150,
+        "just_touched_slot_plays": 19364,
+        "just_touched_slot_misplays": 137,
+        "misplays": 331,
+        "third_misplays": 0
+      }
+    }
+  }
+}

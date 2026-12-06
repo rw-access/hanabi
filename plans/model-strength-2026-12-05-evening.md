@@ -14,3 +14,7 @@ Use only training and validation deals for model changes. Agents can screen chea
 - Use learned card beliefs to predict how a teammate responds to each clue. Compare the same candidate clues and counterfactual labels using literal and learned beliefs.
 - Distill the mixed-partner policy into a network using several simulated partner types. Evaluate self-play separately from the weakest fixed partner.
 - Batch complete games and recurrent policy training on GPU using the public JaxMARL Hanabi environment. Compare fresh optimization with transfer from demonstrations of our own 22-point player. Use published training hyperparameters as a reference and record the actual compute budget and model differences.
+
+## Outcome
+
+On the frozen 1,024-deal test, search scored 23.966, the demonstration-initialized recurrent finalist scored 23.853, and the original neural player scored 22.369. The curriculum player scored 18.107 with its weakest selection partner, Lantern, and 15.153 with the held-out Literal partner. [Results, checkpoints, training ledger and replay evidence](../docs/training-20261205-evening/README.md)

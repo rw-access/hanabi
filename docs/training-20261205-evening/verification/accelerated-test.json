@@ -1,0 +1,24 @@
+{
+  "recurrent": {
+    "deals": 1024,
+    "checked_actions": 69212,
+    "max_observation_error": 0.0001627802848815918,
+    "decision_mismatches": 0,
+    "score_or_length_mismatches": 0,
+    "mean": 23.8525390625,
+    "checkpoint_sha256": "36f902070d07c119d13cfa72b81ec8a729801605393607160a1da5beeb4f2e31",
+    "trace_sha256": "d13333e3f8b440f3b814a70ccc389c61ed4a055f07090e74a8702378bb81e4e4",
+    "observation_reference": "658 features recovered from JaxMARL on the full action tape, stored as float16"
+  },
+  "from-scratch": {
+    "deals": 1024,
+    "checked_actions": 69728,
+    "max_observation_error": 0.0001627802848815918,
+    "decision_mismatches": 1,
+    "score_or_length_mismatches": 1,
+    "mean": 23.482421875,
+    "checkpoint_sha256": "69f969cb90e066684ea810297ddd87c8f8cddbdd291d0d44d6939c0928ff4ac5",
+    "trace_sha256": "0dd570ec459f4dba31045f26648f41a403f4941184a115f6d367bd8a98d55471",
+    "observation_reference": "658 features recovered from JaxMARL on the full action tape, stored as float16"
+  }
+}

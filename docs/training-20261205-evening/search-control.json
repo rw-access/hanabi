@@ -1,0 +1,41 @@
+{
+  "embedded_actor_sha256": "9f71cef92861483696d0dc923c706a3a1e3919a21ef98116255e617737e9c274",
+  "comparisons": {
+    "self": {
+      "actor": {
+        "mean_score": 23.7451171875,
+        "games": 1024,
+        "perfect": 370,
+        "fuse": 0
+      },
+      "search_minus_actor": {
+        "mean": 0.220703125,
+        "ci95": [
+          0.1708740234375,
+          0.2783203125
+        ],
+        "better": 226,
+        "tied": 723,
+        "worse": 75
+      }
+    },
+    "lantern": {
+      "actor": {
+        "mean_score": 13.58642578125,
+        "games": 2048,
+        "perfect": 0,
+        "fuse": 341
+      },
+      "search_minus_actor": {
+        "mean": 0.7216796875,
+        "ci95": [
+          0.5195068359375,
+          0.931640625
+        ],
+        "better": 436,
+        "tied": 272,
+        "worse": 316
+      }
+    }
+  }
+}

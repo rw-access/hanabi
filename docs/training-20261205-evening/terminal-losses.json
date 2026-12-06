@@ -1,0 +1,30 @@
+{
+  "search": {
+    "deals": 1024,
+    "tape_sha256": "40e45694fca586605bfbafd96cef8062d36d0f635a5e1bba6b05831ecf9b5a49",
+    "points": {
+      "unbuilt_below_ceiling": 364,
+      "board_forfeited_on_fuse": 0,
+      "points_short": 1059,
+      "blocked_by_missing_copy": 695,
+      "blocked_by_rank_5": 350,
+      "blocked_by_rank_4": 200,
+      "blocked_by_rank_3": 117,
+      "blocked_by_rank_2": 28
+    }
+  },
+  "recurrent": {
+    "deals": 1024,
+    "tape_sha256": "d13333e3f8b440f3b814a70ccc389c61ed4a055f07090e74a8702378bb81e4e4",
+    "points": {
+      "unbuilt_below_ceiling": 403,
+      "blocked_by_missing_copy": 772,
+      "blocked_by_rank_5": 399,
+      "board_forfeited_on_fuse": 0,
+      "points_short": 1175,
+      "blocked_by_rank_4": 188,
+      "blocked_by_rank_3": 129,
+      "blocked_by_rank_2": 56
+    }
+  }
+}

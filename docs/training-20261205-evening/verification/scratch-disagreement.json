@@ -1,0 +1,18 @@
+[
+  {
+    "deal_index": 20,
+    "native_score": 25,
+    "accelerated_score": 22,
+    "native_turns": 69,
+    "accelerated_turns": 70,
+    "disagreements": [
+      {
+        "turn_index": 23,
+        "seat": 1,
+        "native_action": 19,
+        "accelerated_action": 13,
+        "native_logit_margin": 1.9073486328125e-06
+      }
+    ]
+  }
+]
