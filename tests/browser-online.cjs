@@ -150,6 +150,8 @@ async function main() {
     }
     await Promise.all([host.locator("#outcome").waitFor(), guest.locator("#outcome").waitFor()]);
     assert.equal(await text(host, "#outcome-body"), await text(guest, "#outcome-body"));
+    const roomOutcome = guest.locator("#outcome-title");
+    assert.equal(await roomOutcome.evaluate((title) => title === document.activeElement), true);
     const completed = (await state(host, code)).game;
     assert.equal(completed.score, 0);
     const finalPlayer = completed.history.at(-1).player === 0 ? host : guest;
@@ -170,6 +172,10 @@ async function main() {
     await button(finalPlayer, "See result").click();
     await finalPlayer.waitForFunction((turn) => document.querySelector("#replay-position").textContent === `Turn ${turn} of ${turn}`, completed.turn);
     await button(finalPlayer, "Back to table").click();
+    await guest.reload();
+    await roomOutcome.waitFor();
+    assert.equal(await guest.evaluate(() => document.activeElement === document.body), true,
+      "Reloading a finished room should leave focus at the start of the page");
 
     const downloaded = [];
     observer.context().on("request", (request) => downloaded.push(new URL(request.url()).pathname));
@@ -211,6 +217,11 @@ async function main() {
       (cards) => cards.map((card) => card.getAttribute("aria-label"))), facesBeforeReload);
     assert.equal(await text(observer, "#partner-type"), "On-device · Competitive");
     assert.equal(await observer.locator("#clue-given").isVisible(), true);
+    await button(observer, "New game").click();
+    const restart = observer.getByRole("dialog", { name: "Start over?" });
+    assert.equal(await restart.getByRole("combobox", { name: "Solo style" }).inputValue(), "competitive");
+    assert.equal(await restart.locator("#style-details").textContent(), "The computer can risk a fuse to score more points.");
+    await button(observer, "Keep playing").click();
     await observer.getByRole("link", { name: "Hanabi home" }).click();
     await button(observer, "Resume solo").waitFor();
     await button(observer, "New solo game").click();
@@ -235,6 +246,8 @@ async function main() {
         document.querySelectorAll("#history li").length > previous &&
         !document.getElementById("restart").disabled, turn);
     }
+    const soloOutcome = observer.locator("#outcome-title");
+    assert.equal(await soloOutcome.evaluate((title) => title === document.activeElement), true);
     const finalMoves = await history.count();
     await button(observer, "Review").click();
     await observer.locator("#replay-notes").waitFor();
@@ -253,8 +266,16 @@ async function main() {
     await button(observer, "Back to table").click();
     assert.equal(await history.count(), finalMoves);
     await observer.setViewportSize({ width: 390, height: 664 });
+    await observer.reload();
+    await soloOutcome.waitFor();
+    assert.equal(await soloOutcome.evaluate((title) => title === document.activeElement), false,
+      "Reloading a finished solo deal should leave focus at the start of the page");
+    await observer.keyboard.press("Tab");
+    const skipLink = observer.getByRole("link", { name: "Skip to the game" });
+    assert.equal(await skipLink.evaluate((link) => link === document.activeElement), true);
+    assert.equal(await skipLink.evaluate((link) => getComputedStyle(link).outlineStyle), "solid");
     await observer.evaluate((room) => localStorage.setItem("hanabi.last-table", room), code);
-    await observer.getByRole("link", { name: "Hanabi home" }).click();
+    await observer.getByRole("link", { name: "Hanabi home" }).press("Enter");
     await button(observer, "Resume solo").waitFor();
     for (const control of [
       button(observer, "Resume solo"), button(observer, "New solo game"),

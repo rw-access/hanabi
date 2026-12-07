@@ -671,6 +671,7 @@ async function writeSolo(method, body) {
     if (next && (method === "new" || method === "resume")) {
       history.replaceState(null, "", "?solo=1");
       $("play-style").value = next.mode;
+      updateStyleDetails();
     }
     setTeammate("Computer", next ? "On-device · " + cap(next.mode) : "AI partner",
       "The computer may clue a card so you keep it for later.");
@@ -683,7 +684,7 @@ async function writeSolo(method, body) {
       ? (next.over ? "Finished solo deal restored." : "Solo deal resumed. Your turn.")
       : [...moves.map(eventsText), next?.over ? "Game over." : "Your turn."].join(" ");
     render();
-    if (next?.over) $("outcome-title").focus({ preventScroll: true });
+    if (next?.over && method !== "resume") $("outcome-title").focus({ preventScroll: true });
     else if (method === "new") $("table-title").focus({ preventScroll: true });
   } catch (error) {
     if (!soloWorker && soloActive) {
@@ -993,11 +994,12 @@ $("finish-deal").addEventListener("click", () => {
   if (soloActive && game?.can_finish) void writeSolo("finish", { id: game.id, turn: game.turn });
 });
 $("resume-solo").addEventListener("click", () => void writeSolo("resume"));
-$("play-style").addEventListener("change", () => {
+function updateStyleDetails() {
   $("style-details").textContent = $("play-style").value === "casual"
     ? "The computer plays it safe with one fuse left."
     : "The computer can risk a fuse to score more points.";
-});
+}
+$("play-style").addEventListener("change", updateStyleDetails);
 function openNewGameDialog() {
   $("restart-actions").before(roomsEnabled ? $("solo-style") : recordingSettings);
   $("restart-dialog").showModal();
@@ -1049,13 +1051,17 @@ if (roomsEnabled) {
           const moves = game.history.filter((event) => event.turn > (oldGame?.turn ?? 0));
           const turnText = game.over ? "Game over." : game.current === game.seat ? "Your turn." : `${teammateName}’s turn.`;
           $("announcement").textContent = [...moves.map(eventsText), turnText].join(" ");
-          if (game.over && !oldGame?.over) $("outcome-title").focus({ preventScroll: true });
-          else if (game.id !== oldGame?.id) $("table-title").focus({ preventScroll: true });
+          if (game.over && oldGame?.over === false && game.id === oldGame.id) {
+            $("outcome-title").focus({ preventScroll: true });
+          } else if (!game.over && game.id !== oldGame?.id) {
+            $("table-title").focus({ preventScroll: true });
+          }
         } else if (next?.status === "waiting") {
           $("waiting-title").focus({ preventScroll: true });
         }
       },
     });
+    updateStyleDetails();
     $("solo-style").hidden = false;
     await roomClient.start();
     const params = new URLSearchParams(location.search);

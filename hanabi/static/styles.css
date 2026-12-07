@@ -343,11 +343,8 @@ dialog p { margin-bottom: 1rem; }
   .felt::before { inset: 4px; border-radius: 12px; }
   .table { padding: 10px 10px 12px; }
   .fireworks-tray { margin-bottom: .42rem; padding: 7px 8px; }
-  .tray-head h1 { font-size: 1.06rem; }
+  .tray-head h1 { font-size: clamp(1.1rem, 4.8vw, 1.28rem); }
   #review-game { min-height: 30px; padding: .2rem .42rem; }
-  .fireworks .firework { height: 34px; }
-  .fireworks .stack-suit { margin-top: 0; }
-  .fireworks .card-suit { font-size: 7px; }
   .hand .card { aspect-ratio: 1.02; }
   #table-activity { padding: .29rem .48rem; font-size: .77rem; }
   #table-activity dl { display: flex; flex-wrap: wrap; column-gap: .8rem; row-gap: .2rem; }
@@ -371,6 +368,13 @@ dialog p { margin-bottom: 1rem; }
 @media (max-width: 540px) and (max-height: 740px) {
   body:has(#mobile-clue-panel:not([hidden])) .masthead { display: none; }
   .table:has(#mobile-clue-panel:not([hidden])) .hand .card { aspect-ratio: 1.18; }
+}
+@media (max-width: 540px) and (max-height: 700px) {
+  main:has(#table:not([hidden])) { margin-top: 5px; }
+  .table { padding-block: 8px; }
+  #table-activity, #mobile-actions, .your-seat { margin-top: 4px; }
+  .your-seat { padding-top: 4px; }
+  #mobile-clue-panel { margin-top: 4px; padding-block: 4px; }
 }
 @media (max-width: 365px) {
   .masthead { gap: .25rem; }
