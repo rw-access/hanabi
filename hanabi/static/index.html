@@ -16,7 +16,8 @@
   <header class="masthead">
     <a class="brand" href="./" aria-label="Hanabi home"><span class="brand-mark" aria-hidden="true"></span>Hanabi</a>
     <nav aria-label="Game">
-      <button id="rules" class="button nav-link"><span class="help-icon" aria-hidden="true">?</span>How to play</button>
+      <button type="button" id="watch-game" class="button nav-link" aria-label="Watch computers">Watch</button>
+      <button id="rules" class="button nav-link" aria-label="How to play"><span class="help-icon" aria-hidden="true">?</span><span class="help-label">How to play</span></button>
       <button id="restart" class="button nav-button" hidden><span class="new-icon" aria-hidden="true"></span>New game</button>
     </nav>
   </header>
@@ -185,7 +186,18 @@
   <dialog id="replay-dialog" aria-labelledby="replay-title">
     <div class="replay-head">
       <h2 id="replay-title">Game replay</h2>
-      <button type="button" class="button quiet replay-icon-button" data-close="replay-dialog" aria-label="Back to table" title="Back to table"><span class="replay-close-icon" aria-hidden="true"></span></button>
+      <button type="button" id="close-replay" class="button quiet replay-icon-button" data-close="replay-dialog" aria-label="Back to table" title="Back to table"><span class="replay-close-icon" aria-hidden="true"></span></button>
+    </div>
+    <div id="watch-controls" class="watch-controls" role="group" aria-label="Computer game playback" hidden>
+      <button type="button" id="watch-play" class="button quiet" disabled>Play</button>
+      <label for="watch-speed">Speed</label>
+      <select id="watch-speed">
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+      <button type="button" id="watch-new" class="button quiet">New deal</button>
     </div>
     <div class="replay-controls" role="group" aria-label="Replay navigation">
       <button type="button" id="replay-prev-turn" class="button quiet replay-icon-button replay-step" aria-label="Previous turn" title="Previous turn"><span class="replay-chevron" aria-hidden="true"></span></button>

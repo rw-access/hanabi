@@ -75,15 +75,17 @@ function sameClue(a, b) {
   return a && b && a.kind === b.kind && a.value === b.value;
 }
 
-function eventsText(event, seat = game.seat) {
-  const who = event.player === seat ? "You" : teammateName;
+function eventsText(event, seat = game.seat, names = null) {
+  const who = event.player === seat ? "You" : names?.[event.player] ?? teammateName;
   if (event.type === "hint") {
+    const recipient = names?.[1 - event.player];
     if (event.matched.length === 0) {
-      const receiver = event.player === seat ? `${teammateName}’s hand` : "your hand";
+      const receiver = recipient ? `${recipient}’s hand` : event.player === seat ? `${teammateName}’s hand` : "your hand";
       return `${who} gave “No ${absentValue(event)}”. No cards in ${receiver} matched.`;
     }
     const slots = event.matched.map((i) => i + 1).join(", ");
-    return `${who} clued ${nameClue(event)} (card${event.matched.length === 1 ? "" : "s"} ${slots}).`;
+    const target = recipient ? ` for ${recipient}` : "";
+    return `${who} clued ${nameClue(event)} (card${event.matched.length === 1 ? "" : "s"} ${slots})${target}.`;
   }
   const card = cardName(event.card);
   if (event.type === "discard") return `${who} discarded ${card}.`;
@@ -623,9 +625,11 @@ partnerHand.addEventListener("blur", () => {
 });
 window.addEventListener("blur", () => setPartnerClueHold(null));
 
-function askSolo(method, body) {
-  if (!soloWorker) soloWorker = new Worker(new URL("solo-worker.js", location.href), { type: "module" });
-  const worker = soloWorker;
+function newSoloWorker() {
+  return new Worker(new URL("solo-worker.js", location.href), { type: "module" });
+}
+
+function askWorker(worker, method, body, { signal, onFailure } = {}) {
   const id = ++soloRequestId;
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => fail(), 20000);
@@ -633,12 +637,19 @@ function askSolo(method, body) {
       clearTimeout(timeout);
       worker.removeEventListener("message", read);
       worker.removeEventListener("error", fail);
+      signal?.removeEventListener("abort", abort);
     };
     const fail = () => {
       cleanup();
       worker.terminate();
-      soloWorker = null;
-      reject(new Error("The local game stopped. Start a new deal to reconnect."));
+      onFailure?.();
+      const message = method === "watch" ? "The computer game stopped. Try a new deal."
+        : "The local game stopped. Start a new deal to reconnect.";
+      reject(new Error(message));
+    };
+    const abort = () => {
+      cleanup();
+      reject(signal.reason);
     };
     const read = ({ data }) => {
       if (data.id !== id) return;
@@ -648,8 +659,15 @@ function askSolo(method, body) {
     };
     worker.addEventListener("message", read);
     worker.addEventListener("error", fail);
+    if (signal?.aborted) return abort();
+    signal?.addEventListener("abort", abort, { once: true });
     worker.postMessage({ id, method, body });
   });
+}
+
+function askSolo(method, body) {
+  const worker = soloWorker ??= newSoloWorker();
+  return askWorker(worker, method, body, { onFailure() { if (soloWorker === worker) soloWorker = null; } });
 }
 
 async function writeSolo(method, body) {
@@ -682,7 +700,7 @@ async function writeSolo(method, body) {
     const moves = next?.history.filter((event) => event.turn > oldTurn) ?? [];
     $("announcement").textContent = method === "resume"
       ? (next.over ? "Finished solo deal restored." : "Solo deal resumed. Your turn.")
-      : [...moves.map(eventsText), next?.over ? "Game over." : "Your turn."].join(" ");
+      : [...moves.map((event) => eventsText(event)), next?.over ? "Game over." : "Your turn."].join(" ");
     render();
     if (next?.over && method !== "resume") $("outcome-title").focus({ preventScroll: true });
     else if (method === "new") $("table-title").focus({ preventScroll: true });
@@ -729,7 +747,9 @@ function renderReplayHand(container, cards, known, visible, matched) {
   }));
 }
 
-function showReplayFrame(frame) {
+function showReplayFrame(frame, watching = false) {
+  $("replay-partner-label").textContent = watching ? `${frame.names[1 - frame.seat]}’s hand` : "Partner’s hand";
+  $("replay-hand-label").textContent = watching ? `${frame.names[frame.seat]}’s hand` : "Your hand";
   const latest = frame.history.at(-1);
   const marks = latest?.type === "hint" ? latest.matched : [];
   const gaveClue = latest?.player === frame.seat;
@@ -746,7 +766,9 @@ function showReplayFrame(frame) {
     return stack;
   }));
   $("replay-resources").textContent = `${frame.score}/25 · ${frame.clues} clues · ${frame.lives} fuses · ${frame.remaining} in deck`;
-  $("replay-event").textContent = latest ? eventsText(latest, frame.seat) : "Before the first move.";
+  const description = latest ? eventsText(latest, watching ? null : frame.seat, watching ? frame.names : null)
+    : watching ? `${frame.names[frame.current]} to move.` : "Before the first move.";
+  $("replay-event").textContent = watching && frame.end ? `${description} Game over.` : description;
   $("replay-board").hidden = false;
 }
 
@@ -830,7 +852,7 @@ async function loadReplayNotes(review) {
 
 function updateReplayControls() {
   if (!replay) return;
-  const { turn, last, loading, finished } = replay;
+  const { turn, last, loading, finished, watching, frames, playing } = replay;
   const position = turn ? `Turn ${turn} of ${last}` : "Start of deal";
   $("replay-position").textContent = position;
   const slider = $("replay-slider");
@@ -840,14 +862,28 @@ function updateReplayControls() {
   slider.disabled = loading;
   $("replay-prev-turn").setAttribute("aria-disabled", String(loading || turn === 0));
   $("replay-next-turn").setAttribute("aria-disabled", String(loading || turn === last));
-  $("replay-reveal-label").hidden = !finished;
+  $("replay-reveal-label").hidden = watching || !finished;
   $("replay-reveal").disabled = loading;
-  renderReplayNote();
+  $("watch-controls").hidden = !watching;
+  if (watching) {
+    $("watch-play").disabled = !frames;
+    $("watch-play").textContent = playing ? "Pause" : frames && turn === last ? "Play again" : "Play";
+    $("watch-new").disabled = loading;
+  } else {
+    renderReplayNote();
+  }
 }
 
 async function seekReplay(turn, beforeNote = null) {
   const review = replay;
   if (!review || review.loading || !Number.isInteger(turn) || turn < 0 || turn > review.last) return;
+  if (review.watching) {
+    if (review.frames) {
+      review.playing = false;
+      showWatchTurn(review, turn);
+    }
+    return;
+  }
   const reveal = $("replay-reveal").checked;
   const params = new URLSearchParams({ id: review.id, turn, reveal: reveal ? "1" : "0" });
   review.loading = true;
@@ -873,6 +909,79 @@ async function seekReplay(turn, beforeNote = null) {
   }
 }
 
+function scheduleWatch(review) {
+  clearTimeout(review.timer);
+  if (!review.playing) return;
+  const delay = 1000 / Number($("watch-speed").value);
+  review.timer = setTimeout(() => {
+    if (replay === review && review.playing && $("replay-dialog").open) showWatchTurn(review, review.turn + 1);
+  }, delay);
+}
+
+function showWatchTurn(review, turn) {
+  review.turn = turn;
+  if (turn === review.last) review.playing = false;
+  showReplayFrame(review.frames[turn], true);
+  updateReplayControls();
+  scheduleWatch(review);
+}
+
+async function loadWatch(review) {
+  review.loading = true;
+  review.playing = false;
+  clearTimeout(review.timer);
+  review.frames = null;
+  review.turn = review.last = 0;
+  $("replay-board").hidden = true;
+  $("replay-event").textContent = "Dealing a computer game…";
+  updateReplayControls();
+  try {
+    const worker = review.worker ??= newSoloWorker();
+    const { frames } = await askWorker(worker, "watch", { mode: $("play-style").value }, {
+      signal: review.cancel.signal,
+      onFailure() { review.worker = null; },
+    });
+    if (replay !== review || !$("replay-dialog").open) return;
+    review.frames = frames;
+    review.last = frames.length - 1;
+    review.loading = false;
+    review.playing = true;
+    showWatchTurn(review, 0);
+  } catch (error) {
+    if (replay !== review || !$("replay-dialog").open) return;
+    review.loading = false;
+    $("replay-event").textContent = error.message;
+    updateReplayControls();
+  }
+}
+
+function openReplayDialog(watching) {
+  $("replay-title").textContent = watching ? "Watch computers" : "Game replay";
+  const close = watching ? "Close computer game" : "Back to table";
+  $("close-replay").setAttribute("aria-label", close);
+  $("close-replay").title = close;
+  $("replay-board").setAttribute("aria-label", watching ? "Computer table" : "Historical table");
+  $("replay-dialog").showModal();
+}
+
+$("watch-game").addEventListener("click", () => {
+  replay = { watching: true, cancel: new AbortController() };
+  $("replay-notes").hidden = true;
+  openReplayDialog(true);
+  void loadWatch(replay);
+});
+$("watch-new").addEventListener("click", () => {
+  if (replay?.watching && !replay.loading) void loadWatch(replay);
+});
+$("watch-play").addEventListener("click", () => {
+  if (!replay?.frames) return;
+  replay.playing = !replay.playing;
+  showWatchTurn(replay, replay.turn === replay.last ? 0 : replay.turn);
+});
+$("watch-speed").addEventListener("change", () => {
+  if (replay?.watching) scheduleWatch(replay);
+});
+
 $("review-game").addEventListener("click", () => {
   if (!game?.turn) return;
   replay = {
@@ -885,10 +994,24 @@ $("review-game").addEventListener("click", () => {
   $("replay-reveal").checked = false;
   showReplayFrame(game);
   updateReplayControls();
-  $("replay-dialog").showModal();
+  openReplayDialog(false);
   if (replay.finished) void loadReplayNotes(replay);
 });
-$("replay-dialog").addEventListener("close", () => { replay = null; });
+$("replay-dialog").addEventListener("close", () => {
+  if ($("replay-dialog").open) return;
+  if (replay?.watching) {
+    clearTimeout(replay.timer);
+    replay.cancel.abort();
+    replay.worker?.terminate();
+  }
+  replay = null;
+});
+$("replay-slider").addEventListener("input", () => {
+  if (!replay?.watching || !replay.playing) return;
+  replay.playing = false;
+  clearTimeout(replay.timer);
+  $("watch-play").textContent = "Play";
+});
 $("replay-slider").addEventListener("change", (event) => void seekReplay(Number(event.target.value)));
 $("replay-prev-turn").addEventListener("click", () => void seekReplay(replay?.turn - 1));
 $("replay-next-turn").addEventListener("click", () => void seekReplay(replay?.turn + 1));
@@ -932,7 +1055,7 @@ async function write(path, body) {
   try {
     applyGame((await api(path, body)).game);
     notice();
-    const summary = game.history.filter((event) => event.turn > oldTurn).map(eventsText).join(" ");
+    const summary = game.history.filter((event) => event.turn > oldTurn).map((event) => eventsText(event)).join(" ");
     $("announcement").textContent = path === "api/new"
       ? "A new game is dealt. Your turn." : `${summary} ${game.over ? "Game over." : "Your turn."}`;
   } catch (error) {
@@ -1050,7 +1173,7 @@ if (roomsEnabled) {
         if (game) {
           const moves = game.history.filter((event) => event.turn > (oldGame?.turn ?? 0));
           const turnText = game.over ? "Game over." : game.current === game.seat ? "Your turn." : `${teammateName}’s turn.`;
-          $("announcement").textContent = [...moves.map(eventsText), turnText].join(" ");
+          $("announcement").textContent = [...moves.map((event) => eventsText(event)), turnText].join(" ");
           if (game.over && oldGame?.over === false && game.id === oldGame.id) {
             $("outcome-title").focus({ preventScroll: true });
           } else if (!game.over && game.id !== oldGame?.id) {

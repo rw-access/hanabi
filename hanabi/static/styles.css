@@ -244,6 +244,12 @@ dialog p { margin-bottom: 1rem; }
   border-radius: 1px; background: currentColor; transform: rotate(45deg);
 }
 .replay-close-icon::after { transform: rotate(-45deg); }
+.watch-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .6rem; }
+.watch-controls label { margin-left: auto; color: var(--muted); font-size: .84rem; }
+.watch-controls select {
+  min-height: 44px; padding-inline: .32rem; border: 1px solid var(--border); border-radius: 7px;
+  color: var(--ink); background: var(--bg); font: .84rem var(--sans);
+}
 .replay-controls {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center;
   gap: clamp(.55rem, 3vw, 1rem); margin-top: .6rem; padding: .46rem;
@@ -336,6 +342,7 @@ dialog p { margin-bottom: 1rem; }
   .masthead { min-height: 56px; gap: .35rem; }
   .masthead nav { gap: .2rem; }
   .masthead .button { font-size: .77rem; min-height: 44px; padding: .46rem .47rem; }
+  .masthead .help-icon, .masthead .new-icon { display: none; }
   .brand { gap: .32rem; font-size: 1.55rem; }
   .brand-mark { width: 22px; height: 22px; }
   main { margin-top: .65rem; }
@@ -379,7 +386,6 @@ dialog p { margin-bottom: 1rem; }
 @media (max-width: 365px) {
   .masthead { gap: .25rem; }
   .masthead nav { gap: 0; }
-  .masthead .help-icon, .masthead .new-icon { display: none; }
   .masthead .button { gap: .3rem; padding-inline: .45rem; }
   .table { padding-inline: 9px; }
   .brand { font-size: 1.42rem; gap: .25rem; }
@@ -387,6 +393,11 @@ dialog p { margin-bottom: 1rem; }
   .seat-head { gap: .35rem; }
   .seat-note { padding-left: .35rem; font-size: .66rem; }
   .resources { gap: .15rem; }
+}
+@media (max-width: 350px) {
+  .masthead #rules { min-width: 44px; }
+  .masthead .help-icon { display: inline-grid; }
+  .masthead .help-label { display: none; }
 }
 
 #solo-style { margin-bottom: .85rem; }

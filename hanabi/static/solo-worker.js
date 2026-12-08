@@ -276,9 +276,13 @@ function chanceOfPlay(view, index) {
   return Math.min(probability, 1);
 }
 
-async function reviewNotes(positions, createPartner, mode) {
+function soloMode(mode) {
   if (mode !== "casual" && mode !== "competitive") throw new Error("Choose a solo play style.");
-  const partner = await createPartner(mode);
+  return mode;
+}
+
+async function reviewNotes(positions, createPartner, mode) {
+  const partner = await createPartner(soloMode(mode));
   const notes = [];
   for (const [view, event] of positions) {
     const move = await partner.choose(view);
@@ -317,6 +321,30 @@ function publicEvent(event) {
   else view.card = cardFace(event.card);
   if (event.type === "play") view.success = event.success;
   return view;
+}
+
+function watchFrame(game) {
+  const [first, second] = game.hands;
+  const latest = game.history.at(-1);
+  return {
+    seat: 0, current: game.current, turn: game.turn, end: game.end, score: score(game),
+    fireworks: { ...game.fireworks }, clues: game.clues, lives: game.lives, remaining: game.deck.length,
+    hand: first.map(knowledge), revealed_hand: first.map(({ card }) => cardFace(card)),
+    partner: second.map((slot) => ({ ...cardFace(slot.card), knowledge: knowledge(slot) })),
+    names: ["Computer 1", "Computer 2"], history: latest ? [publicEvent(latest)] : [],
+  };
+}
+
+async function watchGame(createPartner, mode) {
+  const partners = await Promise.all([createPartner(mode), createPartner(mode)]);
+  const game = createGame();
+  const frames = [watchFrame(game)];
+  while (!game.end) {
+    const seat = game.current;
+    applyMove(game, await partners[seat].choose(viewGame(game, seat)));
+    frames.push(watchFrame(game));
+  }
+  return { frames };
 }
 
 function hostedReviewPositions({ seat, history, observations }) {
@@ -412,6 +440,7 @@ export function createSoloSession(createPartner, save = null) {
   };
   return async (method, body = {}) => {
     if (method === "view") return snapshot();
+    if (method === "watch") return watchGame(createPartner, soloMode(body.mode ?? "casual"));
     if (method === "replay") {
       if (!current || body?.id !== current.id) throw new Error("This deal is no longer available.");
       return snapshot(replayView(current.game, body.turn, body.reveal));
@@ -440,8 +469,7 @@ export function createSoloSession(createPartner, save = null) {
       return snapshot();
     }
     if (method === "new") {
-      const mode = body.mode ?? "casual";
-      if (mode !== "casual" && mode !== "competitive") throw new Error("Choose a solo play style.");
+      const mode = soloMode(body.mode ?? "casual");
       const partner = await createPartner(mode);
       const next = {
         game: createGame(), partner, carry: partner.getState(), id: globalThis.crypto.randomUUID(),

@@ -186,6 +186,43 @@ async function resumeWithoutWelcome(page) {
   await page.unroute(url);
 }
 
+async function checkComputerWatch(page) {
+  const originalMoves = await page.locator("#history li").allTextContents();
+  const originalUrl = page.url();
+  await button(page, "Watch computers").click();
+  const watch = page.getByRole("dialog", { name: "Watch computers" });
+  await watch.locator("#replay-board").waitFor();
+  assert.equal(await watch.getByRole("list", { name: "Computer 1’s hand" }).locator(".card-corner").count(), 5);
+  assert.equal(await watch.getByRole("list", { name: "Computer 2’s hand" }).locator(".card-corner").count(), 5);
+  assert.equal(await watch.getByRole("checkbox", { name: "Show my card faces" }).isVisible(), false);
+
+  await watch.getByRole("combobox", { name: "Speed" }).selectOption("4");
+  await waitText(page, "#replay-position", "Turn ");
+  await button(watch, "Pause").click();
+  const slider = watch.getByRole("slider", { name: "Replay turn" });
+  const turn = Number(await slider.inputValue());
+  assert.ok(turn > 0);
+  assert.match(await content(page, "#replay-event"), /^Computer [12] /);
+  await page.waitForTimeout(400);
+  assert.equal(Number(await slider.inputValue()), turn);
+
+  await button(watch, "Previous turn").click();
+  assert.equal(Number(await slider.inputValue()), turn - 1);
+  await button(watch, "Next turn").click();
+  assert.equal(Number(await slider.inputValue()), turn);
+  await slider.fill(await slider.getAttribute("max"));
+  await waitText(page, "#replay-event", "Game over.");
+  assert.match(await content(page, "#replay-resources"), /^\d+\/25/);
+  await button(watch, "New deal").click();
+  await button(watch, "Pause").waitFor();
+  assert.equal(await slider.inputValue(), "0");
+  await button(watch, "Close computer game").click();
+  await watch.waitFor({ state: "hidden" });
+  assert.deepEqual(await page.locator("#history li").allTextContents(), originalMoves);
+  assert.equal(page.url(), originalUrl);
+  assert.equal(await page.locator(":focus").getAttribute("id"), "watch-game");
+}
+
 async function desktop(page) {
   await deal(page);
   await button(page, "How to play").click();
@@ -230,7 +267,10 @@ async function desktop(page) {
   assert.ok(clueMoves[1].startsWith(`You clued ${colorName}`));
   assert.equal(await content(page, "#turn"), "Your turn");
   await checkDeductions(page);
+  await checkComputerWatch(page);
   await button(page, "Review").click();
+  assert.equal(await page.locator("#replay-title").textContent(), "Game replay");
+  assert.equal(await page.locator("#replay-hand-label").textContent(), "Your hand");
   await button(page, "Previous turn").click();
   await page.waitForFunction(() => document.getElementById("replay-position").textContent === "Turn 1 of 2");
   assert.equal(await page.locator("#replay-hand .card-back").count(), 5);

@@ -124,6 +124,72 @@ test("solo requests expose just the human view and commit a move pair once", asy
   assert.deepEqual(await request("view"), after);
 });
 
+test("watching a complete computer game preserves the current and saved solo game", async () => {
+  const partners = [];
+  let record;
+  let writes = 0;
+  const request = createSoloSession(async (mode) => {
+    const index = partners.length;
+    let carry = 0;
+    const turns = [];
+    const partner = {
+      mode, turns, getState: () => carry,
+      restoreState(state) { carry = state; },
+      choose(view) {
+        carry++;
+        turns.push(view.turn);
+        assert.equal(view.current, view.seat);
+        assert.equal(Object.hasOwn(view, "deck"), false);
+        assert.equal(Object.hasOwn(view, "revealed_hand"), false);
+        assert.ok(view.hand.every((slot) => Object.keys(slot).join() === "colors,ranks"));
+        if (index === 0) return view.legal.find((move) => move.type === "hint");
+        assert.equal(view.seat, index - 1);
+        return view.legal[0];
+      },
+    };
+    partners.push(partner);
+    return partner;
+  }, {
+    async read() { return structuredClone(record); },
+    async write(next) { writes++; record = structuredClone(next); return true; },
+  });
+  const opening = await request("new", { mode: "competitive" });
+  const paused = await request("move", {
+    id: opening.id, turn: opening.turn, action: opening.legal.find((move) => move.type === "hint"),
+  });
+  const saved = structuredClone(record);
+  await assert.rejects(request("watch", { mode: "invalid" }), /Choose a solo play style/);
+  const { frames } = await request("watch");
+  assert.deepEqual(partners.map(({ mode }) => mode), ["competitive", "casual", "casual"]);
+  const last = frames.at(-1);
+  assert.ok(["deck", "fuse", "perfect"].includes(last.end));
+  assert.equal(frames.length, last.turn + 1);
+  assert.deepEqual(frames[0].history, []);
+  assert.equal(frames[0].score, 0);
+  assert.equal(frames[0].revealed_hand.length, 5);
+  assert.equal(frames[0].partner.length, 5);
+  for (const [turn, frame] of frames.entries()) {
+    assert.equal(frame.turn, turn);
+    assert.equal(frame.current, turn % 2);
+    assert.equal(frame.end, turn === last.turn ? last.end : null);
+    assert.deepEqual(frame.names, ["Computer 1", "Computer 2"]);
+    assert.equal(Object.hasOwn(frame, "deck"), false);
+    assert.equal(Object.hasOwn(frame, "beliefs"), false);
+    assert.equal(frame.history.length, turn === 0 ? 0 : 1);
+    if (turn) {
+      assert.equal(frame.history[0].turn, turn);
+      assert.equal(frame.history[0].player, (turn - 1) % 2);
+    }
+  }
+  assert.deepEqual(partners[1].turns, frames.slice(0, -1).filter(({ current }) => current === 0).map(({ turn }) => turn));
+  assert.deepEqual(partners[2].turns, frames.slice(0, -1).filter(({ current }) => current === 1).map(({ turn }) => turn));
+  assert.equal(partners[0].getState(), 1);
+  assert.equal(writes, 2);
+  assert.deepEqual(record, saved);
+  assert.deepEqual(await request("view"), paused);
+  assert.deepEqual(await request("resume"), paused);
+});
+
 test("saved solo deals resume lazily and preserve carry through writes and failures", async () => {
   let record;
   let fail = false;
